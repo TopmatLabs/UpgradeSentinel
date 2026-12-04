@@ -2,10 +2,10 @@
 
 //! Differential oracle integration tests.
 //!
-//! These tests compare safeguard's internal type-path model against the
+//! These tests compare UpgradeSentinel's internal type-path model against the
 //! independent reference decoder in [`upgrade_sentinel::oracle`].
 //! When both agree the test passes silently.  A divergence is a bug in either
-//! safeguard's `mapper::type_to_string` or in the oracle's reference traversal.
+//! UpgradeSentinel's `mapper::type_to_string` or in the oracle's reference traversal.
 //!
 //! # Test categories
 //!
@@ -24,7 +24,7 @@
 //!    a divergence is detected and carries seed + toolchain metadata.
 //! 10. **Oracle report invariants** — `is_clean`, `merge`, comparison count.
 //! 11. **Network-gated** — extended tests skipped unless
-//!     `SAFEGUARD_ORACLE_NETWORK=1`.
+//!     `UPGRADE_SENTINEL_ORACLE_NETWORK=1`.
 //!
 //! # Hermetic by default
 //!
@@ -35,7 +35,7 @@
 //! # Opt-in network tests
 //!
 //! Tests guarded by `oracle_network_enabled()` skip unless
-//! `SAFEGUARD_ORACLE_NETWORK=1` is set.  This keeps CI green with no network
+//! `UPGRADE_SENTINEL_ORACLE_NETWORK=1` is set.  This keeps CI green with no network
 //! access while allowing developers to run the full suite locally.
 //!
 //! # Seed-based reproduction
@@ -48,7 +48,7 @@ use upgrade_sentinel::oracle::{
     compare_enum_discriminants, compare_error_enum_discriminants, compare_spec,
     compare_spec_with_seed, compare_type_paths, map_type, option_type, oracle_network_enabled,
     spec_with_enum, spec_with_error_enum, spec_with_field_types, spec_with_fn, spec_with_union,
-    tuple_type, udt_type, vec_type, OracleReport, SafeguardTypePath,
+    tuple_type, udt_type, vec_type, OracleReport, UpgradeSentinelTypePath,
 };
 use stellar_xdr::curr::{ScSpecTypeBytesN, ScSpecTypeDef, ScSpecTypeResult};
 
@@ -396,20 +396,20 @@ fn oracle_deeply_nested_map_of_vec_of_tuples() {
 
 #[test]
 fn oracle_map_key_type_is_part_of_path() {
-    // Verify the safeguard path actually encodes the key type; a broken
+    // Verify the UpgradeSentinel path actually encodes the key type; a broken
     // implementation that omits the key would produce "Map<u64>" instead of
     // "Map<Symbol, u64>".
     let t = map_type(ScSpecTypeDef::Symbol, ScSpecTypeDef::U64);
-    let safeguard = SafeguardTypePath(upgrade_sentinel::mapper::type_to_string(&t));
+    let upgrade_sentinel = UpgradeSentinelTypePath(upgrade_sentinel::mapper::type_to_string(&t));
     assert!(
-        safeguard.0.contains("Symbol"),
-        "key type must be present in safeguard path, got: {}",
-        safeguard.0
+        upgrade_sentinel.0.contains("Symbol"),
+        "key type must be present in UpgradeSentinel path, got: {}",
+        upgrade_sentinel.0
     );
     assert!(
-        safeguard.0.contains("u64"),
-        "value type must be present in safeguard path, got: {}",
-        safeguard.0
+        upgrade_sentinel.0.contains("u64"),
+        "value type must be present in UpgradeSentinel path, got: {}",
+        upgrade_sentinel.0
     );
     let r = compare_type_paths("map_key_check", &t);
     assert!(r.is_none());
@@ -914,7 +914,7 @@ fn oracle_network_gate_respected() {
     if oracle_network_enabled() {
         // When the gate is open the developer can run extended checks;
         // this placeholder documents the contract.
-        println!("SAFEGUARD_ORACLE_NETWORK=1: extended oracle checks would run here");
+        println!("UPGRADE_SENTINEL_ORACLE_NETWORK=1: extended oracle checks would run here");
     } else {
         // Normal hermetic run: gate is closed, no network access occurs.
         assert!(!oracle_network_enabled());

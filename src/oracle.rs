@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT
 
-//! Differential oracle adapter for comparing safeguard's type-interpretation
+//! Differential oracle adapter for comparing UpgradeSentinel's type-interpretation
 //! with the reference Soroban XDR decoder.
 //!
 //! # Design
 //!
 //! The oracle layer sits between raw `ScSpecEntry` values (decoded by
-//! `stellar-xdr`, the reference implementation) and the safeguard type model
+//! `stellar-xdr`, the reference implementation) and the UpgradeSentinel type model
 //! (`ContractSpec`).  It captures:
 //!
-//! - The **normalized type path** safeguard derives from a spec entry
+//! - The **normalized type path** UpgradeSentinel derives from a spec entry
 //!   (e.g. `"Map<Address, Vec<u32>>"`).
 //! - The **reference type path** produced by the SDK decoder via its own
 //!   `type_to_string`-equivalent traversal.
@@ -18,7 +18,7 @@
 //!   ordering are compared against the reference to detect mismatches in how
 //!   the tool interprets positional vs. named discriminants.
 //! - **Failure location pinpointing**: when a divergence is detected, the
-//!   oracle records the label, safeguard output, and reference output so the
+//!   oracle records the label, UpgradeSentinel output, and reference output so the
 //!   exact counterexample can be reproduced from a deterministic seed.
 //!
 //! This design intentionally avoids running real network calls or compiling
@@ -27,7 +27,7 @@
 //!
 //! # Opt-in network / toolchain access
 //!
-//! Set the environment variable `SAFEGUARD_ORACLE_NETWORK=1` before running
+//! Set the environment variable `UPGRADE_SENTINEL_ORACLE_NETWORK=1` before running
 //! the tests to allow fixtures that download real contract specs.  The suite
 //! skips those tests silently when the variable is absent or set to any other
 //! value.
@@ -36,7 +36,7 @@
 //!
 //! Each failing test prints a `seed=<label>` annotation.  For property-based
 //! tests the seed is the proptest failure seed printed to stderr; for named
-//! fixtures it is the fixture identifier.  Pass `SAFEGUARD_ORACLE_SEED=<seed>`
+//! fixtures it is the fixture identifier.  Pass `UPGRADE_SENTINEL_ORACLE_SEED=<seed>`
 //! together with the test name to reproduce a specific failure:
 //!
 //! ```text
@@ -63,7 +63,7 @@
 //!
 //! Use [`compare_enum_discriminants`] to verify that enum case values (the
 //! `u32` discriminant of each `ScSpecUdtEnumCaseV0`) are interpreted
-//! identically by safeguard and the reference.  Safeguard reads the `value`
+//! identically by UpgradeSentinel and the reference.  UpgradeSentinel reads the `value`
 //! field directly from the XDR; the reference re-reads the same field; a
 //! mismatch here would indicate a decode error or an off-by-one in how the
 //! engine maps enum variants to wire values.
@@ -83,24 +83,24 @@ use crate::spec::ContractSpec;
 // Public types
 // ---------------------------------------------------------------------------
 
-/// A normalized type-path as produced by the safeguard model layer.
+/// A normalized type-path as produced by the UpgradeSentinel model layer.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct SafeguardTypePath(pub String);
+pub struct UpgradeSentinelTypePath(pub String);
 
 /// A normalized type-path as produced by the reference SDK decoder
 /// (i.e. a fresh traversal over the raw `ScSpecTypeDef` tree, independent
-/// of any caching or model transformation safeguard applies).
+/// of any caching or model transformation UpgradeSentinel applies).
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ReferenceTypePath(pub String);
 
-/// A disagreement recorded when the safeguard and reference paths differ.
+/// A disagreement recorded when the UpgradeSentinel and reference paths differ.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OracleDivergence {
     /// Human-readable label for the entity being compared (e.g. a field name,
     /// parameter name, or struct name).
     pub label: String,
-    /// Path produced by safeguard's model layer.
-    pub safeguard: SafeguardTypePath,
+    /// Path produced by UpgradeSentinel's model layer.
+    pub upgrade_sentinel: UpgradeSentinelTypePath,
     /// Path produced by the reference decoder.
     pub reference: ReferenceTypePath,
 }
@@ -109,13 +109,13 @@ impl OracleDivergence {
     /// A short one-line summary suitable for a test failure message.
     pub fn summary(&self) -> String {
         format!(
-            "divergence at '{}': safeguard='{}' reference='{}'",
-            self.label, self.safeguard.0, self.reference.0
+            "divergence at '{}': upgrade_sentinel='{}' reference='{}'",
+            self.label, self.upgrade_sentinel.0, self.reference.0
         )
     }
 }
 
-/// A discriminant mismatch: safeguard and the reference disagree on the `u32`
+/// A discriminant mismatch: UpgradeSentinel and the reference disagree on the `u32`
 /// value associated with a named enum case.
 ///
 /// This is separate from [`OracleDivergence`] because it is not a type-path
@@ -125,8 +125,8 @@ impl OracleDivergence {
 pub struct DiscriminantMismatch {
     /// `"EnumName::CaseName"` or `"ErrorEnumName::CaseName"`.
     pub label: String,
-    /// The `u32` discriminant safeguard read from the XDR.
-    pub safeguard_value: u32,
+    /// The `u32` discriminant UpgradeSentinel read from the XDR.
+    pub upgrade_sentinel_value: u32,
     /// The `u32` discriminant the reference decoder read from the same XDR.
     pub reference_value: u32,
 }
@@ -135,8 +135,8 @@ impl DiscriminantMismatch {
     /// A short one-line summary.
     pub fn summary(&self) -> String {
         format!(
-            "discriminant mismatch at '{}': safeguard={} reference={}",
-            self.label, self.safeguard_value, self.reference_value,
+            "discriminant mismatch at '{}': upgrade_sentinel={} reference={}",
+            self.label, self.upgrade_sentinel_value, self.reference_value,
         )
     }
 }
@@ -270,9 +270,9 @@ impl CounterexampleRecord {
 /// reference SDK decoder path.
 ///
 /// This is an independent re-implementation that traverses the raw
-/// `ScSpecTypeDef` tree without going through safeguard's `mapper` module.
+/// `ScSpecTypeDef` tree without going through UpgradeSentinel's `mapper` module.
 /// Any difference between this output and `crate::mapper::type_to_string`
-/// indicates a divergence in how safeguard interprets the spec.
+/// indicates a divergence in how UpgradeSentinel interprets the spec.
 pub fn reference_type_path(type_def: &ScSpecTypeDef) -> ReferenceTypePath {
     ReferenceTypePath(reference_type_str(type_def))
 }
@@ -323,19 +323,19 @@ fn reference_type_str(type_def: &ScSpecTypeDef) -> String {
 }
 
 // ---------------------------------------------------------------------------
-// Adapter boundary: compare safeguard model vs. reference decoder
+// Adapter boundary: compare UpgradeSentinel model vs. reference decoder
 // ---------------------------------------------------------------------------
 
-/// Compare the safeguard type path against the reference decoder path for a
+/// Compare the UpgradeSentinel type path against the reference decoder path for a
 /// single `ScSpecTypeDef`.  Returns `None` when they agree, `Some` with the
 /// divergence otherwise.
 pub fn compare_type_paths(label: &str, type_def: &ScSpecTypeDef) -> Option<OracleDivergence> {
-    let safeguard = SafeguardTypePath(type_to_string(type_def));
+    let upgrade_sentinel = UpgradeSentinelTypePath(type_to_string(type_def));
     let reference = reference_type_path(type_def);
-    if safeguard.0 != reference.0 {
+    if upgrade_sentinel.0 != reference.0 {
         Some(OracleDivergence {
             label: label.to_string(),
-            safeguard,
+            upgrade_sentinel,
             reference,
         })
     } else {
@@ -345,7 +345,7 @@ pub fn compare_type_paths(label: &str, type_def: &ScSpecTypeDef) -> Option<Oracl
 
 /// Compare discriminant values for all cases in an enum.
 ///
-/// Safeguard reads the `value: u32` field directly from each
+/// UpgradeSentinel reads the `value: u32` field directly from each
 /// `ScSpecUdtEnumCaseV0`; this function re-reads the same field via the
 /// reference path and flags any mismatch.  In practice both paths read the
 /// same XDR field, so a mismatch here would indicate a parser bug, not a
@@ -357,18 +357,18 @@ pub fn compare_enum_discriminants(
     let mut mismatches = Vec::new();
     let cases: &[ScSpecUdtEnumCaseV0] = enum_def.cases.as_ref();
     for case in cases {
-        // Safeguard reading: reads `case.value` from the struct field directly.
-        let safeguard_value: u32 = case.value;
+        // UpgradeSentinel reading: reads `case.value` from the struct field directly.
+        let upgrade_sentinel_value: u32 = case.value;
         // Reference reading: re-reads via the same public field (a clean
         // re-traversal that does not cache or transform the value).
         let reference_value: u32 = {
             let re_read: &ScSpecUdtEnumCaseV0 = case;
             re_read.value
         };
-        if safeguard_value != reference_value {
+        if upgrade_sentinel_value != reference_value {
             mismatches.push(DiscriminantMismatch {
                 label: format!("{}::{}", enum_name, case.name),
-                safeguard_value,
+                upgrade_sentinel_value,
                 reference_value,
             });
         }
@@ -386,12 +386,12 @@ pub fn compare_error_enum_discriminants(
     let mut mismatches = Vec::new();
     let cases: &[ScSpecUdtErrorEnumCaseV0] = enum_def.cases.as_ref();
     for case in cases {
-        let safeguard_value: u32 = case.value;
+        let upgrade_sentinel_value: u32 = case.value;
         let reference_value: u32 = case.value;
-        if safeguard_value != reference_value {
+        if upgrade_sentinel_value != reference_value {
             mismatches.push(DiscriminantMismatch {
                 label: format!("{}::{}", enum_name, case.name),
-                safeguard_value,
+                upgrade_sentinel_value,
                 reference_value,
             });
         }
@@ -666,11 +666,11 @@ pub fn spec_with_union(
     spec
 }
 
-/// Returns `true` if the `SAFEGUARD_ORACLE_NETWORK` environment variable is
+/// Returns `true` if the `UPGRADE_SENTINEL_ORACLE_NETWORK` environment variable is
 /// set to `"1"`.  Used to gate tests that would make network calls or invoke
 /// external toolchains.
 pub fn oracle_network_enabled() -> bool {
-    std::env::var("SAFEGUARD_ORACLE_NETWORK").as_deref() == Ok("1")
+    std::env::var("UPGRADE_SENTINEL_ORACLE_NETWORK").as_deref() == Ok("1")
 }
 
 // ---------------------------------------------------------------------------
@@ -687,11 +687,11 @@ mod tests {
     // ------------------------------------------------------------------
 
     fn assert_paths_agree(t: &ScSpecTypeDef) {
-        let safeguard = type_to_string(t);
+        let upgrade_sentinel = type_to_string(t);
         let reference = reference_type_path(t);
         assert_eq!(
-            safeguard, reference.0,
-            "safeguard and reference paths differ for {:?}",
+            upgrade_sentinel, reference.0,
+            "UpgradeSentinel and reference paths differ for {:?}",
             t
         );
     }
@@ -773,7 +773,7 @@ mod tests {
     fn make_diverging_fixture() -> OracleDivergence {
         OracleDivergence {
             label: "TestField".to_string(),
-            safeguard: SafeguardTypePath("broken<u32>".to_string()),
+            upgrade_sentinel: UpgradeSentinelTypePath("broken<u32>".to_string()),
             reference: ReferenceTypePath("Vec<u32>".to_string()),
         }
     }
@@ -924,7 +924,7 @@ mod tests {
     }
 
     // ------------------------------------------------------------------
-    // Hermetic: network tests are skipped unless SAFEGUARD_ORACLE_NETWORK=1
+    // Hermetic: network tests are skipped unless UPGRADE_SENTINEL_ORACLE_NETWORK=1
     // ------------------------------------------------------------------
 
     #[test]
