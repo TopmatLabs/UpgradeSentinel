@@ -59,9 +59,9 @@ fn parse_schema_format(value: &str) -> PyResult<SchemaFormat> {
     match value.to_ascii_lowercase().as_str() {
         "toml" => Ok(SchemaFormat::Toml),
         "json" => Ok(SchemaFormat::Json),
-        other => Err(error_to_pyerr(UpgradeSentinelCoreError::invalid_input(format!(
-            "Unknown storage schema format '{other}'; expected 'toml' or 'json'"
-        )))),
+        other => Err(error_to_pyerr(UpgradeSentinelCoreError::invalid_input(
+            format!("Unknown storage schema format '{other}'; expected 'toml' or 'json'"),
+        ))),
     }
 }
 
@@ -109,10 +109,7 @@ fn build_request(
     })
 }
 
-fn report_to_py(
-    py: Python<'_>,
-    report: &upgrade_sentinel::SafetyReport,
-) -> PyResult<PyObject> {
+fn report_to_py(py: Python<'_>, report: &upgrade_sentinel::SafetyReport) -> PyResult<PyObject> {
     let renderable = report.to_json();
     pythonize::pythonize(py, &renderable)
         .map(|bound| bound.unbind())
@@ -229,7 +226,10 @@ fn engine_version() -> &'static str {
 
 #[pymodule]
 fn _native(py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<()> {
-    m.add("UpgradeSentinelError", py.get_type::<UpgradeSentinelError>())?;
+    m.add(
+        "UpgradeSentinelError",
+        py.get_type::<UpgradeSentinelError>(),
+    )?;
     m.add_function(wrap_pyfunction!(compare_bytes, m)?)?;
     m.add_function(wrap_pyfunction!(compare_files, m)?)?;
     m.add_function(wrap_pyfunction!(engine_version, m)?)?;

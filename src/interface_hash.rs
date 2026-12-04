@@ -73,6 +73,8 @@ pub const CANONICAL_FORM_VERSION: u32 = 1;
 
 /// Domain-separation prefix, so this hash can never collide with a bare
 /// SHA-256 of some other artifact that happens to share bytes.
+/// Kept stable across the UpgradeSentinel rename so v1 interface lockfiles
+/// and historical report digests remain compatible.
 const DOMAIN: &str = "soroban-upgrade-safeguard/interface-hash";
 
 /// A SHA-256 digest of a [`ContractSpec`]'s canonical form.

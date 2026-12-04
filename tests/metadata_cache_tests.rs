@@ -510,10 +510,7 @@ fn metadata_cache_shared_across_input_sources() {
     let https_key = CacheKey::new(sha256_hex(b"https_wasm_bytes"), CacheIdentity::default());
     let oci_key = CacheKey::new(sha256_hex(b"oci_wasm_bytes"), CacheIdentity::default());
 
-    fn make_entry(
-        key: &CacheKey,
-        tag: &str,
-    ) -> upgrade_sentinel::metadata_cache::CachedMetadata {
+    fn make_entry(key: &CacheKey, tag: &str) -> upgrade_sentinel::metadata_cache::CachedMetadata {
         build_entry(key, "[]".to_string(), None, false, tag.to_string())
     }
 

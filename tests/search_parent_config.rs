@@ -118,7 +118,10 @@ fn run_raw(cwd: &PathBuf, extra_args: &[&str]) -> (String, String, i32) {
 #[test]
 fn disabled_by_default_a_repo_root_config_is_not_found_from_a_nested_directory() {
     let (root, nested) = workspace("disabled-default");
-    write(&root.join(".upgradesentinel.toml"), all_critical_suppressions());
+    write(
+        &root.join(".upgradesentinel.toml"),
+        all_critical_suppressions(),
+    );
 
     let run = run(&nested, &[]);
     assert_eq!(
@@ -136,7 +139,10 @@ fn explicitly_disabled_search_behaves_the_same_as_never_asking() {
     // never passing --search-parent-config, which is the actual default path
     // most invocations take.
     let (root, nested) = workspace("disabled-explicit");
-    write(&root.join(".upgradesentinel.toml"), all_critical_suppressions());
+    write(
+        &root.join(".upgradesentinel.toml"),
+        all_critical_suppressions(),
+    );
 
     let run = run(&nested, &["--no-config"]);
     assert_eq!(run.code, 1);
@@ -150,7 +156,10 @@ fn explicitly_disabled_search_behaves_the_same_as_never_asking() {
 #[test]
 fn search_parent_config_finds_a_repo_root_config_from_a_nested_directory() {
     let (root, nested) = workspace("nested-found");
-    write(&root.join(".upgradesentinel.toml"), all_critical_suppressions());
+    write(
+        &root.join(".upgradesentinel.toml"),
+        all_critical_suppressions(),
+    );
 
     let run = run(&nested, &["--search-parent-config"]);
     assert_eq!(
@@ -201,7 +210,10 @@ fn search_parent_config_stops_at_the_workspace_boundary() {
     let nested = root.join("services").join("api").join("src");
     std::fs::create_dir_all(&nested).expect("failed to create nested dir");
     std::fs::create_dir_all(root.join(".git")).expect("failed to create .git marker");
-    write(&outer.join(".upgradesentinel.toml"), all_critical_suppressions());
+    write(
+        &outer.join(".upgradesentinel.toml"),
+        all_critical_suppressions(),
+    );
 
     let run = run(&nested, &["--search-parent-config"]);
     assert_eq!(
@@ -217,7 +229,10 @@ fn search_parent_config_checks_the_boundary_directory_itself() {
     // The boundary is inclusive: a .upgradesentinel.toml living in the same
     // directory as .git must still be found.
     let (root, nested) = workspace("boundary-inclusive");
-    write(&root.join(".upgradesentinel.toml"), all_critical_suppressions());
+    write(
+        &root.join(".upgradesentinel.toml"),
+        all_critical_suppressions(),
+    );
 
     let run = run(&nested, &["--search-parent-config"]);
     assert_eq!(run.code, 0, "{}\n{}", run.stdout, run.stderr);
@@ -231,7 +246,10 @@ fn search_parent_config_checks_the_boundary_directory_itself() {
 #[test]
 fn search_parent_config_rejects_multiple_candidates() {
     let (root, nested) = workspace("multiple-candidates");
-    write(&root.join(".upgradesentinel.toml"), all_critical_suppressions());
+    write(
+        &root.join(".upgradesentinel.toml"),
+        all_critical_suppressions(),
+    );
     write(
         &root.join("services").join(".upgradesentinel.toml"),
         all_critical_suppressions(),
@@ -264,7 +282,10 @@ fn an_explicit_config_flag_outranks_ancestor_search() {
     let (root, nested) = workspace("explicit-outranks-search");
     // The ancestor config suppresses everything; the explicit one suppresses
     // nothing relevant, so a passing run proves the explicit flag won.
-    write(&root.join(".upgradesentinel.toml"), all_critical_suppressions());
+    write(
+        &root.join(".upgradesentinel.toml"),
+        all_critical_suppressions(),
+    );
     let explicit = root.join("explicit.upgradesentinel.toml");
     write(
         &explicit,
@@ -309,7 +330,10 @@ fn search_parent_config_is_ignored_when_a_current_directory_config_already_resol
         target   = "ConfigData.some_other_field"
         "#,
     );
-    write(&nested.join(".upgradesentinel.toml"), all_critical_suppressions());
+    write(
+        &nested.join(".upgradesentinel.toml"),
+        all_critical_suppressions(),
+    );
 
     let run = run(&nested, &["--search-parent-config"]);
     assert_eq!(run.code, 0, "{}\n{}", run.stdout, run.stderr);

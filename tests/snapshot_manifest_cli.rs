@@ -12,11 +12,11 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use upgrade_sentinel::snapshot_manifest::{build_manifest, ManifestInputs};
 use stellar_xdr::curr::{
     ContractDataDurability, ContractDataEntry, ExtensionPoint, Hash, Limits, ScAddress, ScVal,
     WriteXdr,
 };
+use upgrade_sentinel::snapshot_manifest::{build_manifest, ManifestInputs};
 
 fn wasm(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))

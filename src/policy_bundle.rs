@@ -97,8 +97,7 @@ pub const POLICY_BUNDLE_SCHEMA_VERSION: u32 = 1;
 /// Deliberately distinct from `crate::attestation::DSSE_PAYLOAD_TYPE`, so a
 /// report attestation and a policy bundle can never be confused for each
 /// other even though both are DSSE envelopes.
-pub const POLICY_BUNDLE_PAYLOAD_TYPE: &str =
-    "application/vnd.upgrade-sentinel.policy-bundle+json";
+pub const POLICY_BUNDLE_PAYLOAD_TYPE: &str = "application/vnd.upgrade-sentinel.policy-bundle+json";
 
 /// Documentation for one compatibility rule/category, supplied by the
 /// bundle's governing organization. Never a suppression — it describes

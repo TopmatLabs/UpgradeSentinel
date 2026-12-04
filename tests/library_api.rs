@@ -7,14 +7,14 @@
 
 use std::path::PathBuf;
 
+use stellar_xdr::curr::{
+    ScSpecFunctionV0, ScSpecTypeDef, ScSpecUdtStructFieldV0, ScSpecUdtStructV0, StringM, VecM,
+};
 use upgrade_sentinel::diff::{compare, Severity};
 use upgrade_sentinel::report::SafetyReport;
 use upgrade_sentinel::spec::ContractSpec;
 use upgrade_sentinel::{
     compare_wasm_against_interface_lockfile, compare_wasm_bytes, compare_wasm_files,
-};
-use stellar_xdr::curr::{
-    ScSpecFunctionV0, ScSpecTypeDef, ScSpecUdtStructFieldV0, ScSpecUdtStructV0, StringM, VecM,
 };
 
 /// Absolute path to a fixture WASM under `tests/wasm/`.
@@ -107,11 +107,11 @@ fn library_compares_wasm_against_interface_lockfile() {
 
 #[test]
 fn library_detects_parameter_reordering() {
-    use upgrade_sentinel::diff::{compare, Severity};
-    use upgrade_sentinel::spec::ContractSpec;
     use stellar_xdr::curr::{
         ScSpecFunctionInputV0, ScSpecFunctionV0, ScSpecTypeDef, StringM, VecM,
     };
+    use upgrade_sentinel::diff::{compare, Severity};
+    use upgrade_sentinel::spec::ContractSpec;
 
     let mut old_spec = ContractSpec::default();
     let old_inputs = vec![

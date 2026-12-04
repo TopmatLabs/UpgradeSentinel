@@ -1,8 +1,8 @@
 //! CLI regression test for read-only lineage store listing.
 
-use upgrade_sentinel::lineage::{LineageRecord, LineageStore, LiveStatus};
 use std::collections::BTreeMap;
 use std::process::Command;
+use upgrade_sentinel::lineage::{LineageRecord, LineageStore, LiveStatus};
 
 #[test]
 fn lists_live_and_retired_versions_without_wasm_inputs() {

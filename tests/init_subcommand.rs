@@ -17,10 +17,7 @@ fn wasm(name: &str) -> PathBuf {
 
 #[test]
 fn init_writes_an_upgradesentinel_toml_for_a_breaking_pair() {
-    let dir = std::env::temp_dir().join(format!(
-        "upgrade-sentinel-init-{}",
-        std::process::id()
-    ));
+    let dir = std::env::temp_dir().join(format!("upgrade-sentinel-init-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).expect("failed to create temp working directory");
 

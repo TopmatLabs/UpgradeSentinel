@@ -15,8 +15,7 @@ use sha2::{Digest as _, Sha256};
 
 /// In-toto statement constants
 pub const STATEMENT_TYPE: &str = "https://in-toto.io/Statement/v1";
-pub const PREDICATE_TYPE: &str =
-    "https://github.com/TopmatLabs/UpgradeSentinel/attestation/v1";
+pub const PREDICATE_TYPE: &str = "https://github.com/TopmatLabs/UpgradeSentinel/attestation/v1";
 pub const DSSE_PAYLOAD_TYPE: &str = "application/vnd.in-toto+json";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -94,10 +94,7 @@ fn test_unstable_contract_spec_diff() {
     let finding = &diff_report.findings[0];
     assert_eq!(finding.category(), "Function Added");
     assert_eq!(finding.target(), Some("hello"));
-    assert_eq!(
-        *finding.severity(),
-        upgrade_sentinel::diff::Severity::Info
-    );
+    assert_eq!(*finding.severity(), upgrade_sentinel::diff::Severity::Info);
 }
 
 #[test]

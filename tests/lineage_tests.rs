@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: MIT
 //! Integration tests for the persistent compatibility lineage ledger.
 
-use upgrade_sentinel::lineage::{
-    LineageRecord, LineageStore, LiveStatus, LiveVersionPolicy,
-};
-use upgrade_sentinel::{compare_wasm_bytes_with_options, CompareOptions};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+use upgrade_sentinel::lineage::{LineageRecord, LineageStore, LiveStatus, LiveVersionPolicy};
+use upgrade_sentinel::{compare_wasm_bytes_with_options, CompareOptions};
 
 fn wasm_fixture(name: &str) -> Vec<u8> {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -22,8 +20,7 @@ fn extracted_spec_json(source: &str, wasm: &[u8]) -> String {
     let metadata = upgrade_sentinel::parser::extract_metadata(wasm)
         .expect("failed to extract metadata from fixture WASM");
     let spec = upgrade_sentinel::spec::ContractSpec::from_entries(&metadata.spec);
-    let extracted =
-        upgrade_sentinel::spec_json::ExtractedSpec::new(source, &metadata, &spec);
+    let extracted = upgrade_sentinel::spec_json::ExtractedSpec::new(source, &metadata, &spec);
     serde_json::to_string(&extracted).expect("failed to serialize extracted spec")
 }
 

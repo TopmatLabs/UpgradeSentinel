@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT
-use upgrade_sentinel::diff::{Finding, Severity};
-use upgrade_sentinel::empirical::{
-    load_empirical_entries, run_empirical_check, validate_scval_type, validate_scval_udt,
-};
-use upgrade_sentinel::spec::ContractSpec;
 use std::fs::File;
 use std::io::Write;
 use stellar_xdr::curr::{
     ContractDataDurability, ContractDataEntry, Limits, ScAddress, ScMap, ScMapEntry, ScSpecTypeDef,
     ScSpecUdtStructFieldV0, ScSpecUdtStructV0, ScVal, StringM, VecM, WriteXdr,
 };
+use upgrade_sentinel::diff::{Finding, Severity};
+use upgrade_sentinel::empirical::{
+    load_empirical_entries, run_empirical_check, validate_scval_type, validate_scval_udt,
+};
+use upgrade_sentinel::spec::ContractSpec;
 
 fn make_contract_data_entry(key: ScVal, val: ScVal) -> ContractDataEntry {
     ContractDataEntry {

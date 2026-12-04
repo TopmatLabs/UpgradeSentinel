@@ -86,8 +86,8 @@ fn completion_catalog_matches_committed_artifact() {
         committed_path.exists(),
         "schemas/v1/upgrade-sentinel-completion.json must exist in repo root"
     );
-    let committed_raw =
-        std::fs::read_to_string(committed_path).expect("read schemas/v1/upgrade-sentinel-completion.json");
+    let committed_raw = std::fs::read_to_string(committed_path)
+        .expect("read schemas/v1/upgrade-sentinel-completion.json");
 
     let committed_json: serde_json::Value =
         serde_json::from_str(&committed_raw).expect("parse committed catalog");
@@ -300,7 +300,8 @@ fn cli_validate_config_rejects_invalid_file_with_diagnostics() {
 
 #[test]
 fn cli_validate_config_accepts_valid_config() {
-    let temp_dir = std::env::temp_dir().join(format!("upgrade-sentinel-valid-{}", std::process::id()));
+    let temp_dir =
+        std::env::temp_dir().join(format!("upgrade-sentinel-valid-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&temp_dir);
     let valid_path = temp_dir.join(".upgradesentinel.toml");
     let valid_toml = r#"

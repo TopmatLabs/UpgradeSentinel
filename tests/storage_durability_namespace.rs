@@ -8,9 +8,7 @@
 use std::path::PathBuf;
 
 use upgrade_sentinel::storage_inference::{Durability, StorageInference};
-use upgrade_sentinel::storage_schema::{
-    compare_storage_schemas, SchemaMismatch, StorageSchema,
-};
+use upgrade_sentinel::storage_schema::{compare_storage_schemas, SchemaMismatch, StorageSchema};
 
 fn fixture(name: &str) -> String {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))

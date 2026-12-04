@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 //! Fixture-pair tests for union and error-enum diff coverage.
 
-use upgrade_sentinel::diff::{compare, Severity};
-use upgrade_sentinel::report::SafetyReport;
-use upgrade_sentinel::spec::ContractSpec;
 use stellar_xdr::curr::{
     ScSpecTypeDef, ScSpecUdtErrorEnumCaseV0, ScSpecUdtErrorEnumV0, ScSpecUdtUnionCaseTupleV0,
     ScSpecUdtUnionCaseV0, ScSpecUdtUnionCaseVoidV0, ScSpecUdtUnionV0, StringM, VecM,
 };
+use upgrade_sentinel::diff::{compare, Severity};
+use upgrade_sentinel::report::SafetyReport;
+use upgrade_sentinel::spec::ContractSpec;
 
 fn union_spec(name: &str, cases: Vec<ScSpecUdtUnionCaseV0>) -> ContractSpec {
     let mut spec = ContractSpec::default();

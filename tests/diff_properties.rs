@@ -36,9 +36,6 @@
 use std::collections::{BTreeMap, HashSet};
 
 use proptest::prelude::*;
-use upgrade_sentinel::diff::{compare, DiffReport};
-use upgrade_sentinel::spec::ContractSpec;
-use upgrade_sentinel::Finding;
 use stellar_xdr::curr::{
     ScSpecFunctionInputV0, ScSpecFunctionV0, ScSpecTypeBytesN, ScSpecTypeDef, ScSpecTypeMap,
     ScSpecTypeOption, ScSpecTypeResult, ScSpecTypeTuple, ScSpecTypeUdt, ScSpecTypeVec,
@@ -46,6 +43,9 @@ use stellar_xdr::curr::{
     ScSpecUdtStructFieldV0, ScSpecUdtStructV0, ScSpecUdtUnionCaseTupleV0, ScSpecUdtUnionCaseV0,
     ScSpecUdtUnionCaseVoidV0, ScSpecUdtUnionV0, StringM, VecM,
 };
+use upgrade_sentinel::diff::{compare, DiffReport};
+use upgrade_sentinel::spec::ContractSpec;
+use upgrade_sentinel::Finding;
 
 // ---------------------------------------------------------------------------
 // Deterministic helpers shared with the hand-written cycle tests.

@@ -6,11 +6,11 @@
 //! as a user of the library would, verifying the OpenMetrics output format,
 //! label cardinality bounds, and data-sanitization guarantees.
 
+use std::time::Duration;
 use upgrade_sentinel::metrics::{
     write_metrics_file, AxisLabel, CacheResultLabel, Counter, DurationMetric, Gauge,
     MetricsRegistry, ModeLabel, OutcomeLabel, RpcResultLabel, SeverityLabel, VerdictLabel,
 };
-use std::time::Duration;
 
 // ── Basic primitive types ────────────────────────────────────────────────────
 

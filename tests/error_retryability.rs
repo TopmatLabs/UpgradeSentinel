@@ -7,8 +7,8 @@
 //! - Input, parsing, integrity, and configuration errors are non-retryable.
 //! - Both classification methods remain consistent.
 
-use upgrade_sentinel::error::{Error, ErrorKind};
 use std::path::PathBuf;
+use upgrade_sentinel::error::{Error, ErrorKind};
 
 #[test]
 fn rpc_transport_errors_are_retryable_and_transient() {

@@ -920,9 +920,7 @@ fn oci_fetch_config(args: &Args) -> OciFetchConfig {
 }
 
 /// Build the metadata-cache configuration from the top-level CLI flags.
-fn metadata_cache_config(
-    args: &Args,
-) -> upgrade_sentinel::metadata_cache::MetadataCacheConfig {
+fn metadata_cache_config(args: &Args) -> upgrade_sentinel::metadata_cache::MetadataCacheConfig {
     upgrade_sentinel::metadata_cache::MetadataCacheConfig {
         no_cache: args.no_metadata_cache,
         cache_dir: args.metadata_cache_dir.clone(),
@@ -3954,8 +3952,7 @@ fn synthesize_error_report(
             map
         },
         migrated_count: 0,
-        migration_status:
-            upgrade_sentinel::contract_migration::MigrationStatus::NotApplicable,
+        migration_status: upgrade_sentinel::contract_migration::MigrationStatus::NotApplicable,
         migration_diagnostics: Vec::new(),
         empirical: false,
         empirical_findings: Vec::new(),
@@ -4425,8 +4422,7 @@ fn gap_to_result(gap: &GapContract, args: &Args) -> BatchResult {
             map
         },
         migrated_count: 0,
-        migration_status:
-            upgrade_sentinel::contract_migration::MigrationStatus::NotApplicable,
+        migration_status: upgrade_sentinel::contract_migration::MigrationStatus::NotApplicable,
         migration_diagnostics: Vec::new(),
         empirical: false,
         empirical_findings: Vec::new(),
@@ -5058,10 +5054,7 @@ fn run_single(
     let verified_bundle = verify_policy_bundle(args, progress)?;
     let owned_suppressions = verified_bundle.as_ref().map(|verified| {
         let mut merged = suppressions.clone();
-        upgrade_sentinel::policy_bundle::apply_bundle_policy(
-            &mut merged,
-            &verified.policy,
-        );
+        upgrade_sentinel::policy_bundle::apply_bundle_policy(&mut merged, &verified.policy);
         merged
     });
     let suppressions: &SuppressionConfig = owned_suppressions.as_ref().unwrap_or(suppressions);
@@ -5259,10 +5252,8 @@ fn run_single(
                 created_at: timestamp::now_rfc3339(),
                 status: upgrade_sentinel::lineage::LiveStatus::Live,
                 wasm_hash: loader::sha256_hex(&new.bytes),
-                interface_hash: upgrade_sentinel::interface_hash::InterfaceHash::of_spec(
-                    &new_spec,
-                )
-                .to_hex(),
+                interface_hash: upgrade_sentinel::interface_hash::InterfaceHash::of_spec(&new_spec)
+                    .to_hex(),
                 spec_json,
                 storage_schema: None,
                 metadata: std::collections::BTreeMap::new(),
@@ -5388,10 +5379,7 @@ fn parse_watch_debounce_ms(s: &str) -> Result<u64, String> {
 /// the single-comparison and batch watch loops so the atomic-write behavior is
 /// identical everywhere.
 #[cfg(feature = "watch")]
-fn handle_status_write(
-    status: &upgrade_sentinel::watch_status::WatchStatus,
-    path: Option<&Path>,
-) {
+fn handle_status_write(status: &upgrade_sentinel::watch_status::WatchStatus, path: Option<&Path>) {
     if let Some(path) = path {
         if let Err(e) = status.write_to(path) {
             eprintln!(
@@ -6009,8 +5997,7 @@ struct ContractComparison<'a> {
     /// `contracts = [..]` in a config shared across several contracts.
     contract: Option<&'a str>,
     /// Complexity budgets for the WASM code section. `None` skips profiling.
-    complexity_budget:
-        Option<&'a upgrade_sentinel::wasm_complexity::ComplexityBudgetConfig>,
+    complexity_budget: Option<&'a upgrade_sentinel::wasm_complexity::ComplexityBudgetConfig>,
 }
 
 struct PairStorageSchemas {
@@ -6224,13 +6211,12 @@ fn compare_contracts(
                         network: report.rpc_provenance.as_ref().map(|p| p.network.clone()),
                         ledger_sequence: report.rpc_provenance.as_ref().map(|p| p.ledger_sequence),
                     };
-                    let integrity_report =
-                        upgrade_sentinel::snapshot_manifest::verify_snapshot(
-                            manifest.as_ref(),
-                            &loaded,
-                            &expected,
-                        )
-                        .map_err(|e| anyhow::anyhow!("Empirical validation error: {}", e))?;
+                    let integrity_report = upgrade_sentinel::snapshot_manifest::verify_snapshot(
+                        manifest.as_ref(),
+                        &loaded,
+                        &expected,
+                    )
+                    .map_err(|e| anyhow::anyhow!("Empirical validation error: {}", e))?;
 
                     if integrity_report.integrity
                         == upgrade_sentinel::snapshot_manifest::SnapshotIntegrity::Failed
@@ -6333,14 +6319,13 @@ fn compare_contracts(
     }
 
     if let Some(store) = lineage_store {
-        let lineage_report =
-            upgrade_sentinel::lineage::validate_candidate_against_lineage(
-                new_bytes,
-                &new_spec,
-                store,
-                suppressions,
-                *strict,
-            )?;
+        let lineage_report = upgrade_sentinel::lineage::validate_candidate_against_lineage(
+            new_bytes,
+            &new_spec,
+            store,
+            suppressions,
+            *strict,
+        )?;
         report.apply_lineage_report(&lineage_report, suppressions, *explain, *strict);
     }
 
@@ -7737,8 +7722,10 @@ mod tests {
 
     /// A fresh scratch directory for one test, under the OS temp dir.
     fn scratch(name: &str) -> PathBuf {
-        let path =
-            std::env::temp_dir().join(format!("upgrade-sentinel-main-test-{name}-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!(
+            "upgrade-sentinel-main-test-{name}-{}",
+            std::process::id()
+        ));
         let _ = std::fs::remove_dir_all(&path);
         std::fs::create_dir_all(&path).expect("failed to create scratch dir");
         path

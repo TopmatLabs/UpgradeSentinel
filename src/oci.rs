@@ -1182,8 +1182,10 @@ mod tests {
 
     #[test]
     fn cache_round_trips_through_disk() {
-        let dir =
-            std::env::temp_dir().join(format!("upgrade-sentinel-oci-cache-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!(
+            "upgrade-sentinel-oci-cache-test-{}",
+            std::process::id()
+        ));
         let _ = std::fs::remove_dir_all(&dir);
 
         let bytes = b"pretend wasm layer bytes".to_vec();

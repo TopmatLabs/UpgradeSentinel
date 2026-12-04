@@ -25,9 +25,7 @@ use upgrade_sentinel::loader::{load_wasm_from_url, sha256_hex};
 use upgrade_sentinel::metadata_cache::{
     extract_with_cache, CacheStats, CachedExtractOutcome, MetadataCacheConfig,
 };
-use upgrade_sentinel::remote::{
-    fetch_verified, CacheStatus, RemoteFetchConfig, RemoteRef,
-};
+use upgrade_sentinel::remote::{fetch_verified, CacheStatus, RemoteFetchConfig, RemoteRef};
 
 fn read_http_request(stream: &mut std::net::TcpStream) -> String {
     let mut request = Vec::new();

@@ -273,8 +273,8 @@ mod wasm_complexity;
 // Stable public API exports at the root
 pub use crate::attestation::{
     sign_statement, verify_artifacts, verify_signatures, ArtifactDigest, AttestationSigner,
-    DsseEnvelope, Ed25519Signer, InTotoStatementV1, UpgradeSentinelPredicateV1, SignatureVerification,
-    VerificationFailure, VerificationFailureKind, VerificationPolicy,
+    DsseEnvelope, Ed25519Signer, InTotoStatementV1, SignatureVerification,
+    UpgradeSentinelPredicateV1, VerificationFailure, VerificationFailureKind, VerificationPolicy,
 };
 pub use crate::call_abi::{
     CallAbiBreak, CallAbiCompatibility, CallDirection, DirectionalCallVerdict,
@@ -283,8 +283,8 @@ pub use crate::config_schema::{
     config_schema, config_schema_value, generate_config_completion, manifest_schema,
     manifest_schema_value, validate_batch_manifest, validate_config_file,
     validate_upgrade_sentinel_config, BatchManifestDocument, ConfigDiagnostic, ConfigEditorCatalog,
-    ConfigValidationResult, EditorCompletionItem, EditorHoverMetadata, UpgradeSentinelConfigDocument,
-    CONFIG_SCHEMA_VERSION, MANIFEST_SCHEMA_VERSION,
+    ConfigValidationResult, EditorCompletionItem, EditorHoverMetadata,
+    UpgradeSentinelConfigDocument, CONFIG_SCHEMA_VERSION, MANIFEST_SCHEMA_VERSION,
 };
 pub use crate::diff::{Finding, Severity};
 pub use crate::lineage::{

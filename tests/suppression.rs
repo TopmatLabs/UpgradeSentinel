@@ -25,7 +25,8 @@ fn wasm(name: &str) -> PathBuf {
 /// Write `contents` to a uniquely named TOML file in the per-test temp dir and
 /// return its path. `CARGO_TARGET_TMPDIR` is provided to integration tests.
 fn write_config(name: &str, contents: &str) -> PathBuf {
-    let path = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("{name}.upgradesentinel.toml"));
+    let path =
+        PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("{name}.upgradesentinel.toml"));
     std::fs::write(&path, contents).expect("failed to write temp config");
     path
 }
@@ -198,8 +199,11 @@ fn suppressing_all_criticals_passes_but_still_lists_them() {
 #[test]
 fn default_config_is_auto_loaded_without_no_config() {
     let cwd = temp_dir("auto-load-default-config");
-    std::fs::write(cwd.join(".upgradesentinel.toml"), all_critical_suppressions())
-        .expect("failed to write default config");
+    std::fs::write(
+        cwd.join(".upgradesentinel.toml"),
+        all_critical_suppressions(),
+    )
+    .expect("failed to write default config");
 
     let (json, code) = run_ext(None, &[], Some(&cwd));
 
@@ -211,8 +215,11 @@ fn default_config_is_auto_loaded_without_no_config() {
 #[test]
 fn no_config_ignores_auto_loaded_default_config() {
     let cwd = temp_dir("no-config-ignores-default");
-    std::fs::write(cwd.join(".upgradesentinel.toml"), all_critical_suppressions())
-        .expect("failed to write default config");
+    std::fs::write(
+        cwd.join(".upgradesentinel.toml"),
+        all_critical_suppressions(),
+    )
+    .expect("failed to write default config");
 
     let (json, code) = run_ext(None, &["--no-config"], Some(&cwd));
 
@@ -455,8 +462,11 @@ fn env_var_outranks_auto_discovered_default_config() {
     // suppress everything); the env var names a config that suppresses
     // nothing relevant. The env var must win over auto-discovery.
     let cwd = temp_dir("env-var-outranks-default");
-    std::fs::write(cwd.join(".upgradesentinel.toml"), all_critical_suppressions())
-        .expect("failed to write default config");
+    std::fs::write(
+        cwd.join(".upgradesentinel.toml"),
+        all_critical_suppressions(),
+    )
+    .expect("failed to write default config");
     let env_config = write_config(
         "env-var-outranks-default-env",
         r#"
@@ -518,7 +528,8 @@ fn missing_env_var_config_is_an_error() {
 
 #[test]
 fn malformed_env_var_config_is_an_error() {
-    let malformed = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("env-malformed.upgradesentinel.toml");
+    let malformed =
+        PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("env-malformed.upgradesentinel.toml");
     std::fs::write(&malformed, "this is not valid toml {{{").expect("failed to write file");
 
     let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))

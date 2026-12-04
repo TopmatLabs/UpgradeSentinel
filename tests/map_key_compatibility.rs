@@ -26,12 +26,12 @@
 //! - Unchanged maps (no findings expected)
 //! - Maps in struct fields, function parameters, and return types
 
-use upgrade_sentinel::diff::{compare, Severity};
-use upgrade_sentinel::spec::ContractSpec;
 use stellar_xdr::curr::{
     ScSpecFunctionInputV0, ScSpecFunctionV0, ScSpecTypeBytesN, ScSpecTypeDef, ScSpecTypeMap,
     ScSpecTypeTuple, ScSpecTypeUdt, ScSpecUdtStructFieldV0, ScSpecUdtStructV0, StringM, VecM,
 };
+use upgrade_sentinel::diff::{compare, Severity};
+use upgrade_sentinel::spec::ContractSpec;
 
 // ---------------------------------------------------------------------------
 // Helpers

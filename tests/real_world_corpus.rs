@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 use serde::Deserialize;
-use upgrade_sentinel::{compare_wasm_bytes_with_options, CompareOptions};
 use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
+use upgrade_sentinel::{compare_wasm_bytes_with_options, CompareOptions};
 
 #[derive(Debug, Deserialize)]
 struct Manifest {

@@ -96,7 +96,9 @@ fn parse_schema_format(value: &str) -> Result<SchemaFormat, UpgradeSentinelCoreE
     }
 }
 
-fn build_request(options: Option<CompareJsOptions>) -> Result<CompareRequest, UpgradeSentinelCoreError> {
+fn build_request(
+    options: Option<CompareJsOptions>,
+) -> Result<CompareRequest, UpgradeSentinelCoreError> {
     let options = options.unwrap_or_default();
 
     let schema_pair = match (options.old_storage_schema, options.new_storage_schema) {

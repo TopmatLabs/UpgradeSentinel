@@ -1962,7 +1962,8 @@ reason = "Intentional"
 strict = false
 strct_typo = true
 "#;
-        let errs = validate_upgrade_sentinel_config(toml_str, Path::new(".upgradesentinel.toml")).unwrap_err();
+        let errs = validate_upgrade_sentinel_config(toml_str, Path::new(".upgradesentinel.toml"))
+            .unwrap_err();
         assert!(!errs.is_empty());
         let diag = &errs[0];
         assert_eq!(diag.line, Some(3));
@@ -1974,7 +1975,8 @@ strct_typo = true
         let toml_str = r#"
 strict = "not_a_bool"
 "#;
-        let errs = validate_upgrade_sentinel_config(toml_str, Path::new(".upgradesentinel.toml")).unwrap_err();
+        let errs = validate_upgrade_sentinel_config(toml_str, Path::new(".upgradesentinel.toml"))
+            .unwrap_err();
         assert!(!errs.is_empty());
         let diag = &errs[0];
         assert_eq!(diag.line, Some(2));
@@ -1986,7 +1988,8 @@ strict = "not_a_bool"
 [limits]
 max_xdr_depth = 0
 "#;
-        let errs = validate_upgrade_sentinel_config(toml_str, Path::new(".upgradesentinel.toml")).unwrap_err();
+        let errs = validate_upgrade_sentinel_config(toml_str, Path::new(".upgradesentinel.toml"))
+            .unwrap_err();
         assert!(!errs.is_empty());
         assert!(errs[0].message.contains("max_xdr_depth must be >= 1"));
     }
@@ -2000,7 +2003,8 @@ inherits = "b"
 [profiles.b]
 inherits = "a"
 "#;
-        let errs = validate_upgrade_sentinel_config(toml_str, Path::new(".upgradesentinel.toml")).unwrap_err();
+        let errs = validate_upgrade_sentinel_config(toml_str, Path::new(".upgradesentinel.toml"))
+            .unwrap_err();
         assert!(!errs.is_empty());
         assert!(errs.iter().any(|d| d.message.contains("cycle")));
     }

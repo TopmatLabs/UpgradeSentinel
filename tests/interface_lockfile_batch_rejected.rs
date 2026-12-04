@@ -8,10 +8,7 @@ use std::path::PathBuf;
 use std::process::Command;
 
 fn temp_dir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!(
-        "upgrade-sentinel-{name}-{}",
-        std::process::id()
-    ));
+    let dir = std::env::temp_dir().join(format!("upgrade-sentinel-{name}-{}", std::process::id()));
     fs::create_dir_all(&dir).expect("failed to create temp dir");
     dir
 }

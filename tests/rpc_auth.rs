@@ -38,7 +38,9 @@ fn missing_secret_is_a_typed_configuration_error() {
         .unwrap();
     let error = config.resolve_headers().unwrap_err();
     assert_eq!(error.kind(), ErrorKind::RpcAuthConfig);
-    assert!(error.to_string().contains("UPGRADE_SENTINEL_MISSING_RPC_SECRET"));
+    assert!(error
+        .to_string()
+        .contains("UPGRADE_SENTINEL_MISSING_RPC_SECRET"));
 }
 
 #[test]

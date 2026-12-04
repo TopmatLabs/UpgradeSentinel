@@ -4,9 +4,7 @@
 use upgrade_sentinel::diff::CompatibilityAxis;
 use upgrade_sentinel::report::AxisStatus;
 use upgrade_sentinel::suppression::SuppressionConfig;
-use upgrade_sentinel::{
-    compare_wasm_bytes, compare_wasm_bytes_with_options, CompareOptions,
-};
+use upgrade_sentinel::{compare_wasm_bytes, compare_wasm_bytes_with_options, CompareOptions};
 
 fn uleb(mut value: u32) -> Vec<u8> {
     let mut out = Vec::new();

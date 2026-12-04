@@ -18,8 +18,10 @@ fn bin() -> Command {
 
 #[test]
 fn init_force_overwrites_existing_config() {
-    let temp_dir =
-        std::env::temp_dir().join(format!("upgrade-sentinel-init-force-{}", std::process::id()));
+    let temp_dir = std::env::temp_dir().join(format!(
+        "upgrade-sentinel-init-force-{}",
+        std::process::id()
+    ));
     fs::create_dir_all(&temp_dir).expect("failed to create temp directory");
 
     let config_path = temp_dir.join(".upgradesentinel.toml");

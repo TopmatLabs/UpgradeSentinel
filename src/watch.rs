@@ -657,8 +657,7 @@ pub fn run_batch_watch(
     }
 
     if let Some(path) = args.watch_status_file.as_deref() {
-        let status =
-            upgrade_sentinel::watch_status::WatchStatus::starting(cycle).shutdown();
+        let status = upgrade_sentinel::watch_status::WatchStatus::starting(cycle).shutdown();
         handle_status_write(&status, Some(path));
     }
 

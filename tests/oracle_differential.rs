@@ -44,13 +44,13 @@
 //! `compare_spec_with_seed`.  On a divergence, the counterexample record
 //! printed to stderr includes the seed so the exact input can be reproduced.
 
+use stellar_xdr::curr::{ScSpecTypeBytesN, ScSpecTypeDef, ScSpecTypeResult};
 use upgrade_sentinel::oracle::{
     compare_enum_discriminants, compare_error_enum_discriminants, compare_spec,
     compare_spec_with_seed, compare_type_paths, map_type, option_type, oracle_network_enabled,
     spec_with_enum, spec_with_error_enum, spec_with_field_types, spec_with_fn, spec_with_union,
     tuple_type, udt_type, vec_type, OracleReport, UpgradeSentinelTypePath,
 };
-use stellar_xdr::curr::{ScSpecTypeBytesN, ScSpecTypeDef, ScSpecTypeResult};
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -711,13 +711,13 @@ fn oracle_full_corpus_fixture_clean() {
     // functions, structs, an enum, an error enum, and a union — all checked
     // together through compare_spec_with_seed so divergences include the
     // corpus fixture name as their seed.
-    use upgrade_sentinel::spec::ContractSpec;
     use stellar_xdr::curr::{
         ScSpecFunctionInputV0, ScSpecFunctionV0, ScSpecUdtEnumCaseV0, ScSpecUdtEnumV0,
         ScSpecUdtErrorEnumCaseV0, ScSpecUdtErrorEnumV0, ScSpecUdtStructFieldV0, ScSpecUdtStructV0,
         ScSpecUdtUnionCaseTupleV0, ScSpecUdtUnionCaseV0, ScSpecUdtUnionCaseVoidV0,
         ScSpecUdtUnionV0, StringM, VecM,
     };
+    use upgrade_sentinel::spec::ContractSpec;
 
     let mut spec = ContractSpec::default();
 

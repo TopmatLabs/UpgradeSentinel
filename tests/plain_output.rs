@@ -160,8 +160,10 @@ fn plain_report_body_is_decoration_free_even_without_quiet() {
 
 #[test]
 fn plain_file_output_is_fully_decoration_free() {
-    let tmp =
-        std::env::temp_dir().join(format!("upgrade_sentinel_plain_file_test_{}", std::process::id()));
+    let tmp = std::env::temp_dir().join(format!(
+        "upgrade_sentinel_plain_file_test_{}",
+        std::process::id()
+    ));
     let _ = std::fs::remove_dir_all(&tmp);
     std::fs::create_dir_all(&tmp).unwrap();
     let text_path = tmp.join("report.txt");
