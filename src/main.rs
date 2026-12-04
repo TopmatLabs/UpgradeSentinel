@@ -1313,6 +1313,10 @@ struct InitArgs {
     #[arg(long, value_name = "PATH", default_value = DEFAULT_CONFIG_FILE)]
     output: PathBuf,
 
+    /// Print the generated config to stdout instead of writing a file
+    #[arg(long, conflicts_with_all = ["output", "force"])]
+    stdout: bool,
+
     /// Path to the old WASM file (or contract ID with --rpc-url)
     #[arg(value_name = "OLD")]
     old: Option<PathBuf>,
@@ -3032,8 +3036,8 @@ fn run_init(args: &InitArgs) -> Result<()> {
 
     let config_path = &args.output;
 
-    // Check if config already exists
-    if config_path.exists() && !args.force {
+    // Check if config already exists unless writing to stdout.
+    if !args.stdout && config_path.exists() && !args.force {
         anyhow::bail!(
             "{} already exists. Use --force to overwrite.",
             config_path.display()
@@ -3156,6 +3160,12 @@ fn run_init(args: &InitArgs) -> Result<()> {
                 category, target
             ));
         }
+    }
+
+    if args.stdout {
+        print!("{content}");
+        std::io::stdout().flush()?;
+        return Ok(());
     }
 
     // Write the file
