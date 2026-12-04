@@ -1,10 +1,10 @@
-# Soroban Upgrade Safeguard: Unstable & Programmatic API Integration Guide
+# UpgradeSentinel: Unstable & Programmatic API Integration Guide
 
-This guide describes the library API boundaries, stable vs. unstable feature gates, and integration patterns for building automated tools on top of `soroban-upgrade-safeguard`.
+This guide describes the library API boundaries, stable vs. unstable feature gates, and integration patterns for building automated tools on top of `upgrade-sentinel`.
 
 ## API Stability Policy
 
-`soroban-upgrade-safeguard` defines two distinct programmatic surfaces:
+`upgrade-sentinel` defines two distinct programmatic surfaces:
 1. **Stable Public API**: Exposed at the crate root. Guaranteed stable across minor and patch releases. Recommended for CI builders, custom CLI wrappers, and production audit pipelines.
 2. **Unstable/Internal API**: Exposed under the `unstable` feature flag. Includes underlying spec parsers, diff builders, and raw representation types. Subject to change without semver breaks.
 
@@ -30,7 +30,7 @@ And two main verification functions:
 
 ```rust
 use std::path::Path;
-use soroban_upgrade_safeguard::{compare_wasm_files, SafetyReport};
+use upgrade_sentinel::{compare_wasm_files, SafetyReport};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let old_wasm = Path::new("fixtures/contract_v1.wasm");
@@ -64,7 +64,7 @@ By default, the `unstable` feature is enabled. To consume ONLY the stable API, i
 ```toml
 [dependencies]
 # Stable API only (locks internal modules as private/pub(crate))
-soroban-upgrade-safeguard = { version = "0.2.0", default-features = false }
+upgrade-sentinel = { version = "0.2.0", default-features = false }
 ```
 
 ### Why Use Default Features?
@@ -114,7 +114,7 @@ Here is a full integration script designed to be run in a GitHub Action or local
 
 ```rust
 use std::path::Path;
-use soroban_upgrade_safeguard::{compare_wasm_files, Severity};
+use upgrade_sentinel::{compare_wasm_files, Severity};
 
 fn run_audit() -> Result<(), &'static str> {
     let report = compare_wasm_files(

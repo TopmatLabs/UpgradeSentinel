@@ -1,6 +1,6 @@
 # Native Language Bindings (Python, Node.js)
 
-`soroban-upgrade-safeguard` is a Rust library and CLI. Teams automating it
+`upgrade-sentinel` is a Rust library and CLI. Teams automating it
 from Python or Node.js previously had to shell out to the CLI binary and
 parse its human or JSON output. `bindings/python` (PyO3) and
 `bindings/node` (napi-rs) wrap the comparison engine as native extensions
@@ -19,7 +19,7 @@ is explicitly deferred.
 | Byte comparison (`compare_bytes`/`compareBytes`) | ✅ |
 | File comparison (`compare_files`/`compareFiles`) | ✅ |
 | Storage schema input (policy: which keys are declared) | ✅ |
-| Suppression config input (policy: `.safeguard.toml`-shaped TOML text) | ✅ |
+| Suppression config input (policy: `.upgradesentinel.toml`-shaped TOML text) | ✅ |
 | `explain`/`strict`/`contract` options | ✅ |
 | Structured, non-string-parsed error model | ✅ |
 | Structured report conversion (no JSON-string round trip) | ✅ |
@@ -65,9 +65,9 @@ finished state.
    │ via `pythonize`           │                      │ via napi's `serde-json`   │
    │                            │                      │ feature                   │
    │ failures raise             │                      │ failures become a         │
-   │ SafeguardError(kind,         │                      │ tagged {ok,report,error}  │
+   │ UpgradeSentinelError(kind,         │                      │ tagged {ok,report,error}  │
    │ details)                      │                      │ object; index.js re-throws│
-   │                                 │                      │ SafeguardError(kind,details)│
+   │                                 │                      │ UpgradeSentinelError(kind,details)│
    └────────────────────────┘                      └──────────────────────────┘
 ```
 
@@ -101,21 +101,21 @@ implementation straight into native values:
 
 ### Errors
 
-Both bindings expose a `SafeguardError`-shaped type with two fields:
+Both bindings expose a `UpgradeSentinelError`-shaped type with two fields:
 
-- `kind` — the stable string form of `soroban_upgrade_safeguard::error::ErrorKind`
+- `kind` — the stable string form of `upgrade_sentinel::error::ErrorKind`
   (e.g. `"WasmValidation"`, `"InvalidInput"`, `"SectionExtraction"`).
   Stable across releases; match on this, not on `details`.
 - `details` — a free-text, human-oriented explanation. Wording may change
   between releases; never parse it.
 
-Python raises `SafeguardError` as a normal exception (a `#[pyclass(extends
+Python raises `UpgradeSentinelError` as a normal exception (a `#[pyclass(extends
 = PyException)]` with `.kind`/`.details` getters — real attributes, not a
 formatted message you'd have to regex). Node's native layer never throws:
 `compareBytes`/`compareFiles` return a tagged `{ ok, report, error }`
 object from Rust (no custom-exception-property plumbing needed across the
 FFI boundary), and the hand-written `index.js` wrapper throws a JS
-`SafeguardError` instance when `ok` is `false`, so the common path still
+`UpgradeSentinelError` instance when `ok` is `false`, so the common path still
 reads like ordinary try/catch. Call the raw native export directly if you
 want the tagged object instead of an exception.
 
@@ -137,7 +137,7 @@ cd bindings/python
 maturin develop             # build + install into the active virtualenv
 # or build a wheel to distribute:
 maturin build --release
-pip install target/wheels/soroban_upgrade_safeguard-*.whl
+pip install target/wheels/upgrade_sentinel-*.whl
 ```
 
 See `bindings/python/README.md` for usage.
@@ -150,7 +150,7 @@ npm install                 # pulls in @napi-rs/cli as a dev dependency
 npm run build:debug         # or: npm run build (release)
 ```
 
-This produces `soroban_upgrade_safeguard.node` in `bindings/node/`, loaded
+This produces `upgrade_sentinel.node` in `bindings/node/`, loaded
 by the hand-written `index.js` there. See `bindings/node/README.md` for
 usage.
 
@@ -159,10 +159,10 @@ usage.
 ## Version compatibility
 
 Three version numbers are in play for each binding: the Rust engine crate
-(`soroban-upgrade-safeguard`'s own `Cargo.toml` version, exposed at
+(`upgrade-sentinel`'s own `Cargo.toml` version, exposed at
 runtime as `engine_version()`/`engineVersion()` and the constant
-`soroban_upgrade_safeguard::ENGINE_VERSION`), the binding crate
-(`soroban-upgrade-safeguard-python`/`-node`), and the published
+`upgrade_sentinel::ENGINE_VERSION`), the binding crate
+(`upgrade-sentinel-python`/`-node`), and the published
 language package (PyPI/npm, not yet published).
 
 Policy for this pass, to be formalized once publishing exists:

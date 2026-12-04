@@ -1,6 +1,6 @@
 //! Central resource policy for bounding untrusted XDR input.
 //!
-//! The safeguard runs as a CI gate and, in RPC mode, decodes WASM fetched for an
+//! The UpgradeSentinel runs as a CI gate and, in RPC mode, decodes WASM fetched for an
 //! arbitrary contract ID. That input — the embedded `contractspecv0` /
 //! `contractenvmetav0` sections — is **adversarial**. Without bounds a crafted
 //! section can declare an enormous vector length (multi-gigabyte allocation) or
@@ -15,7 +15,7 @@
 //! aborting.
 //!
 //! Limits are configurable in two coordinated ways (flags override file override
-//! defaults): a `[limits]` table in `.safeguard.toml` (see [`LimitsConfig`]) for
+//! defaults): a `[limits]` table in `.upgradesentinel.toml` (see [`LimitsConfig`]) for
 //! committed CI policy, and `--max-*` CLI flags for ad-hoc runs.
 
 use std::fmt;
@@ -232,7 +232,7 @@ impl LimitError {
     }
 }
 
-/// The `[limits]` table parsed from `.safeguard.toml`.
+/// The `[limits]` table parsed from `.upgradesentinel.toml`.
 ///
 /// Every field is optional; an omitted field keeps the compiled-in default. This
 /// mirrors [`crate::suppression::SuppressionConfig`] so a repo can commit both a
@@ -262,7 +262,7 @@ pub struct LimitsConfig {
     pub rpc_timeout_secs: Option<u64>,
 }
 
-/// The top-level shape of `.safeguard.toml` as far as limits are concerned.
+/// The top-level shape of `.upgradesentinel.toml` as far as limits are concerned.
 ///
 /// The file also holds `[[suppress]]` rules (parsed independently by
 /// [`crate::suppression`]); this view only reads the optional `[limits]` table

@@ -1,6 +1,6 @@
 # Impact Graph Export
 
-`soroban-upgrade-safeguard` already builds dependency information
+`upgrade-sentinel` already builds dependency information
 internally to explain cascading breaks (which struct embeds which, which
 finding's break propagates to which other type). `--impact-graph` exports
 that same information as a versioned, machine-readable graph — functions,
@@ -12,7 +12,7 @@ instead of parsing report text.
 ## Usage
 
 ```bash
-soroban-upgrade-safeguard old.wasm new.wasm --impact-graph --format json
+upgrade-sentinel old.wasm new.wasm --impact-graph --format json
 ```
 
 This adds an `impact_graph` field to the JSON report (`SafetyReport`'s
@@ -27,7 +27,7 @@ Fetch the JSON Schema for the graph shape on its own (without running a
 comparison):
 
 ```bash
-soroban-upgrade-safeguard print-schema --target impact-graph
+upgrade-sentinel print-schema --target impact-graph
 ```
 
 ## Format
@@ -146,7 +146,7 @@ deterministic) and `limits.truncated` is `true`, with `limits.total_nodes`/
 endpoint got truncated away are dropped rather than left dangling.
 
 These limits are **not yet configurable** via a CLI flag or
-`.safeguard.toml` — unlike `src/limits.rs`'s `ResourcePolicy` (which
+`.upgradesentinel.toml` — unlike `src/limits.rs`'s `ResourcePolicy` (which
 bounds *input* decoding and has both a config table and would-be CLI
 flags), this is a smaller, separate struct specific to *output* sizing.
 Wiring it into the same two-tier config idiom is a reasonable follow-up,
@@ -158,7 +158,7 @@ not done here to keep this change's surface smaller.
 `ImpactGraph` object) and emits [Graphviz](https://graphviz.org/) DOT:
 
 ```bash
-soroban-upgrade-safeguard old.wasm new.wasm --impact-graph --format json > report.json
+upgrade-sentinel old.wasm new.wasm --impact-graph --format json > report.json
 python3 examples/impact_graph_to_dot.py report.json > graph.dot
 dot -Tsvg graph.dot -o graph.svg
 ```

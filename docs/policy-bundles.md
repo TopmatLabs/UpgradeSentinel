@@ -36,7 +36,7 @@ gate without review:
 ## Usage
 
 ```bash
-soroban-upgrade-safeguard old.wasm new.wasm \
+upgrade-sentinel old.wasm new.wasm \
   --policy-bundle https://policy.example.org/baseline.json#sha256=<hex> \
   --trusted-bundle-key org-2026=org-public-key.raw
 ```
@@ -44,7 +44,7 @@ soroban-upgrade-safeguard old.wasm new.wasm \
 or from a local file:
 
 ```bash
-soroban-upgrade-safeguard old.wasm new.wasm \
+upgrade-sentinel old.wasm new.wasm \
   --policy-bundle ./org-baseline.bundle.json \
   --trusted-bundle-key org-2026=org-public-key.raw
 ```
@@ -70,7 +70,7 @@ pipeline usable offline once a bundle has been fetched once.
 `verify_bundle_envelope` (`src/policy_bundle.rs`) checks, in order:
 
 - The envelope is valid JSON in the DSSE shape (`payloadType`/`payload`/`signatures`).
-- `payloadType` is exactly `application/vnd.soroban-upgrade-safeguard.policy-bundle+json`
+- `payloadType` is exactly `application/vnd.upgrade-sentinel.policy-bundle+json`
   — deliberately different from report attestations'
   (`application/vnd.in-toto+json`), so the two can never be confused.
 - The payload decodes to a `PolicyBundle` matching the schema exactly
@@ -107,7 +107,7 @@ deserialize at all (an unknown-field error), well before signature
 verification is even reached. A bundle can tell a run *how to judge*
 findings; it can never pre-acknowledge a specific one, and acknowledging
 a specific finding stays a local, human, auditable decision in the
-repository's own `.safeguard.toml`.
+repository's own `.upgradesentinel.toml`.
 
 ## Precedence: a bundle can only tighten, never loosen
 
@@ -149,8 +149,8 @@ There is no `sign-policy-bundle` CLI subcommand in this pass — sign one
 with the library directly:
 
 ```rust
-use soroban_upgrade_safeguard::attestation::Ed25519Signer;
-use soroban_upgrade_safeguard::policy_bundle::{sign_bundle, PolicyBundle};
+use upgrade_sentinel::attestation::Ed25519Signer;
+use upgrade_sentinel::policy_bundle::{sign_bundle, PolicyBundle};
 
 let signer = Ed25519Signer::from_pkcs8("org-2026", &private_key_bytes)?;
 let envelope = sign_bundle(&bundle, &signer)?;
@@ -159,7 +159,7 @@ std::fs::write("bundle.json", serde_json::to_vec_pretty(&envelope)?)?;
 
 This reuses `AttestationSigner`/`Ed25519Signer` directly — the same
 signing trait and implementation report attestations use (see
-[Signed safeguard attestations](attestations.md) for generating a key
+[Signed UpgradeSentinel attestations](attestations.md) for generating a key
 pair with `openssl` if you don't already have one). Ed25519 signatures
 are deterministic for a given key and message, so signing the same
 bundle twice with the same key produces a byte-identical envelope — this
@@ -169,7 +169,7 @@ deterministic signing vector.
 ## Scope of this pass
 
 - **Resource limits** (`merge_limits`) are a pure, tested merge function,
-  but the main comparison pipeline doesn't thread *any* `.safeguard.toml`
+  but the main comparison pipeline doesn't thread *any* `.upgradesentinel.toml`
   `[limits]` table into live WASM parsing today either —
   `ResourcePolicy::default()` is used unconditionally outside `lint`. This
   is a pre-existing gap, not one introduced by policy bundles, and fixing

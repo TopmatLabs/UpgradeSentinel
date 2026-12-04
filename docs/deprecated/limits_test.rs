@@ -11,10 +11,10 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-use soroban_upgrade_safeguard::limits::{find_limit_error, EntryKind, LimitError};
-use soroban_upgrade_safeguard::mapper::{try_type_to_string, TOO_DEEP_SENTINEL};
-use soroban_upgrade_safeguard::parser::extract_metadata_with_policy;
-use soroban_upgrade_safeguard::{compare_wasm_bytes_with_policy, ResourcePolicy};
+use upgrade_sentinel::limits::{find_limit_error, EntryKind, LimitError};
+use upgrade_sentinel::mapper::{try_type_to_string, TOO_DEEP_SENTINEL};
+use upgrade_sentinel::parser::extract_metadata_with_policy;
+use upgrade_sentinel::{compare_wasm_bytes_with_policy, ResourcePolicy};
 use stellar_xdr::curr::{
     Limited, ScSpecEntry, ScSpecFunctionV0, ScSpecTypeDef, ScSpecTypeVec, StringM, VecM, WriteXdr,
 };
@@ -133,7 +133,7 @@ fn infallible_type_to_string_falls_back_to_sentinel() {
     // The public infallible renderer must never panic on a deep type; it returns
     // the sentinel instead (default walk depth is 128).
     let deep = nested_vec_type(1000);
-    let rendered = soroban_upgrade_safeguard::mapper::type_to_string(&deep);
+    let rendered = upgrade_sentinel::mapper::type_to_string(&deep);
     assert_eq!(rendered, TOO_DEEP_SENTINEL);
 }
 
@@ -141,7 +141,7 @@ fn infallible_type_to_string_falls_back_to_sentinel() {
 fn deeply_nested_type_through_pipeline_errors() {
     // A deep type reaching the equality path (both sides share the deep chain,
     // differing only at the leaf) must surface a LimitError, not overflow.
-    use soroban_upgrade_safeguard::spec::ContractSpec;
+    use upgrade_sentinel::spec::ContractSpec;
 
     let make_spec = |leaf: ScSpecTypeDef| {
         let mut chain = leaf;
@@ -167,7 +167,7 @@ fn deeply_nested_type_through_pipeline_errors() {
     let new = make_spec(ScSpecTypeDef::I32);
 
     let policy = ResourcePolicy::default();
-    let err = soroban_upgrade_safeguard::diff::compare_with_policy(&old, &new, &policy)
+    let err = upgrade_sentinel::diff::compare_with_policy(&old, &new, &policy)
         .expect_err("2000-deep type must exceed the default walk depth");
     assert!(matches!(err, LimitError::WalkDepthExceeded { .. }));
 }
@@ -280,7 +280,7 @@ fn default_policy_accepts_all_fixtures() {
 
 #[test]
 fn cli_exits_2_on_resource_limit_violation() {
-    let bin = env!("CARGO_BIN_EXE_soroban-upgrade-safeguard");
+    let bin = env!("CARGO_BIN_EXE_upgrade-sentinel");
     let v1 = wasm_fixture("v1.wasm");
 
     // A tiny byte budget forces XdrLengthExceeded during metadata extraction.
@@ -289,7 +289,7 @@ fn cli_exits_2_on_resource_limit_violation() {
         .arg(&v1)
         .args(["--max-xdr-len", "4"])
         .output()
-        .expect("failed to run the safeguard binary");
+        .expect("failed to run the UpgradeSentinel binary");
 
     assert_eq!(
         output.status.code(),
@@ -307,13 +307,13 @@ fn cli_exits_2_on_resource_limit_violation() {
 fn cli_normal_run_is_unaffected_by_generous_limits() {
     // Sanity: with default (generous) limits, the fixture comparison behaves as
     // before — identical inputs are safe and exit 0.
-    let bin = env!("CARGO_BIN_EXE_soroban-upgrade-safeguard");
+    let bin = env!("CARGO_BIN_EXE_upgrade-sentinel");
     let v1 = wasm_fixture("v1.wasm");
 
     let output = Command::new(bin)
         .arg(&v1)
         .arg(&v1)
         .output()
-        .expect("failed to run the safeguard binary");
+        .expect("failed to run the UpgradeSentinel binary");
     assert_eq!(output.status.code(), Some(0));
 }

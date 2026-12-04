@@ -1,6 +1,6 @@
 # Release Compatibility Table
 
-This page records, for every published release of `soroban-upgrade-safeguard`,
+This page records, for every published release of `upgrade-sentinel`,
 the minimum supported Rust toolchain, the Soroban / Stellar XDR version used for
 protocol metadata, and the report schema version the release writes. Use it when
 deciding which release to pin, when debugging a schema mismatch, or when
@@ -34,7 +34,7 @@ preparing a release that changes any of these dimensions.
 ## Column definitions
 
 **Tool version** — the `version` field in `Cargo.toml` / the published crate
-version on crates.io. This is what `soroban-upgrade-safeguard --version` prints
+version on crates.io. This is what `upgrade-sentinel --version` prints
 and what `provenance.tool_version` carries inside every JSON report.
 
 **Min Rust (MSRV)** — the `rust-version` field in `Cargo.toml`. This is the
@@ -124,7 +124,7 @@ Schema version history:
 A report at schema version 0 can be migrated to version 1 with no data loss:
 
 ```bash
-soroban-upgrade-safeguard upgrade-report old_report.json --output upgraded.json
+upgrade-sentinel upgrade-report old_report.json --output upgraded.json
 ```
 
 See [Report Schema Migrations](report_migrations.md) for the full migration

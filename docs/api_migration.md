@@ -1,6 +1,6 @@
 # Public API Surface Hardening & Migration Guide
 
-Starting in version `0.2.0`, the public API surface of the `soroban-upgrade-safeguard` library has been hardened to separate internal pipeline modules from the stable, curated public API. This hardening allows the project internals to evolve without causing breaking changes for downstream consumers.
+Starting in version `0.2.0`, the public API surface of the `upgrade-sentinel` library has been hardened to separate internal pipeline modules from the stable, curated public API. This hardening allows the project internals to evolve without causing breaking changes for downstream consumers.
 
 ---
 
@@ -45,7 +45,7 @@ policy.max_xdr_depth = 32;
 **Before (0.1.0)**:
 ```rust
 use std::path::Path;
-use soroban_upgrade_safeguard::compare_wasm_files;
+use upgrade_sentinel::compare_wasm_files;
 
 let report = compare_wasm_files(
     Path::new("old.wasm"),
@@ -65,7 +65,7 @@ if !report.is_safe {
 **After (0.2.0)**:
 ```rust
 use std::path::Path;
-use soroban_upgrade_safeguard::compare_wasm_files;
+use upgrade_sentinel::compare_wasm_files;
 
 let report = compare_wasm_files(
     Path::new("old.wasm"),
@@ -129,19 +129,19 @@ For advanced consumers who need to run individual pipeline stages or parse metad
 
 ```toml
 [dependencies]
-soroban-upgrade-safeguard = { version = "0.2.0", default-features = false, features = ["unstable"] }
+upgrade-sentinel = { version = "0.2.0", default-features = false, features = ["unstable"] }
 ```
 
 ### Complete Code Tutorial for Unstable Custom Pipeline
 
 ```rust
 use std::path::Path;
-use soroban_upgrade_safeguard::loader::load_wasm;
-use soroban_upgrade_safeguard::parser::extract_metadata;
-use soroban_upgrade_safeguard::spec::ContractSpec;
-use soroban_upgrade_safeguard::mapper::try_type_to_string;
-use soroban_upgrade_safeguard::diff::compare;
-use soroban_upgrade_safeguard::report::SafetyReport;
+use upgrade_sentinel::loader::load_wasm;
+use upgrade_sentinel::parser::extract_metadata;
+use upgrade_sentinel::spec::ContractSpec;
+use upgrade_sentinel::mapper::try_type_to_string;
+use upgrade_sentinel::diff::compare;
+use upgrade_sentinel::report::SafetyReport;
 
 fn run_custom_analysis() -> Result<(), anyhow::Error> {
     // 1. Load WASM file binaries using unstable loader module

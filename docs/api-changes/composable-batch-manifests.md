@@ -10,10 +10,10 @@ under the `unstable` feature, private otherwise. It is **not** re-exported at th
 crate root, so the stable API is unchanged.
 
 ```toml
-soroban-upgrade-safeguard = { version = "0.2.0", default-features = false, features = ["unstable"] }
+upgrade-sentinel = { version = "0.2.0", default-features = false, features = ["unstable"] }
 ```
 
-Under `unstable`, `soroban_upgrade_safeguard::manifest` exposes:
+Under `unstable`, `upgrade_sentinel::manifest` exposes:
 
 | Item | Purpose |
 | :--- | :--- |
