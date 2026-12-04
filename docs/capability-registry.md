@@ -51,7 +51,7 @@ excluded from the registry entirely; do not add it back.
    to track (usually `main`, or the tag for a specific Stellar Core release):
 
    ```bash
-   curl -sL -A "soroban-upgrade-safeguard" \
+   curl -sL -A "upgrade-sentinel" \
      https://raw.githubusercontent.com/stellar/rs-soroban-env/main/soroban-env-common/env.json \
      -o env.json
    ```

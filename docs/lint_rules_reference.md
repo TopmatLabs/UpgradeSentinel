@@ -1,6 +1,6 @@
 # Lint Rules Reference
 
-`soroban-upgrade-safeguard lint` validates **one** decoded contract spec (and
+`upgrade-sentinel lint` validates **one** decoded contract spec (and
 its optional declared storage schema) in isolation. It answers "is this
 artifact well-formed?" -- not "is it compatible with some other build?" -- so
 its findings use a separate rule-ID namespace and severity scale from the
@@ -11,7 +11,7 @@ are never mixed into a comparison report.
 ## Usage
 
 ```
-soroban-upgrade-safeguard lint <WASM> [--storage-schema SCHEMA] [--format text|markdown|json] [--explain] [--strict]
+upgrade-sentinel lint <WASM> [--storage-schema SCHEMA] [--format text|markdown|json] [--explain] [--strict]
 ```
 
 ## Exit codes

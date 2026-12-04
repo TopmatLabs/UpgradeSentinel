@@ -118,7 +118,7 @@ For code paths that call `entry.decode` directly (bypassing the registry),
 use `validate_version_ownership` to guard the call:
 
 ```rust
-use soroban_upgrade_safeguard::decoder_registry::validate_version_ownership;
+use upgrade_sentinel::decoder_registry::validate_version_ownership;
 
 // Returns Err(UnsupportedDecoderVersion) if the predicate does not own version.
 validate_version_ownership(&entry, version)?;

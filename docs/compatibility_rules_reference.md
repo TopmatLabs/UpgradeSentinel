@@ -1,6 +1,6 @@
 # Compatibility Rules Reference
 
-This reference catalog details every compatibility check performed by `soroban-upgrade-safeguard` during contract upgrade analysis. It explains why each change triggers a finding, which compatibility axis it affects, and how to remediate the warning.
+This reference catalog details every compatibility check performed by `upgrade-sentinel` during contract upgrade analysis. It explains why each change triggers a finding, which compatibility axis it affects, and how to remediate the warning.
 
 ---
 
@@ -124,7 +124,7 @@ In release pipelines leading directly to mainnet deployments, we recommend keepi
 ### 5.2 Development Pipelines
 In development or feature branch pipelines, teams might choose to disable gating on all axes:
 - This allows checking in modifications to the interface freely without failing the CI pipeline.
-- Suppression configurations (`.safeguard.toml`) can still be used to whitelist intentional storage breaks when performing testnet migrations.
+- Suppression configurations (`.upgradesentinel.toml`) can still be used to whitelist intentional storage breaks when performing testnet migrations.
 
 ---
 

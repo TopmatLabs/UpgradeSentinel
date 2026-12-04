@@ -24,7 +24,7 @@ the end to confirm nothing was missed before opening a pull request.
 ## What is a finding category?
 
 A finding category is the primary label attached to every finding the tool
-emits. It is the string a user writes in `.safeguard.toml` to suppress a known
+emits. It is the string a user writes in `.upgradesentinel.toml` to suppress a known
 break, and the field JSON consumers use to route reports to the right
 handler. Because both suppression rules and downstream consumers depend on the
 exact string, categories are **stable identifiers**: once a category string
@@ -161,7 +161,7 @@ runs on every analysis.
 ## Suppression implications
 
 The category string returned by `as_str()` is what users write in
-`.safeguard.toml` to suppress a finding:
+`.upgradesentinel.toml` to suppress a finding:
 
 ```toml
 [[suppress]]
