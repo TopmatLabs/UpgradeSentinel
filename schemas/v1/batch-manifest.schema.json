@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://raw.githubusercontent.com/ShippedLabs/soroban-upgrade-safeguard/main/schemas/v1/batch-manifest.schema.json",
-  "title": "Soroban Safeguard Batch Manifest",
-  "description": "Machine-readable schema for soroban-upgrade-safeguard batch manifests (manifest.toml / manifest.json).",
+  "$id": "https://raw.githubusercontent.com/TopmatLabs/UpgradeSentinel/main/schemas/v1/batch-manifest.schema.json",
+  "title": "UpgradeSentinel Batch Manifest",
+  "description": "Machine-readable schema for upgrade-sentinel batch manifests (manifest.toml / manifest.json).",
   "type": "object",
   "properties": {
     "$schema": {

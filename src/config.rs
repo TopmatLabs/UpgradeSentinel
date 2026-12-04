@@ -288,7 +288,7 @@ impl ResolvedConfig {
             // which TOML has no syntax for; strip it before parsing so it
             // doesn't surface as a confusing "unexpected character" error.
             let content = raw.strip_prefix('\u{feff}').unwrap_or(&raw);
-            if let Err(diags) = crate::config_schema::validate_safeguard_config(content, path) {
+            if let Err(diags) = crate::config_schema::validate_upgrade_sentinel_config(content, path) {
                 let formatted = diags
                     .iter()
                     .map(|d| d.to_string())

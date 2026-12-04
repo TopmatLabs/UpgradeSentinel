@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 //! Canonical JSON Schema definitions, editor completion generators,
-//! and schema-aware validation for safeguard configuration and batch manifests.
+//! and schema-aware validation for UpgradeSentinel configuration and batch manifests.
 //!
 //! Provides machine-readable Draft-7 JSON Schemas, editor completion/hover metadata,
 //! and unified schema-aware diagnostics (file, line, column, field path) across
@@ -22,13 +22,13 @@ pub const CONFIG_SCHEMA_VERSION: u32 = 1;
 /// Current batch manifest schema format version.
 pub const MANIFEST_SCHEMA_VERSION: u32 = 1;
 
-/// Canonical schema URI for safeguard configuration.
+/// Canonical schema URI for UpgradeSentinel configuration.
 pub const CONFIG_SCHEMA_ID: &str =
-    "https://raw.githubusercontent.com/ShippedLabs/soroban-upgrade-safeguard/main/schemas/v1/safeguard-config.schema.json";
+    "https://raw.githubusercontent.com/TopmatLabs/UpgradeSentinel/main/schemas/v1/upgrade-sentinel-config.schema.json";
 
 /// Canonical schema URI for batch manifests.
 pub const MANIFEST_SCHEMA_ID: &str =
-    "https://raw.githubusercontent.com/ShippedLabs/soroban-upgrade-safeguard/main/schemas/v1/batch-manifest.schema.json";
+    "https://raw.githubusercontent.com/TopmatLabs/UpgradeSentinel/main/schemas/v1/batch-manifest.schema.json";
 
 // ── Enumerations ─────────────────────────────────────────────────────────────
 
@@ -460,10 +460,10 @@ pub struct ContractDependencySchema {
 
 // ── Root Configuration Documents ─────────────────────────────────────────────
 
-/// Root configuration document for `.safeguard.toml` and `.safeguard.json`.
+/// Root configuration document for `.upgradesentinel.toml` and `.upgradesentinel.json`.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
-pub struct SafeguardConfigDocument {
+pub struct UpgradeSentinelConfigDocument {
     /// Schema reference for editor autocompletion and hover validation.
     #[serde(default, rename = "$schema")]
     pub schema: Option<String>,
@@ -532,7 +532,7 @@ pub struct SafeguardConfigDocument {
     #[serde(default)]
     pub max_live_versions: Option<usize>,
 
-    /// Default named profile to activate when `--profile` and `SAFEGUARD_PROFILE` are absent.
+    /// Default named profile to activate when `--profile` and `UPGRADE_SENTINEL_PROFILE` are absent.
     #[serde(default)]
     pub default_profile: Option<String>,
 
@@ -628,12 +628,12 @@ pub struct BatchManifestDocument {
 
 // ── Schema Construction ──────────────────────────────────────────────────────
 
-/// Build the canonical JSON Schema document describing `.safeguard.toml` and `.safeguard.json`.
+/// Build the canonical JSON Schema document describing `.upgradesentinel.toml` and `.upgradesentinel.json`.
 pub fn config_schema() -> RootSchema {
-    let mut schema = schemars::schema_for!(SafeguardConfigDocument);
-    schema.schema.metadata().title = Some("Soroban Safeguard Configuration".to_string());
+    let mut schema = schemars::schema_for!(UpgradeSentinelConfigDocument);
+    schema.schema.metadata().title = Some("UpgradeSentinel Configuration".to_string());
     schema.schema.metadata().description = Some(
-        "Machine-readable configuration schema for soroban-upgrade-safeguard (.safeguard.toml / .safeguard.json)."
+        "Machine-readable configuration schema for upgrade-sentinel (.upgradesentinel.toml / .upgradesentinel.json)."
             .to_string(),
     );
     schema.schema.metadata().id = Some(CONFIG_SCHEMA_ID.to_string());
@@ -643,9 +643,9 @@ pub fn config_schema() -> RootSchema {
 /// Build the canonical JSON Schema document describing batch manifests.
 pub fn manifest_schema() -> RootSchema {
     let mut schema = schemars::schema_for!(BatchManifestDocument);
-    schema.schema.metadata().title = Some("Soroban Safeguard Batch Manifest".to_string());
+    schema.schema.metadata().title = Some("UpgradeSentinel Batch Manifest".to_string());
     schema.schema.metadata().description = Some(
-        "Machine-readable schema for soroban-upgrade-safeguard batch manifests (manifest.toml / manifest.json)."
+        "Machine-readable schema for upgrade-sentinel batch manifests (manifest.toml / manifest.json)."
             .to_string(),
     );
     schema.schema.metadata().id = Some(MANIFEST_SCHEMA_ID.to_string());
@@ -709,7 +709,7 @@ pub struct ConfigEditorCatalog {
     pub hovers: Vec<EditorHoverMetadata>,
 }
 
-/// Generate editor completion and hover metadata from the canonical safeguard config schema.
+/// Generate editor completion and hover metadata from the canonical UpgradeSentinel config schema.
 pub fn generate_config_completion() -> ConfigEditorCatalog {
     let mut completions = Vec::new();
     let mut hovers = Vec::new();
@@ -1094,12 +1094,12 @@ pub fn generate_manifest_completion() -> ConfigEditorCatalog {
     }
 }
 
-/// Generate canonical Markdown documentation for the safeguard configuration schema.
+/// Generate canonical Markdown documentation for the UpgradeSentinel configuration schema.
 pub fn generate_config_markdown() -> String {
     let mut out = String::new();
-    out.push_str("# Soroban Upgrade Safeguard Configuration Reference\n\n");
+    out.push_str("# UpgradeSentinel Configuration Reference\n\n");
     out.push_str("Schema version: `1.0.0` (Draft-07 JSON Schema)\n\n");
-    out.push_str("The `.safeguard.toml` file configures upgrade compatibility analysis, gating policies, profiles, suppressions, budgets, and migrations.\n\n");
+    out.push_str("The `.upgradesentinel.toml` file configures upgrade compatibility analysis, gating policies, profiles, suppressions, budgets, and migrations.\n\n");
     out.push_str("## Top-Level Configuration Options\n\n");
     out.push_str("| Key | Type | Default | Description |\n");
     out.push_str("|---|---|---|---|\n");
@@ -1114,7 +1114,7 @@ pub fn generate_config_markdown() -> String {
     out.push_str(
         "| `allow_targetless` | Boolean | `false` | Allow suppressions without a target field |\n",
     );
-    out.push_str("| `default_profile` | String | `none` | Default profile when `--profile` and `SAFEGUARD_PROFILE` are absent |\n");
+    out.push_str("| `default_profile` | String | `none` | Default profile when `--profile` and `UPGRADE_SENTINEL_PROFILE` are absent |\n");
     out.push_str("| `lineage_store` | String | `none` | Path to contract lineage store |\n");
     out.push_str(
         "| `record_version` | String | `none` | Version tag to record for the candidate build |\n",
@@ -1191,7 +1191,7 @@ pub fn generate_config_markdown() -> String {
 /// Generate canonical Markdown documentation for the batch manifest schema.
 pub fn generate_manifest_markdown() -> String {
     let mut out = String::new();
-    out.push_str("# Soroban Upgrade Safeguard Batch Manifest Reference\n\n");
+    out.push_str("# UpgradeSentinel Batch Manifest Reference\n\n");
     out.push_str("Schema version: `1.0.0` (Draft-07 JSON Schema)\n\n");
     out.push_str("A batch manifest coordinates comparison across multiple contract pairs with composable fragments, shared defaults, and per-pair overrides.\n\n");
     out.push_str("## Top-Level Fields\n\n");
@@ -1368,19 +1368,19 @@ fn parse_serde_diagnostic(err_str: &str, content: &str, file: &Path) -> ConfigDi
     }
 }
 
-/// Validate a safeguard configuration document (.safeguard.toml or .safeguard.json)
+/// Validate an UpgradeSentinel configuration document (.upgradesentinel.toml or .upgradesentinel.json)
 /// against both structural schema requirements and domain semantic rules.
-pub fn validate_safeguard_config(
+pub fn validate_upgrade_sentinel_config(
     content: &str,
     file: &Path,
-) -> Result<SafeguardConfigDocument, Vec<ConfigDiagnostic>> {
+) -> Result<UpgradeSentinelConfigDocument, Vec<ConfigDiagnostic>> {
     let mut diagnostics = Vec::new();
     let raw = content.strip_prefix('\u{feff}').unwrap_or(content);
 
     let is_json =
         file.extension().map(|e| e == "json").unwrap_or(false) || raw.trim_start().starts_with('{');
 
-    let doc: SafeguardConfigDocument = if is_json {
+    let doc: UpgradeSentinelConfigDocument = if is_json {
         match serde_json::from_str(raw) {
             Ok(d) => d,
             Err(e) => {
@@ -1859,7 +1859,7 @@ pub fn validate_config_file(path: &Path) -> Result<(), Vec<ConfigDiagnostic>> {
         }]
     })?;
 
-    // Determine if it looks like a manifest or a safeguard config
+    // Determine if it looks like a manifest or a UpgradeSentinel config
     let trimmed = raw.trim();
     let is_manifest = trimmed.contains("[defaults]")
         || (trimmed.contains("[[pairs]]")
@@ -1869,7 +1869,7 @@ pub fn validate_config_file(path: &Path) -> Result<(), Vec<ConfigDiagnostic>> {
     if is_manifest {
         validate_batch_manifest(&raw, path)?;
     } else {
-        validate_safeguard_config(&raw, path)?;
+        validate_upgrade_sentinel_config(&raw, path)?;
     }
 
     Ok(())
@@ -1952,7 +1952,7 @@ category = "Struct Field Removed"
 target = "Data.amount"
 reason = "Intentional"
 "#;
-        let res = validate_safeguard_config(toml_str, Path::new(".safeguard.toml"));
+        let res = validate_upgrade_sentinel_config(toml_str, Path::new(".upgradesentinel.toml"));
         assert!(res.is_ok());
     }
 
@@ -1962,7 +1962,7 @@ reason = "Intentional"
 strict = false
 strct_typo = true
 "#;
-        let errs = validate_safeguard_config(toml_str, Path::new(".safeguard.toml")).unwrap_err();
+        let errs = validate_upgrade_sentinel_config(toml_str, Path::new(".upgradesentinel.toml")).unwrap_err();
         assert!(!errs.is_empty());
         let diag = &errs[0];
         assert_eq!(diag.line, Some(3));
@@ -1974,7 +1974,7 @@ strct_typo = true
         let toml_str = r#"
 strict = "not_a_bool"
 "#;
-        let errs = validate_safeguard_config(toml_str, Path::new(".safeguard.toml")).unwrap_err();
+        let errs = validate_upgrade_sentinel_config(toml_str, Path::new(".upgradesentinel.toml")).unwrap_err();
         assert!(!errs.is_empty());
         let diag = &errs[0];
         assert_eq!(diag.line, Some(2));
@@ -1986,7 +1986,7 @@ strict = "not_a_bool"
 [limits]
 max_xdr_depth = 0
 "#;
-        let errs = validate_safeguard_config(toml_str, Path::new(".safeguard.toml")).unwrap_err();
+        let errs = validate_upgrade_sentinel_config(toml_str, Path::new(".upgradesentinel.toml")).unwrap_err();
         assert!(!errs.is_empty());
         assert!(errs[0].message.contains("max_xdr_depth must be >= 1"));
     }
@@ -2000,7 +2000,7 @@ inherits = "b"
 [profiles.b]
 inherits = "a"
 "#;
-        let errs = validate_safeguard_config(toml_str, Path::new(".safeguard.toml")).unwrap_err();
+        let errs = validate_upgrade_sentinel_config(toml_str, Path::new(".upgradesentinel.toml")).unwrap_err();
         assert!(!errs.is_empty());
         assert!(errs.iter().any(|d| d.message.contains("cycle")));
     }

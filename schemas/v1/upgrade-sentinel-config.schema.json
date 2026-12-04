@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://raw.githubusercontent.com/ShippedLabs/soroban-upgrade-safeguard/main/schemas/v1/safeguard-config.schema.json",
-  "title": "Soroban Safeguard Configuration",
-  "description": "Machine-readable configuration schema for soroban-upgrade-safeguard (.safeguard.toml / .safeguard.json).",
+  "$id": "https://raw.githubusercontent.com/TopmatLabs/UpgradeSentinel/main/schemas/v1/upgrade-sentinel-config.schema.json",
+  "title": "UpgradeSentinel Configuration",
+  "description": "Machine-readable configuration schema for upgrade-sentinel (.upgradesentinel.toml / .upgradesentinel.json).",
   "type": "object",
   "properties": {
     "$schema": {
@@ -58,7 +58,7 @@
       ]
     },
     "default_profile": {
-      "description": "Default named profile to activate when `--profile` and `SAFEGUARD_PROFILE` are absent.",
+      "description": "Default named profile to activate when `--profile` and `UPGRADE_SENTINEL_PROFILE` are absent.",
       "default": null,
       "type": [
         "string",

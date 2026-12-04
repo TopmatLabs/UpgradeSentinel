@@ -8,7 +8,7 @@ use std::process::Command;
 
 use upgrade_sentinel::config_schema::{
     config_schema, generate_config_completion, manifest_schema, validate_batch_manifest,
-    validate_safeguard_config,
+    validate_upgrade_sentinel_config,
 };
 
 fn run_binary(args: &[&str]) -> (String, String, Option<i32>) {
@@ -31,13 +31,13 @@ fn config_schema_matches_committed_artifact() {
     let in_memory = config_schema();
     let in_memory_json = serde_json::to_string_pretty(&in_memory).expect("serialize config schema");
 
-    let committed_path = Path::new("schemas/v1/safeguard-config.schema.json");
+    let committed_path = Path::new("schemas/v1/upgrade-sentinel-config.schema.json");
     assert!(
         committed_path.exists(),
-        "schemas/v1/safeguard-config.schema.json must exist in repo root"
+        "schemas/v1/upgrade-sentinel-config.schema.json must exist in repo root"
     );
     let committed_raw = std::fs::read_to_string(committed_path)
-        .expect("read schemas/v1/safeguard-config.schema.json");
+        .expect("read schemas/v1/upgrade-sentinel-config.schema.json");
 
     let committed_json: serde_json::Value =
         serde_json::from_str(&committed_raw).expect("parse committed schema");
@@ -46,7 +46,7 @@ fn config_schema_matches_committed_artifact() {
 
     assert_eq!(
         in_memory_val, committed_json,
-        "In-memory config schema drifted from committed schemas/v1/safeguard-config.schema.json! Run target/debug/soroban-upgrade-safeguard print-schema --config > schemas/v1/safeguard-config.schema.json"
+        "In-memory config schema drifted from committed schemas/v1/upgrade-sentinel-config.schema.json! Run target/debug/upgrade-sentinel print-schema --config > schemas/v1/upgrade-sentinel-config.schema.json"
     );
 }
 
@@ -71,7 +71,7 @@ fn manifest_schema_matches_committed_artifact() {
 
     assert_eq!(
         in_memory_val, committed_json,
-        "In-memory manifest schema drifted from committed schemas/v1/batch-manifest.schema.json! Run target/debug/soroban-upgrade-safeguard print-schema --manifest > schemas/v1/batch-manifest.schema.json"
+        "In-memory manifest schema drifted from committed schemas/v1/batch-manifest.schema.json! Run target/debug/upgrade-sentinel print-schema --manifest > schemas/v1/batch-manifest.schema.json"
     );
 }
 
@@ -81,13 +81,13 @@ fn completion_catalog_matches_committed_artifact() {
     let in_memory_json =
         serde_json::to_string_pretty(&in_memory).expect("serialize completion catalog");
 
-    let committed_path = Path::new("schemas/v1/safeguard-completion.json");
+    let committed_path = Path::new("schemas/v1/upgrade-sentinel-completion.json");
     assert!(
         committed_path.exists(),
-        "schemas/v1/safeguard-completion.json must exist in repo root"
+        "schemas/v1/upgrade-sentinel-completion.json must exist in repo root"
     );
     let committed_raw =
-        std::fs::read_to_string(committed_path).expect("read schemas/v1/safeguard-completion.json");
+        std::fs::read_to_string(committed_path).expect("read schemas/v1/upgrade-sentinel-completion.json");
 
     let committed_json: serde_json::Value =
         serde_json::from_str(&committed_raw).expect("parse committed catalog");
@@ -96,7 +96,7 @@ fn completion_catalog_matches_committed_artifact() {
 
     assert_eq!(
         in_memory_val, committed_json,
-        "In-memory completion catalog drifted from committed schemas/v1/safeguard-completion.json!"
+        "In-memory completion catalog drifted from committed schemas/v1/upgrade-sentinel-completion.json!"
     );
 }
 
@@ -110,7 +110,7 @@ fn cli_print_schema_config_outputs_valid_schema() {
         serde_json::from_str(&stdout).expect("output must be valid JSON");
     assert_eq!(
         parsed.get("title").and_then(|v| v.as_str()),
-        Some("Soroban Safeguard Configuration")
+        Some("UpgradeSentinel Configuration")
     );
     assert!(parsed.get("definitions").is_some());
 }
@@ -123,7 +123,7 @@ fn cli_print_schema_manifest_outputs_valid_schema() {
         serde_json::from_str(&stdout).expect("output must be valid JSON");
     assert_eq!(
         parsed.get("title").and_then(|v| v.as_str()),
-        Some("Soroban Safeguard Batch Manifest")
+        Some("UpgradeSentinel Batch Manifest")
     );
 }
 
@@ -141,7 +141,7 @@ fn cli_print_schema_completion_outputs_catalog() {
 fn cli_print_schema_markdown_outputs_documentation() {
     let (stdout, stderr, code) = run_binary(&["print-schema", "--config", "--markdown"]);
     assert_eq!(code, Some(0), "stderr: {stderr}");
-    assert!(stdout.contains("# Soroban Upgrade Safeguard Configuration Reference"));
+    assert!(stdout.contains("# UpgradeSentinel Configuration Reference"));
     assert!(stdout.contains("| `$schema` |"));
     assert!(stdout.contains("### `[limits]`"));
 }
@@ -164,7 +164,7 @@ fn cli_print_schema_compact_flag_produces_single_line() {
 fn rejects_unknown_key_toml_with_line_column_and_path() {
     let path = PathBuf::from("tests/fixtures/invalid_configs/unknown_key.toml");
     let content = std::fs::read_to_string(&path).unwrap();
-    let diags = validate_safeguard_config(&content, &path).unwrap_err();
+    let diags = validate_upgrade_sentinel_config(&content, &path).unwrap_err();
     assert!(!diags.is_empty());
     let d = &diags[0];
     assert_eq!(d.line, Some(3));
@@ -180,7 +180,7 @@ fn rejects_unknown_key_toml_with_line_column_and_path() {
 fn rejects_unknown_key_json_with_diagnostics() {
     let path = PathBuf::from("tests/fixtures/invalid_configs/unknown_key.json");
     let content = std::fs::read_to_string(&path).unwrap();
-    let diags = validate_safeguard_config(&content, &path).unwrap_err();
+    let diags = validate_upgrade_sentinel_config(&content, &path).unwrap_err();
     assert!(!diags.is_empty());
     let d = &diags[0];
     assert!(d.message.contains("unknown field"));
@@ -190,7 +190,7 @@ fn rejects_unknown_key_json_with_diagnostics() {
 fn rejects_invalid_type_toml_with_diagnostics() {
     let path = PathBuf::from("tests/fixtures/invalid_configs/invalid_type.toml");
     let content = std::fs::read_to_string(&path).unwrap();
-    let diags = validate_safeguard_config(&content, &path).unwrap_err();
+    let diags = validate_upgrade_sentinel_config(&content, &path).unwrap_err();
     assert!(!diags.is_empty());
     let d = &diags[0];
     assert_eq!(d.line, Some(2));
@@ -201,7 +201,7 @@ fn rejects_invalid_type_toml_with_diagnostics() {
 fn rejects_invalid_type_json_with_diagnostics() {
     let path = PathBuf::from("tests/fixtures/invalid_configs/invalid_type.json");
     let content = std::fs::read_to_string(&path).unwrap();
-    let diags = validate_safeguard_config(&content, &path).unwrap_err();
+    let diags = validate_upgrade_sentinel_config(&content, &path).unwrap_err();
     assert!(!diags.is_empty());
 }
 
@@ -209,7 +209,7 @@ fn rejects_invalid_type_json_with_diagnostics() {
 fn rejects_out_of_range_limits_with_diagnostics() {
     let path = PathBuf::from("tests/fixtures/invalid_configs/out_of_range.toml");
     let content = std::fs::read_to_string(&path).unwrap();
-    let diags = validate_safeguard_config(&content, &path).unwrap_err();
+    let diags = validate_upgrade_sentinel_config(&content, &path).unwrap_err();
     assert!(!diags.is_empty());
     assert!(diags
         .iter()
@@ -220,7 +220,7 @@ fn rejects_out_of_range_limits_with_diagnostics() {
 fn rejects_invalid_enum_with_diagnostics() {
     let path = PathBuf::from("tests/fixtures/invalid_configs/invalid_enum.toml");
     let content = std::fs::read_to_string(&path).unwrap();
-    let diags = validate_safeguard_config(&content, &path).unwrap_err();
+    let diags = validate_upgrade_sentinel_config(&content, &path).unwrap_err();
     assert!(!diags.is_empty());
     assert!(diags
         .iter()
@@ -231,7 +231,7 @@ fn rejects_invalid_enum_with_diagnostics() {
 fn rejects_mutually_exclusive_fields_with_diagnostics() {
     let path = PathBuf::from("tests/fixtures/invalid_configs/mutually_exclusive.toml");
     let content = std::fs::read_to_string(&path).unwrap();
-    let diags = validate_safeguard_config(&content, &path).unwrap_err();
+    let diags = validate_upgrade_sentinel_config(&content, &path).unwrap_err();
     assert!(!diags.is_empty());
     assert!(diags
         .iter()
@@ -242,7 +242,7 @@ fn rejects_mutually_exclusive_fields_with_diagnostics() {
 fn rejects_profile_cycle_with_diagnostics() {
     let path = PathBuf::from("tests/fixtures/invalid_configs/profile_cycle.toml");
     let content = std::fs::read_to_string(&path).unwrap();
-    let diags = validate_safeguard_config(&content, &path).unwrap_err();
+    let diags = validate_upgrade_sentinel_config(&content, &path).unwrap_err();
     assert!(!diags.is_empty());
     assert!(diags.iter().any(|d| d.message.contains("cycle")));
 }
@@ -251,7 +251,7 @@ fn rejects_profile_cycle_with_diagnostics() {
 fn rejects_missing_reason_with_diagnostics() {
     let path = PathBuf::from("tests/fixtures/invalid_configs/missing_reason.toml");
     let content = std::fs::read_to_string(&path).unwrap();
-    let diags = validate_safeguard_config(&content, &path).unwrap_err();
+    let diags = validate_upgrade_sentinel_config(&content, &path).unwrap_err();
     assert!(!diags.is_empty());
     assert!(diags
         .iter()
@@ -302,7 +302,7 @@ fn cli_validate_config_rejects_invalid_file_with_diagnostics() {
 fn cli_validate_config_accepts_valid_config() {
     let temp_dir = std::env::temp_dir().join(format!("safeguard-valid-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&temp_dir);
-    let valid_path = temp_dir.join(".safeguard.toml");
+    let valid_path = temp_dir.join(".upgradesentinel.toml");
     let valid_toml = r#"
 strict = false
 explain = true

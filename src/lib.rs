@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! # Soroban Upgrade Safeguard
+//! # UpgradeSentinel
 //!
 //! Library for analyzing and validating Soroban smart-contract upgrades on the
 //! Stellar network. It detects breaking changes in storage layout, function
@@ -282,8 +282,8 @@ pub use crate::call_abi::{
 pub use crate::config_schema::{
     config_schema, config_schema_value, generate_config_completion, manifest_schema,
     manifest_schema_value, validate_batch_manifest, validate_config_file,
-    validate_safeguard_config, BatchManifestDocument, ConfigDiagnostic, ConfigEditorCatalog,
-    ConfigValidationResult, EditorCompletionItem, EditorHoverMetadata, SafeguardConfigDocument,
+    validate_upgrade_sentinel_config, BatchManifestDocument, ConfigDiagnostic, ConfigEditorCatalog,
+    ConfigValidationResult, EditorCompletionItem, EditorHoverMetadata, UpgradeSentinelConfigDocument,
     CONFIG_SCHEMA_VERSION, MANIFEST_SCHEMA_VERSION,
 };
 pub use crate::diff::{Finding, Severity};
@@ -389,7 +389,7 @@ pub struct CompareOptions<'a> {
     pub storage_schemas: Option<(&'a StorageSchema, &'a StorageSchema)>,
     pub lineage_store: Option<&'a lineage::LineageStore>,
     /// The contract's name, used to scope migrations declared with
-    /// `contracts = [..]` in a `.safeguard.toml` shared across several
+    /// `contracts = [..]` in a `.upgradesentinel.toml` shared across several
     /// contracts. `None` matches only migrations with no `contracts` key.
     pub contract: Option<&'a str>,
     /// Complexity budgets for the WASM code section. When non-empty the
