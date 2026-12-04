@@ -1,6 +1,6 @@
 # Documentation Index
 
-This folder contains comprehensive guides for using Soroban Upgrade Safeguard. Start with the main [README](../README.md) for installation and basic usage, then explore the guides below based on what you need.
+This folder contains comprehensive guides for using UpgradeSentinel. Start with the main [README](../README.md) for installation and basic usage, then explore the guides below based on what you need.
 
 ## Getting Started
 
@@ -29,7 +29,7 @@ This folder contains comprehensive guides for using Soroban Upgrade Safeguard. S
 - [**protocol_policy.md**](protocol_policy.md) — Protocol-level policy configuration and enforcement
 - [**semver_policy.md**](semver_policy.md) — Semantic versioning policy guidance for contract upgrades
 - [**suppression_security_policy.md**](suppression_security_policy.md) — Security considerations and best practices for suppression rules
-- [**config_schema_compatibility.md**](config_schema_compatibility.md) — JSON Schemas for safeguard configuration and batch manifests, the editor completion catalog, and the schema compatibility policy
+- [**config_schema_compatibility.md**](config_schema_compatibility.md) — JSON Schemas for UpgradeSentinel configuration and batch manifests, the editor completion catalog, and the schema compatibility policy
 
 ## Input Sources and Remote Fetching
 
@@ -102,7 +102,7 @@ This folder contains comprehensive guides for using Soroban Upgrade Safeguard. S
 
 ## Architecture and Internals
 
-- [**safeguard_architecture.md**](safeguard_architecture.md) — Overall architecture and design principles of the tool
+- [**upgrade_sentinel_architecture.md**](upgrade_sentinel_architecture.md) — Overall architecture and design principles of the tool
 
 ## Deprecated
 

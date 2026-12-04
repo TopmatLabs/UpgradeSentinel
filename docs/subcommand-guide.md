@@ -1,12 +1,12 @@
 # Which Subcommand Do I Want?
 
-`soroban-upgrade-safeguard` has many subcommands. This guide maps common goals to the right one. All flags mentioned here are described in `--help` for the relevant subcommand.
+`upgrade-sentinel` has many subcommands. This guide maps common goals to the right one. All flags mentioned here are described in `--help` for the relevant subcommand.
 
 ## Goal → subcommand
 
 | I want to… | Use |
 |------------|-----|
-| Check whether upgrading a contract from one build to another is safe | Default comparison: `soroban-upgrade-safeguard <OLD_WASM> <NEW_WASM>` |
+| Check whether upgrading a contract from one build to another is safe | Default comparison: `upgrade-sentinel <OLD_WASM> <NEW_WASM>` |
 | Check a candidate build against the contract currently deployed on-chain | Default comparison with `--contract-id` and `--rpc-url` |
 | Fail CI only on Critical findings (default) or on Warnings too | Default comparison; add `--strict` to also gate on Warnings |
 | See a remediation hint alongside each finding | Add `--explain` to any comparison run |
@@ -15,7 +15,7 @@
 | Pin a contract's public interface and make CI fail if it drifts | [`lockfile`](#lockfile) |
 | Re-render a saved JSON report as text or Markdown | [`render`](#render) |
 | Migrate a saved JSON report to the latest schema | [`upgrade-report`](#upgrade-report) |
-| Generate a `.safeguard.toml` suppression config from the current findings | [`init`](#init) |
+| Generate a `.upgradesentinel.toml` suppression config from the current findings | [`init`](#init) |
 | Sign a report as an in-toto attestation for supply-chain auditability | [`attest`](#attest) |
 | Verify a signed attestation and every artifact it references, offline | [`verify-attestation`](#verify-attestation) |
 | Process many comparison jobs from stdin in a streaming pipeline | [`stream`](#stream) |
@@ -36,8 +36,8 @@
 Prints one build's decoded interface as JSON. Use it to inspect a WASM or archive its interface without separate Stellar tooling. `--hash-only` prints only the stable interface hash, suitable for scripting and cache keys.
 
 ```bash
-soroban-upgrade-safeguard extract ./wasm/v1.wasm
-soroban-upgrade-safeguard extract ./wasm/v1.wasm --hash-only
+upgrade-sentinel extract ./wasm/v1.wasm
+upgrade-sentinel extract ./wasm/v1.wasm --hash-only
 ```
 
 ### `lockfile`
@@ -45,8 +45,8 @@ soroban-upgrade-safeguard extract ./wasm/v1.wasm --hash-only
 Writes a committed JSON snapshot of one build's exported interface. Commit the file and use it as a CI gate: the comparison fails (with categorized findings) if the candidate's interface drifts from the snapshot. Regenerate with `--force` when a change is intentional.
 
 ```bash
-soroban-upgrade-safeguard lockfile ./wasm/v1.wasm --output ./wasm/contract.interface.lock.json
-soroban-upgrade-safeguard ./wasm/candidate.wasm --interface-lockfile ./wasm/contract.interface.lock.json
+upgrade-sentinel lockfile ./wasm/v1.wasm --output ./wasm/contract.interface.lock.json
+upgrade-sentinel ./wasm/candidate.wasm --interface-lockfile ./wasm/contract.interface.lock.json
 ```
 
 See [Pinning an interface with a lockfile](../README.md#pinning-an-interface-with-a-lockfile).
@@ -56,8 +56,8 @@ See [Pinning an interface with a lockfile](../README.md#pinning-an-interface-wit
 Turns a saved JSON report back into human-readable text or Markdown, without the original WASM files. Accepts a path or `-` for stdin.
 
 ```bash
-soroban-upgrade-safeguard render report.json --format markdown
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --format json | soroban-upgrade-safeguard render - --format text
+upgrade-sentinel render report.json --format markdown
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --format json | upgrade-sentinel render - --format text
 ```
 
 ### `upgrade-report`
@@ -65,17 +65,17 @@ soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --format json | soroban-
 Migrates a saved JSON report to the latest schema version. Use it to make older stored reports compatible with the current `render` subcommand.
 
 ```bash
-soroban-upgrade-safeguard upgrade-report old-report.json --output migrated-report.json
+upgrade-sentinel upgrade-report old-report.json --output migrated-report.json
 ```
 
 See [Report Migrations](report_migrations.md).
 
 ### `init`
 
-Generates a `.safeguard.toml` suppression config from the findings a comparison currently produces. Every finding becomes a commented-out `[[suppress]]` block; rules are inactive until you review, fill in a `reason`, and uncomment them. Use `--force` to regenerate the file after resolving some breaks.
+Generates a `.upgradesentinel.toml` suppression config from the findings a comparison currently produces. Every finding becomes a commented-out `[[suppress]]` block; rules are inactive until you review, fill in a `reason`, and uncomment them. Use `--force` to regenerate the file after resolving some breaks.
 
 ```bash
-soroban-upgrade-safeguard init ./wasm/v1.wasm ./wasm/v2.wasm
+upgrade-sentinel init ./wasm/v1.wasm ./wasm/v2.wasm
 ```
 
 See [Suppressing known breaking changes](../README.md#suppressing-known-breaking-changes).
@@ -85,7 +85,7 @@ See [Suppressing known breaking changes](../README.md#suppressing-known-breaking
 Creates a signed DSSE in-toto attestation that binds a saved report, the input WASMs, resolved policy, and the tool version into a verifiable bundle. Use it for supply-chain auditability or when a compliance process requires a signed verdict.
 
 ```bash
-soroban-upgrade-safeguard attest report.json \
+upgrade-sentinel attest report.json \
   --old-wasm old.wasm --new-wasm new.wasm \
   --private-key signing-key.pk8 --key-id release-key \
   --output report.dsse.json
@@ -98,7 +98,7 @@ See [Signed Attestations](attestations.md).
 Verifies an attestation produced by `attest`, offline, against a set of trusted public keys. Checks the signature, re-hashes every artifact, and confirms the policy binding. Fails if anything does not match.
 
 ```bash
-soroban-upgrade-safeguard verify-attestation report.dsse.json \
+upgrade-sentinel verify-attestation report.dsse.json \
   --trusted-key release-key=public-key.raw \
   --report report.json --old-wasm old.wasm --new-wasm new.wasm
 ```
@@ -111,7 +111,7 @@ Runs in JSON Lines batch mode: reads one comparison job per line on stdin, write
 
 ```bash
 echo '{"schema_version":1,"id":"job-1","old":{"local":"v1.wasm"},"new":{"local":"v2.wasm"}}' \
-  | soroban-upgrade-safeguard stream
+  | upgrade-sentinel stream
 ```
 
 `--help` only documents the CLI flags (`--concurrency`, `--input-order`,
@@ -176,8 +176,8 @@ summary doesn't cover the case you're hitting.
 Validates one contract spec (and, optionally, a declared storage schema) in isolation — "is this artifact well-formed?" — without comparing it to another build. It uses a separate rule namespace and exit-code set from the upgrade-compatibility analysis.
 
 ```bash
-soroban-upgrade-safeguard lint ./wasm/v1.wasm
-soroban-upgrade-safeguard lint ./wasm/v1.wasm --storage-schema schema.json --strict
+upgrade-sentinel lint ./wasm/v1.wasm
+upgrade-sentinel lint ./wasm/v1.wasm --storage-schema schema.json --strict
 ```
 
 See [Lint Rules Reference](lint_rules_reference.md) for the full rule catalog and exit codes.
@@ -187,7 +187,7 @@ See [Lint Rules Reference](lint_rules_reference.md) for the full rule catalog an
 Checks that an RPC endpoint is reachable, responds to a `getNetwork` call, and returns a JSON-RPC 2.0 compliant response — without fetching any contract code. Use it to validate endpoint configuration before a production run.
 
 ```bash
-soroban-upgrade-safeguard preflight --rpc-url https://soroban-testnet.stellar.org
+upgrade-sentinel preflight --rpc-url https://soroban-testnet.stellar.org
 ```
 
 Only HTTPS endpoints are accepted by default. For a locally running RPC
@@ -195,7 +195,7 @@ endpoint, pass `--allow-http-local`, which permits plain HTTP for loopback
 hosts (`localhost`, `127.0.0.1`, `::1`) only:
 
 ```bash
-soroban-upgrade-safeguard preflight --rpc-url http://localhost:8000 --allow-http-local
+upgrade-sentinel preflight --rpc-url http://localhost:8000 --allow-http-local
 ```
 
 See [RPC Security Checklist](rpc-security-checklist.md).
@@ -205,8 +205,8 @@ See [RPC Security Checklist](rpc-security-checklist.md).
 Lists every finding category the analysis may emit, with its default severity, trigger description, and remediation guidance. `--format json` produces a machine-readable array for scripting. Generated from the same source of truth the comparison uses, so it can never drift.
 
 ```bash
-soroban-upgrade-safeguard categories
-soroban-upgrade-safeguard categories --format json
+upgrade-sentinel categories
+upgrade-sentinel categories --format json
 ```
 
 See [Finding Category Reference](finding-categories.md) for the full documented taxonomy.
@@ -216,7 +216,7 @@ See [Finding Category Reference](finding-categories.md) for the full documented 
 Prints machine-readable JSON Schemas (Draft-07), editor completion catalogs, or reference documentation directly from the running binary. Used for IDE integrations (YAML/TOML/JSON schema associations), editor hover/completion, or verifying configuration and report contracts.
 
 - **Report schema (default)**: Describes the `--format json` output document.
-- **Config schema (`--config`)**: Describes `.safeguard.toml` and CLI `--config` files.
+- **Config schema (`--config`)**: Describes `.upgradesentinel.toml` and CLI `--config` files.
 - **Manifest schema (`--manifest`)**: Describes batch manifests used with `--manifest`.
 - **Editor completion (`--completion`)**: Generates autocomplete suggestions and hover documentation.
 - **Markdown documentation (`--markdown`)**: Emits formatted Markdown reference tables.
@@ -224,19 +224,19 @@ Prints machine-readable JSON Schemas (Draft-07), editor completion catalogs, or 
 
 ```bash
 # Print report schema
-soroban-upgrade-safeguard print-schema
+upgrade-sentinel print-schema
 
 # Print configuration file schema
-soroban-upgrade-safeguard print-schema --config
+upgrade-sentinel print-schema --config
 
 # Print batch manifest schema
-soroban-upgrade-safeguard print-schema --manifest
+upgrade-sentinel print-schema --manifest
 
 # Generate editor completion catalog for configuration
-soroban-upgrade-safeguard print-schema --config --completion
+upgrade-sentinel print-schema --config --completion
 
 # Generate markdown documentation for configuration
-soroban-upgrade-safeguard print-schema --config --markdown
+upgrade-sentinel print-schema --config --markdown
 ```
 
 See [Configuration Schema & Compatibility](config_schema_compatibility.md) and [Report Schema Compatibility](report_schema_compatibility.md).

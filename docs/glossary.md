@@ -1,6 +1,6 @@
 # Glossary of Terms
 
-This glossary defines the core terminology used throughout Soroban Upgrade Safeguard reports, configuration files, and documentation.
+This glossary defines the core terminology used throughout UpgradeSentinel reports, configuration files, and documentation.
 
 ## Core Concepts
 
@@ -59,14 +59,14 @@ The new or proposed contract build being validated. This is the upgrade you want
 ### Host Import
 A host function that a contract's WASM imports from the Soroban environment, such as recording an event or reading storage. Each import is classified by the protocol capability it requires, so the tool can flag an upgrade that starts depending on a host function the target network may not provide.
 
-**Use with:** `soroban-upgrade-safeguard <OLD_WASM> <NEW_WASM>`
+**Use with:** `upgrade-sentinel <OLD_WASM> <NEW_WASM>`
 
 **See also:** [Capability Reference](capability-reference.md)
 
 ### Runtime Surface
 The WASM-level interface beyond imports and exports: tables, globals, the start function and enabled proposals. It is compared as its own axis, separate from the exported interface.
 
-**Use with:** findings on the `runtime_surface` axis in `soroban-upgrade-safeguard <OLD_WASM> <NEW_WASM>`
+**Use with:** findings on the `runtime_surface` axis in `upgrade-sentinel <OLD_WASM> <NEW_WASM>`
 
 **See also:** [Multi-Axis Compatibility](multi_axis_compatibility.md)
 
@@ -87,7 +87,7 @@ The internal representation of how types reference each other. The tool builds a
 ### Impact Graph
 The versioned node and edge graph of functions, types, storage, events, findings, and policy decisions that the tool can export for downstream tooling. Nodes are those items; edges are the dependency, cascade, and reference relationships between them.
 
-**Use with:** `soroban-upgrade-safeguard <OLD_WASM> <NEW_WASM> --impact-graph --format json`
+**Use with:** `upgrade-sentinel <OLD_WASM> <NEW_WASM> --impact-graph --format json`
 
 **See also:** [Impact Graph Export](impact-graph.md)
 
@@ -96,7 +96,7 @@ The versioned node and edge graph of functions, types, storage, events, findings
 ### Suppression
 A configuration rule that acknowledges a known, intentional breaking change so it no longer fails the run. Suppressed findings still appear in reports but are marked as `[SUPPRESSED]` and don't affect the exit code.
 
-**Configuration location:** `.safeguard.toml` file
+**Configuration location:** `.upgradesentinel.toml` file
 
 **Example:**
 ```toml
@@ -126,14 +126,14 @@ The configuration that controls which findings fail a run. Policies can:
 - Configure custom severity overrides
 - Control which axes are validated
 
-**Configuration location:** `.safeguard.toml` under `[policy]`
+**Configuration location:** `.upgradesentinel.toml` under `[policy]`
 
 **See also:** [Named Policy Profiles](named_policy_profiles.md)
 
 ### Policy Profile
 A named set of compatibility rules that can be selected from configuration or the CLI. Policy profiles allow one repository to apply different validation policies for different contexts — such as relaxed rules during local development, stricter enforcement in pull requests, and release-specific validation for production candidates — without duplicating suppression rules or maintaining separate configuration files.
 
-**Use with:** `--profile <NAME>` flag or `SOROBAN_SAFEGUARD_PROFILE` environment variable
+**Use with:** `--profile <NAME>` flag or `UPGRADE_SENTINEL_PROFILE` environment variable
 
 **Example profiles:** `dev` (permissive), `pr` (strict), `release` (comprehensive), `emergency` (minimal)
 
@@ -150,7 +150,7 @@ release" or "zero warnings from this specific rule." A budget's scope can be
 replaces a broader one for the findings it covers rather than stacking with
 it.
 
-**Configuration location:** `[[budget]]` tables in `.safeguard.toml`,
+**Configuration location:** `[[budget]]` tables in `.upgradesentinel.toml`,
 alongside any `[[suppress]]` rules.
 
 **Example:**
@@ -181,21 +181,21 @@ Metadata about how a report was generated, including tool version, timestamps, i
 ### Interface Hash
 A stable SHA-256 digest of a contract's normalized exported interface. Two builds with the same interface hash expose identical public APIs. Useful as a cache key or quick compatibility check.
 
-**Generate with:** `soroban-upgrade-safeguard extract <WASM> --hash-only`
+**Generate with:** `upgrade-sentinel extract <WASM> --hash-only`
 
 **See also:** [Inspecting a single build](../README.md#inspecting-a-single-build)
 
 ### Lockfile
 A committed JSON snapshot of a contract's exported interface. CI validates that candidate builds match the lockfile, preventing accidental interface changes. Update the lockfile with `--force` when interface changes are intentional.
 
-**Generate with:** `soroban-upgrade-safeguard lockfile <WASM> --output contract.interface.lock.json`
+**Generate with:** `upgrade-sentinel lockfile <WASM> --output contract.interface.lock.json`
 
 **See also:** [Pinning an interface with a lockfile](../README.md#pinning-an-interface-with-a-lockfile)
 
 ### Report Migration
 Upgrading a saved JSON report to the current report schema version, so an archived report can still be read after the report shape changes.
 
-**Use with:** `soroban-upgrade-safeguard upgrade-report <REPORT_JSON> --output <PATH>`
+**Use with:** `upgrade-sentinel upgrade-report <REPORT_JSON> --output <PATH>`
 
 **See also:** [Report Schema Migrations](report_migrations.md)
 
@@ -210,7 +210,7 @@ artifacts, but didn't run the comparison themselves.
 
 **Generate with:**
 ```bash
-soroban-upgrade-safeguard attest report.json \
+upgrade-sentinel attest report.json \
   --old-wasm old.wasm --new-wasm new.wasm \
   --private-key signing-key.pk8 --key-id release-key \
   --output report.dsse.json
@@ -218,12 +218,12 @@ soroban-upgrade-safeguard attest report.json \
 
 **Verify with:**
 ```bash
-soroban-upgrade-safeguard verify-attestation report.dsse.json \
+upgrade-sentinel verify-attestation report.dsse.json \
   --trusted-key release-key=public-key.raw \
   --report report.json --old-wasm old.wasm --new-wasm new.wasm
 ```
 
-**See also:** [Signed safeguard attestations](attestations.md)
+**See also:** [Signed UpgradeSentinel attestations](attestations.md)
 
 ## Historical Tracking
 
@@ -252,7 +252,7 @@ The default validation mode that compares the declared types and interfaces in c
 ### Decoder Registry
 The registry that selects a build's contract-spec decoder using the interface version recorded in its `contractenvmetav0` WASM custom section.
 
-**Use with:** `soroban-upgrade-safeguard extract <WASM>`
+**Use with:** `upgrade-sentinel extract <WASM>`
 
 **See also:** [Protocol-Versioned Contract-Spec Decoder Registry](decoder_registry.md)
 
@@ -297,7 +297,7 @@ The run mode enabled with `--strict` that fails on Warning findings as well as C
 ### Watch Mode
 The mode enabled with `--watch` that keeps the process running and re-runs a comparison whenever the input files change.
 
-**Use with:** `soroban-upgrade-safeguard <OLD_WASM> <NEW_WASM> --watch`
+**Use with:** `upgrade-sentinel <OLD_WASM> <NEW_WASM> --watch`
 
 **See also:** [Watch mode](../README.md#watch-mode)
 
@@ -306,7 +306,7 @@ The mode enabled with `--watch` that keeps the process running and re-runs a com
 ### Batch Manifest
 A TOML or JSON file that lists the baseline and candidate contract pairs one run compares.
 
-**Use with:** `soroban-upgrade-safeguard --manifest release.toml`
+**Use with:** `upgrade-sentinel --manifest release.toml`
 
 **See also:** [Batch Manifests](batch_manifests.md)
 
@@ -325,7 +325,7 @@ An HTTPS URL with a mandatory `#sha256=<hex>` fragment that specifies the expect
 ### Metadata Cache
 A content-addressed on-disk cache of the decoded contract model for a WASM build, keyed by the WASM's SHA-256 hash, the tool version, and the settings that affect decoding. A hit skips re-parsing the WASM, which speeds up repeated CI and watch runs. Findings, suppression decisions, and verdicts are never cached, and any key mismatch is a miss rather than a stale hit.
 
-**Use with:** `soroban-upgrade-safeguard <OLD_WASM> <NEW_WASM> --metadata-cache-dir <DIR>` (also `--no-metadata-cache` and `--clear-metadata-cache`)
+**Use with:** `upgrade-sentinel <OLD_WASM> <NEW_WASM> --metadata-cache-dir <DIR>` (also `--no-metadata-cache` and `--clear-metadata-cache`)
 
 **See also:** [Content-Addressed Metadata Cache](metadata_cache.md)
 

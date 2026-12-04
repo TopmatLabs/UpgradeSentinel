@@ -1,6 +1,6 @@
-# Contributing to Soroban Upgrade Safeguard
+# Contributing to UpgradeSentinel
 
-Thank you for your interest in improving Soroban Upgrade Safeguard. This guide explains how the project is laid out, how to set up a development environment, and what we expect from a contribution before it is merged.
+Thank you for your interest in improving UpgradeSentinel. This guide explains how the project is laid out, how to set up a development environment, and what we expect from a contribution before it is merged.
 
 ## Table of Contents
 
@@ -43,12 +43,12 @@ not already have one:
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
-1. **Fork the Repository**: Navigate to [ShippedLabs/soroban-upgrade-safeguard](https://github.com/ShippedLabs/soroban-upgrade-safeguard) on GitHub and click the **Fork** button to create a copy under your personal GitHub account.
+1. **Fork the Repository**: Navigate to [TopmatLabs/UpgradeSentinel](https://github.com/TopmatLabs/UpgradeSentinel) on GitHub and click the **Fork** button to create a copy under your personal GitHub account.
    
 2. **Clone Your Fork**: Clone your personal fork locally to your machine:
    ```bash
-   git clone https://github.com/<your-username>/soroban-upgrade-safeguard.git
-   cd soroban-upgrade-safeguard
+   git clone https://github.com/<your-username>/upgrade-sentinel.git
+   cd upgrade-sentinel
    cargo build
    ```
 
@@ -74,7 +74,7 @@ The source lives under `src/` and is split into focused modules. Understanding t
 - `main.rs` parses command line arguments with clap and drives the full pipeline.
 - `lib.rs` exposes the reusable library API and the canonical comparison pipeline.
 - `color.rs` decides whether terminal output should use color.
-- `suppression.rs` parses `.safeguard.toml` and matches acknowledged findings.
+- `suppression.rs` parses `.upgradesentinel.toml` and matches acknowledged findings.
 - `limits.rs` defines the resource limits that protect decoding and type walks from untrusted input.
 - `loader.rs` reads a WASM file from disk and validates that it is a well formed WASM binary.
 - `parser.rs` extracts the Soroban custom sections, decodes the XDR spec entries, and records every WASM function import (module, name, resolved signature).

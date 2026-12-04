@@ -1,12 +1,12 @@
-# Soroban Upgrade Safeguard: Internal Architecture & Verification Design
+# UpgradeSentinel: Internal Architecture & Verification Design
 
-This document details the internal design, module dependencies, pipeline architecture, and security properties of the `soroban-upgrade-safeguard` analysis engine.
+This document details the internal design, module dependencies, pipeline architecture, and security properties of the `upgrade-sentinel` analysis engine.
 
 ---
 
 ## 1. System Overview
 
-`soroban-upgrade-safeguard` performs static analysis of Soroban smart contract WASM bytecode to verify upgrade compatibility. It parses and compares embedded specs, environment metadata, and storage layout schemas to guarantee that version updates do not break deployed contract interfaces.
+`upgrade-sentinel` performs static analysis of Soroban smart contract WASM bytecode to verify upgrade compatibility. It parses and compares embedded specs, environment metadata, and storage layout schemas to guarantee that version updates do not break deployed contract interfaces.
 
 ---
 

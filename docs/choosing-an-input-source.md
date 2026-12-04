@@ -1,6 +1,6 @@
 # Choosing an Input Source
 
-Soroban Upgrade Safeguard can load contract builds from five different input sources: local files, stdin, RPC contract IDs, HTTPS URLs, and OCI registries. Each has different trade-offs around convenience, auditability, and security. This guide helps you choose the right one for your workflow.
+UpgradeSentinel can load contract builds from five different input sources: local files, stdin, RPC contract IDs, HTTPS URLs, and OCI registries. Each has different trade-offs around convenience, auditability, and security. This guide helps you choose the right one for your workflow.
 
 ## Quick comparison
 
@@ -15,7 +15,7 @@ Soroban Upgrade Safeguard can load contract builds from five different input sou
 ## Local file
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm
 ```
 
 **When to use:**
@@ -34,7 +34,7 @@ soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm
 ## stdin
 
 ```bash
-cat ./wasm/v2.wasm | soroban-upgrade-safeguard ./wasm/v1.wasm -
+cat ./wasm/v2.wasm | upgrade-sentinel ./wasm/v1.wasm -
 ```
 
 **When to use:**
@@ -52,7 +52,7 @@ cat ./wasm/v2.wasm | soroban-upgrade-safeguard ./wasm/v1.wasm -
 ## RPC contract ID
 
 ```bash
-soroban-upgrade-safeguard \
+upgrade-sentinel \
   --contract-id CABCD1234... \
   --rpc-url https://soroban-testnet.stellar.org \
   ./wasm/v2.wasm
@@ -84,7 +84,7 @@ soroban-upgrade-safeguard \
 ## HTTPS URL
 
 ```bash
-soroban-upgrade-safeguard \
+upgrade-sentinel \
   ./wasm/v1.wasm \
   "https://releases.example.com/v2/contract.wasm#sha256=3b1a2c9e..."
 ```
@@ -122,7 +122,7 @@ soroban-upgrade-safeguard \
 ## OCI registry
 
 ```bash
-soroban-upgrade-safeguard \
+upgrade-sentinel \
   oci://ghcr.io/myorg/contract:v1 \
   oci://ghcr.io/myorg/contract:v2
 ```
@@ -151,7 +151,7 @@ soroban-upgrade-safeguard \
   unlimited" special case; use a large explicit value (e.g. `--oci-timeout-secs 3600`)
   if you actually want a long budget.
 
-**See also:** Check `soroban-upgrade-safeguard --help` for OCI-specific flags and authentication options.
+**See also:** Check `upgrade-sentinel --help` for OCI-specific flags and authentication options.
 
 ## Choosing between sources
 
@@ -184,7 +184,7 @@ soroban-upgrade-safeguard \
 You can mix input sources in a single comparison. For example, compare a local candidate build against a deployed baseline:
 
 ```bash
-soroban-upgrade-safeguard \
+upgrade-sentinel \
   --contract-id CABCD1234... \
   --rpc-url https://soroban-testnet.stellar.org \
   ./wasm/candidate.wasm
@@ -193,7 +193,7 @@ soroban-upgrade-safeguard \
 Or compare two remote artifacts:
 
 ```bash
-soroban-upgrade-safeguard \
+upgrade-sentinel \
   "https://releases.example.com/v1/contract.wasm#sha256=aabbccdd..." \
   "https://releases.example.com/v2/contract.wasm#sha256=3b1a2c9e..."
 ```
