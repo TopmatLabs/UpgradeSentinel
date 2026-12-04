@@ -21,11 +21,13 @@ fn stream_concurrency_one_processes_every_job_without_config() {
     let input = jobs
         .iter()
         .map(|id| {
-            format!(
-                r#"{{"schema_version":1,"id":"{id}","old":{{"local":"{}"}},"new":{{"local":"{}"}}}}"#,
-                wasm_dir.join("v1.wasm").display(),
-                wasm_dir.join("v3.wasm").display()
-            )
+            serde_json::json!({
+                "schema_version": 1,
+                "id": id,
+                "old": { "local": wasm_dir.join("v1.wasm") },
+                "new": { "local": wasm_dir.join("v3.wasm") }
+            })
+            .to_string()
         })
         .collect::<Vec<_>>()
         .join("\n");

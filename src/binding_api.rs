@@ -225,10 +225,13 @@ mod tests {
 
         assert_eq!(via_binding_api.is_safe, via_root_api.is_safe);
         assert_eq!(via_binding_api.critical_count, via_root_api.critical_count);
-        assert_eq!(
-            serde_json::to_value(via_binding_api.to_json()).unwrap(),
-            serde_json::to_value(via_root_api.to_json()).unwrap()
-        );
+        let mut binding_json = serde_json::to_value(via_binding_api.to_json()).unwrap();
+        let mut root_json = serde_json::to_value(via_root_api.to_json()).unwrap();
+        assert!(binding_json["provenance"]["timestamp"].is_string());
+        assert!(root_json["provenance"]["timestamp"].is_string());
+        binding_json["provenance"]["timestamp"] = serde_json::Value::Null;
+        root_json["provenance"]["timestamp"] = serde_json::Value::Null;
+        assert_eq!(binding_json, root_json);
     }
 
     #[test]

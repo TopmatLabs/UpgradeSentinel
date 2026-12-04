@@ -36,12 +36,13 @@ fn isolated_workdir(name: &str) -> PathBuf {
 }
 
 fn job_line(id: &str, wasm: &Path) -> String {
-    format!(
-        "{{\"schema_version\":1,\"id\":\"{}\",\"old\":{{\"local\":\"{}\"}},\"new\":{{\"local\":\"{}\"}}}}",
-        id,
-        wasm.display(),
-        wasm.display()
-    )
+    serde_json::json!({
+        "schema_version": 1,
+        "id": id,
+        "old": { "local": wasm },
+        "new": { "local": wasm }
+    })
+    .to_string()
 }
 
 #[test]
