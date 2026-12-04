@@ -12,7 +12,7 @@
 //! ```yaml
 //! - name: Check upgrade safety
 //!   run: |
-//!     soroban-upgrade-safeguard old.wasm new.wasm --format github-actions
+//!     upgrade-sentinel old.wasm new.wasm --format github-actions
 //! ```
 //!
 //! Critical findings surface as `::error` annotations in the PR checks;
@@ -76,7 +76,7 @@ fn gha_breaking_upgrade_emits_error_annotations_and_exits_one() {
 
     // Must contain a human-readable summary line.
     assert!(
-        stdout.contains("Soroban Upgrade Safeguard: FAILED"),
+        stdout.contains("UpgradeSentinel: FAILED"),
         "missing human-readable summary\n---stdout---\n{stdout}"
     );
 
@@ -103,7 +103,7 @@ fn gha_identical_upgrade_emits_no_error_annotations_and_exits_zero() {
     );
 
     assert!(
-        stdout.contains("Soroban Upgrade Safeguard: PASSED"),
+        stdout.contains("UpgradeSentinel: PASSED"),
         "missing human-readable summary\n---stdout---\n{stdout}"
     );
 

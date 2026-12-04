@@ -331,7 +331,7 @@ fn a_malformed_report_fails_with_a_clear_error() {
 
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
-        stderr.contains("not a valid Soroban Upgrade Safeguard JSON report"),
+        stderr.contains("not a valid UpgradeSentinel JSON report"),
         "error should explain what was expected, got: {stderr}"
     );
 }
@@ -519,7 +519,7 @@ fn render_github_actions_passing_report_exits_zero() {
 
     assert_eq!(code, 0, "a passing report must exit 0");
     assert!(
-        rendered.contains("Soroban Upgrade Safeguard: PASSED"),
+        rendered.contains("UpgradeSentinel: PASSED"),
         "rendered output must contain PASSED summary\n---stdout---\n{rendered}"
     );
 }

@@ -39,7 +39,7 @@ fn temp_dir() -> PathBuf {
     let tid = format!("{:?}", std::thread::current().id());
     let tid_clean: String = tid.chars().filter(|c| c.is_alphanumeric()).collect();
     let path = std::env::temp_dir().join(format!(
-        "safeguard-attest-invalid-{pid}-{tid_clean}-{nonce}-{count}"
+        "upgrade-sentinel-attest-invalid-{pid}-{tid_clean}-{nonce}-{count}"
     ));
     std::fs::create_dir_all(&path).unwrap();
     path
@@ -89,7 +89,7 @@ fn attest_rejects_a_report_that_is_not_json() {
 
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
-        stderr.contains("not a valid Soroban Upgrade Safeguard JSON report"),
+        stderr.contains("not a valid UpgradeSentinel JSON report"),
         "stderr must name the specific problem, got: {stderr}",
     );
 

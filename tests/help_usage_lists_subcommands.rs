@@ -54,7 +54,7 @@ fn every_listed_subcommand_has_a_usage_line() {
     };
 
     for name in commands {
-        let prefix = format!("soroban-upgrade-safeguard {name}");
+        let prefix = format!("upgrade-sentinel {name}");
         assert!(
             usage.iter().any(|line| line.starts_with(&prefix)),
             "subcommand `{name}` is listed under Commands: but has no Usage: line. Usage lines: {usage:#?}"

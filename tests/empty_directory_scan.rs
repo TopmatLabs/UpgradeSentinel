@@ -6,7 +6,7 @@ use std::process::Command;
 
 fn temp_dir(name: &str) -> std::path::PathBuf {
     let path = std::env::temp_dir().join(format!(
-        "soroban-upgrade-safeguard-{name}-{}",
+        "upgrade-sentinel-{name}-{}",
         std::process::id()
     ));
     let _ = fs::remove_dir_all(&path);

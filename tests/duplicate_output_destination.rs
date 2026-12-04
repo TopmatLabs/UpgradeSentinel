@@ -19,7 +19,7 @@ fn bin() -> Command {
 #[test]
 fn duplicate_output_destinations_are_rejected() {
     let temp_dir = std::env::temp_dir().join(format!(
-        "soroban-upgrade-safeguard-duplicate-output-{}",
+        "upgrade-sentinel-duplicate-output-{}",
         std::process::id()
     ));
     fs::create_dir_all(&temp_dir).expect("failed to create temp directory");

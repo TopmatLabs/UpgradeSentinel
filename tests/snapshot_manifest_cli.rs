@@ -73,7 +73,7 @@ fn write_snapshot(path: &Path, manifest_json: Option<serde_json::Value>, entries
 
 fn temp_path(name: &str) -> PathBuf {
     std::env::temp_dir().join(format!(
-        "safeguard-snapshot-manifest-cli-{}-{}",
+        "upgrade-sentinel-snapshot-manifest-cli-{}-{}",
         std::process::id(),
         name
     ))

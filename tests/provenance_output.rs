@@ -92,7 +92,7 @@ fn markdown_output_contains_provenance() {
         "Markdown output should contain Provenance heading"
     );
     assert!(
-        stdout.contains("soroban-upgrade-safeguard v"),
+        stdout.contains("upgrade-sentinel v"),
         "Markdown output should contain tool version"
     );
     assert!(

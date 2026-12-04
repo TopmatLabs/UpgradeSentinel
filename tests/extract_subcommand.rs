@@ -22,7 +22,7 @@ fn bin() -> Command {
 
 fn temp_lockfile(name: &str) -> PathBuf {
     std::env::temp_dir().join(format!(
-        "soroban-upgrade-safeguard-{name}-{}.json",
+        "upgrade-sentinel-{name}-{}.json",
         std::process::id()
     ))
 }
@@ -329,7 +329,7 @@ fn extract_rejects_a_non_wasm_file() {
 #[test]
 fn extract_accepts_wasm_path_with_spaces() {
     let dir = std::env::temp_dir().join(format!(
-        "safeguard test path with spaces {}",
+        "upgrade-sentinel test path with spaces {}",
         std::process::id()
     ));
     fs::create_dir_all(&dir).expect("failed to create temp directory with spaces");
@@ -418,7 +418,7 @@ fn the_four_original_usage_modes_still_appear_in_help() {
     let stdout = String::from_utf8_lossy(&output.stdout);
 
     for mode in [
-        "soroban-upgrade-safeguard <OLD_WASM> <NEW_WASM>",
+        "upgrade-sentinel <OLD_WASM> <NEW_WASM>",
         "--contract-id <ID> --rpc-url <URL> <NEW_WASM>",
         "--manifest <MANIFEST_PATH>",
         "--old-dir <OLD_DIR> --new-dir <NEW_DIR>",

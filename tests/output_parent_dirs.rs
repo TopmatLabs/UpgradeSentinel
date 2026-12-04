@@ -23,7 +23,7 @@ fn output_creates_missing_parent_directories() {
         .arg("--output")
         .arg(&output_arg)
         .status()
-        .expect("failed to spawn soroban-upgrade-safeguard");
+        .expect("failed to spawn upgrade-sentinel");
 
     assert_eq!(status.code(), Some(0), "expected exit code 0");
     assert!(

@@ -23,7 +23,7 @@ fn bin() -> Command {
 /// A unique path under the OS temp dir for this test's `--metrics-file` output.
 fn temp_metrics_path() -> PathBuf {
     std::env::temp_dir().join(format!(
-        "soroban-upgrade-safeguard-metrics-{}.prom",
+        "upgrade-sentinel-metrics-{}.prom",
         std::process::id()
     ))
 }

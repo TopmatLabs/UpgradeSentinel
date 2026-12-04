@@ -24,7 +24,7 @@ fn bin() -> Command {
 /// A unique directory under the OS temp dir for this test's metadata cache.
 fn temp_cache_dir() -> PathBuf {
     std::env::temp_dir().join(format!(
-        "soroban-upgrade-safeguard-metadata-cache-active-{}",
+        "upgrade-sentinel-metadata-cache-active-{}",
         std::process::id()
     ))
 }

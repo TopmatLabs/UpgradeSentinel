@@ -31,7 +31,7 @@ fn bin() -> Command {
 #[test]
 fn metrics_file_contains_no_input_wasm_paths() {
     let metrics_path = std::env::temp_dir().join(format!(
-        "safeguard-metrics-privacy-{}.txt",
+        "upgrade-sentinel-metrics-privacy-{}.txt",
         std::process::id()
     ));
     let _ = fs::remove_file(&metrics_path);

@@ -257,7 +257,7 @@ fn output_flag_atomic_replacement_and_permissions() {
 #[test]
 fn output_flag_supports_path_with_spaces() {
     let dir = std::env::temp_dir().join(format!(
-        "safeguard report path with spaces {}",
+        "upgrade-sentinel report path with spaces {}",
         std::process::id()
     ));
     std::fs::create_dir_all(&dir).expect("failed to create directory with spaces");

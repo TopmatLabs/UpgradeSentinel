@@ -51,7 +51,7 @@ fn run_json(old: &str, new: &str, extra: &[&str]) -> (i32, serde_json::Value) {
         .arg("--no-timestamp")
         .args(extra)
         .output()
-        .expect("failed to start soroban-upgrade-safeguard");
+        .expect("failed to start upgrade-sentinel");
 
     let stdout = String::from_utf8(output.stdout).expect("stdout was not valid UTF-8");
     let code = output.status.code().expect("process killed by signal");
@@ -521,8 +521,8 @@ fn summary_is_truncated_to_github_api_limit() {
 fn default_check_name_is_upgrade_sentinel() {
     // This mirrors the default in action.yml.
     // If the default changes there it must change here too.
-    let default_name = "Soroban Upgrade Safeguard";
-    assert_eq!(default_name, "Soroban Upgrade Safeguard");
+    let default_name = "UpgradeSentinel";
+    assert_eq!(default_name, "UpgradeSentinel");
 }
 
 #[test]

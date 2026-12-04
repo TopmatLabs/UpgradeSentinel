@@ -218,7 +218,7 @@ fn doctor_with_no_config_flag_reports_no_config() {
 fn doctor_with_explicit_config_reports_config_file() {
     let temp = std::env::temp_dir().join(format!("doctor-test-{}", std::process::id()));
     std::fs::create_dir_all(&temp).expect("failed to create temp dir");
-    let config_path = temp.join(".safeguard.toml");
+    let config_path = temp.join(".upgradesentinel.toml");
     std::fs::write(&config_path, "# empty config\n").expect("failed to write config");
 
     let run = run_doctor(&["--config", config_path.to_str().unwrap()]);
@@ -290,7 +290,7 @@ fn doctor_no_color_flag_disables_color() {
 
 #[test]
 fn doctor_reports_a_missing_config_file_in_text_output() {
-    let missing = std::env::temp_dir().join("safeguard-doctor-missing-config.toml");
+    let missing = std::env::temp_dir().join("upgrade-sentinel-doctor-missing-config.toml");
     let missing_str = missing.to_str().expect("temp path is utf8");
     let run = run_doctor(&["--no-color", "--config", missing_str]);
     assert_eq!(run.code, 0, "doctor must exit 0, stderr:\n{}", run.stderr);
@@ -308,7 +308,7 @@ fn doctor_reports_a_missing_config_file_in_text_output() {
 
 #[test]
 fn doctor_reports_a_missing_config_file_in_json_output() {
-    let missing = std::env::temp_dir().join("safeguard-doctor-missing-config.toml");
+    let missing = std::env::temp_dir().join("upgrade-sentinel-doctor-missing-config.toml");
     let missing_str = missing.to_str().expect("temp path is utf8");
     let run = run_doctor(&["--format", "json", "--config", missing_str]);
     assert_eq!(run.code, 0, "doctor must exit 0, stderr:\n{}", run.stderr);

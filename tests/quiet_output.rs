@@ -42,11 +42,11 @@ fn quiet_text_suppresses_progress_but_keeps_report_and_exit_code() {
     assert_eq!(quiet_code, 0, "identical upgrade should still pass");
 
     assert!(
-        normal_stdout.contains("Soroban Upgrade Safeguard"),
+        normal_stdout.contains("UpgradeSentinel"),
         "normal text output should include decorative progress"
     );
     assert!(
-        !quiet_stdout.contains("Soroban Upgrade Safeguard"),
+        !quiet_stdout.contains("UpgradeSentinel"),
         "--quiet must suppress the banner"
     );
     assert!(

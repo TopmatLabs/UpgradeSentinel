@@ -452,7 +452,7 @@ fn per_pair_config_applies_only_to_its_own_pair() {
 
     write(
         &dir,
-        "token.safeguard.toml",
+        "token.upgradesentinel.toml",
         r#"
         [[suppress]]
         category = "Event Enum Case Value Changed"
@@ -481,7 +481,7 @@ fn per_pair_config_applies_only_to_its_own_pair() {
         old    = "v1.wasm"
         new    = "v2.wasm"
         name   = "suppressed"
-        config = "token.safeguard.toml"
+        config = "token.upgradesentinel.toml"
 
         [[pairs]]
         old  = "v1.wasm"

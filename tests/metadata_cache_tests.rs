@@ -21,7 +21,7 @@ use upgrade_sentinel::metadata_cache::{
 
 fn tmp_dir(label: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "safeguard-mc-integ-{}-{}",
+        "upgrade-sentinel-mc-integ-{}-{}",
         label,
         std::process::id()
     ));

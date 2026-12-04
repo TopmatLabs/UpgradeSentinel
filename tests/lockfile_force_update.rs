@@ -19,7 +19,7 @@ fn bin() -> Command {
 
 fn temp_lockfile(name: &str) -> PathBuf {
     std::env::temp_dir().join(format!(
-        "soroban-upgrade-safeguard-{name}-{}.json",
+        "upgrade-sentinel-{name}-{}.json",
         std::process::id()
     ))
 }

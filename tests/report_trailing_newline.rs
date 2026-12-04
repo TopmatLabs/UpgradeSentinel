@@ -36,7 +36,7 @@ fn report_files_preserve_trailing_newline_for_all_formats() {
             let _ = fs::remove_file(&file_path);
         }
 
-        // Run safeguard with file output via --output FORMAT:PATH
+        // Run upgrade-sentinel with file output via --output FORMAT:PATH
         let spec_arg = format!("{}:{}", format, file_path.display());
         let _output = bin()
             .arg(&v1)

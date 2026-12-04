@@ -26,7 +26,7 @@ fn wasm(name: &str) -> PathBuf {
 
 fn temp_path(name: &str) -> PathBuf {
     let path = std::env::temp_dir().join(format!(
-        "safeguard-policy-bundle-test-{name}-{}",
+        "upgrade-sentinel-policy-bundle-test-{name}-{}",
         std::process::id()
     ));
     let _ = std::fs::remove_file(&path);

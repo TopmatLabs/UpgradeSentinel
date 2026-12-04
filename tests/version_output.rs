@@ -34,7 +34,7 @@ fn version_flag_reports_the_crate_version() {
         "stdout must contain the crate version '{CRATE_VERSION}'. Output:\n{stdout}"
     );
     assert!(
-        stdout.contains("soroban-upgrade-safeguard"),
+        stdout.contains("upgrade-sentinel"),
         "stdout must contain the program name. Output:\n{stdout}"
     );
 

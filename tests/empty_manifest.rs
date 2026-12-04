@@ -10,7 +10,7 @@ fn empty_manifest_reports_that_a_comparison_pair_is_required() {
         .expect("system clock should be after the Unix epoch")
         .as_nanos();
     let manifest = std::env::temp_dir().join(format!(
-        "soroban-upgrade-safeguard-empty-manifest-{}-{nonce}.toml",
+        "upgrade-sentinel-empty-manifest-{}-{nonce}.toml",
         std::process::id()
     ));
     fs::write(&manifest, "").expect("create empty manifest");

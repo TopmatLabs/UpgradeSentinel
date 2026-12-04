@@ -330,7 +330,7 @@ fn render_subcommand_supports_width() {
     let report_json = stdout_of(&json_output);
 
     let tmp = std::env::temp_dir().join(format!(
-        "safeguard_width_render_test_{}.json",
+        "upgrade_sentinel_width_render_test_{}.json",
         std::process::id()
     ));
     std::fs::write(&tmp, &report_json).expect("failed to write report json");
@@ -368,7 +368,7 @@ fn render_subcommand_width_never_affects_markdown() {
     let report_json = stdout_of(&json_output);
 
     let tmp = std::env::temp_dir().join(format!(
-        "safeguard_width_render_markdown_test_{}.json",
+        "upgrade_sentinel_width_render_markdown_test_{}.json",
         std::process::id()
     ));
     std::fs::write(&tmp, &report_json).expect("failed to write report json");

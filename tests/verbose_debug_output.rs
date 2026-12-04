@@ -14,7 +14,7 @@ fn wasm(name: &str) -> PathBuf {
 
 fn isolated_workdir() -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "safeguard-verbose-debug-output-{}",
+        "upgrade-sentinel-verbose-debug-output-{}",
         std::process::id()
     ));
     let _ = fs::remove_dir_all(&dir);
@@ -34,7 +34,7 @@ fn compare(extra_args: &[&str]) -> (String, String, Option<i32>) {
         .args(extra_args)
         .current_dir(&workdir)
         .output()
-        .expect("run soroban-upgrade-safeguard comparison");
+        .expect("run upgrade-sentinel comparison");
 
     let _ = fs::remove_dir_all(&workdir);
 

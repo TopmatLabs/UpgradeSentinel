@@ -83,7 +83,7 @@ fn markdown_breaking_upgrade_reports_critical_and_exits_one() {
 
     // Decorative progress should go to stderr
     assert!(
-        stderr.contains("🔍 Soroban Upgrade Safeguard"),
+        stderr.contains("🔍 UpgradeSentinel"),
         "Decorative progress should be in stderr"
     );
 }
@@ -116,7 +116,7 @@ fn markdown_identical_upgrade_is_safe_and_exits_zero() {
     );
 
     assert!(
-        stderr.contains("🔍 Soroban Upgrade Safeguard"),
+        stderr.contains("🔍 UpgradeSentinel"),
         "Decorative progress should be in stderr"
     );
 }
@@ -144,7 +144,7 @@ fn markdown_format_stdout_regression_test() {
 
     // Progress or diagnostic lines are kept off stdout for clean Markdown output
     assert!(
-        !stdout.contains("🔍 Soroban Upgrade Safeguard"),
+        !stdout.contains("🔍 UpgradeSentinel"),
         "stdout must not contain progress banners"
     );
     assert!(
@@ -158,7 +158,7 @@ fn markdown_format_stdout_regression_test() {
 
     // Progress or diagnostic lines are routed to stderr
     assert!(
-        stderr.contains("🔍 Soroban Upgrade Safeguard"),
+        stderr.contains("🔍 UpgradeSentinel"),
         "progress diagnostics must go to stderr"
     );
 }

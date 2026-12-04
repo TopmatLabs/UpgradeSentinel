@@ -161,7 +161,7 @@ fn plain_report_body_is_decoration_free_even_without_quiet() {
 #[test]
 fn plain_file_output_is_fully_decoration_free() {
     let tmp =
-        std::env::temp_dir().join(format!("safeguard_plain_file_test_{}", std::process::id()));
+        std::env::temp_dir().join(format!("upgrade_sentinel_plain_file_test_{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&tmp);
     std::fs::create_dir_all(&tmp).unwrap();
     let text_path = tmp.join("report.txt");
@@ -248,7 +248,7 @@ fn plain_batch_file_output_is_fully_decoration_free() {
     let manifest_path = write_manifest("plain_batch_manifest_file.toml", &manifest_content);
 
     let tmp = std::env::temp_dir().join(format!(
-        "safeguard_plain_batch_file_test_{}",
+        "upgrade_sentinel_plain_batch_file_test_{}",
         std::process::id()
     ));
     let _ = std::fs::remove_dir_all(&tmp);
@@ -304,7 +304,7 @@ fn render_subcommand_supports_plain() {
         String::from_utf8(json_output.stdout).expect("json report stdout was not valid UTF-8");
 
     let tmp = std::env::temp_dir().join(format!(
-        "safeguard_plain_render_test_{}.json",
+        "upgrade_sentinel_plain_render_test_{}.json",
         std::process::id()
     ));
     std::fs::write(&tmp, &report_json).expect("failed to write report json");
