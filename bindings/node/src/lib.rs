@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! Node.js bindings for the `soroban-upgrade-safeguard` comparison
+//! Node.js bindings for the `upgrade-sentinel` comparison
 //! engine, built on [napi-rs](https://napi.rs).
 //!
 //! Comparison functions return a *tagged result object*
@@ -9,7 +9,7 @@
 //! caller wanting structured failure information (`kind`, `details`) back
 //! into parsing prose — exactly the "lossy string parsing" this binding
 //! is meant to avoid. The JS-side wrapper in `index.js` turns this into
-//! the usual try/catch ergonomics by throwing `SafeguardError` (a real
+//! the usual try/catch ergonomics by throwing `UpgradeSentinelError` (a real
 //! class with `.kind`/`.details` properties) when `ok` is `false`, so
 //! most callers never see the tagged object directly.
 //!
@@ -28,7 +28,7 @@ use napi::bindgen_prelude::Buffer;
 use napi::Result as NapiResult;
 
 use upgrade_sentinel::binding_api::{self, CompareRequest, SchemaSource};
-use upgrade_sentinel::error::Error as SafeguardCoreError;
+use upgrade_sentinel::error::Error as UpgradeSentinelCoreError;
 use upgrade_sentinel::storage_schema::SchemaFormat;
 
 /// Options accepted by `compareBytes`/`compareFiles`. Every field is
@@ -52,7 +52,7 @@ pub struct CompareJsOptions {
 /// `"InvalidInput"`) — match on it, not on `details`, which is free text
 /// for humans and may change wording between releases.
 #[napi(object)]
-pub struct SafeguardErrorPayload {
+pub struct UpgradeSentinelErrorPayload {
     pub kind: String,
     pub details: String,
 }
@@ -64,7 +64,7 @@ pub struct SafeguardErrorPayload {
 pub struct CompareOutcome {
     pub ok: bool,
     pub report: Option<serde_json::Value>,
-    pub error: Option<SafeguardErrorPayload>,
+    pub error: Option<UpgradeSentinelErrorPayload>,
 }
 
 fn ok_outcome(report: serde_json::Value) -> CompareOutcome {
@@ -75,28 +75,28 @@ fn ok_outcome(report: serde_json::Value) -> CompareOutcome {
     }
 }
 
-fn err_outcome(err: SafeguardCoreError) -> CompareOutcome {
+fn err_outcome(err: UpgradeSentinelCoreError) -> CompareOutcome {
     CompareOutcome {
         ok: false,
         report: None,
-        error: Some(SafeguardErrorPayload {
+        error: Some(UpgradeSentinelErrorPayload {
             kind: format!("{:?}", err.kind()),
             details: err.to_string(),
         }),
     }
 }
 
-fn parse_schema_format(value: &str) -> Result<SchemaFormat, SafeguardCoreError> {
+fn parse_schema_format(value: &str) -> Result<SchemaFormat, UpgradeSentinelCoreError> {
     match value.to_ascii_lowercase().as_str() {
         "toml" => Ok(SchemaFormat::Toml),
         "json" => Ok(SchemaFormat::Json),
-        other => Err(SafeguardCoreError::invalid_input(format!(
+        other => Err(UpgradeSentinelCoreError::invalid_input(format!(
             "Unknown storage schema format '{other}'; expected 'toml' or 'json'"
         ))),
     }
 }
 
-fn build_request(options: Option<CompareJsOptions>) -> Result<CompareRequest, SafeguardCoreError> {
+fn build_request(options: Option<CompareJsOptions>) -> Result<CompareRequest, UpgradeSentinelCoreError> {
     let options = options.unwrap_or_default();
 
     let schema_pair = match (options.old_storage_schema, options.new_storage_schema) {
@@ -125,7 +125,7 @@ fn build_request(options: Option<CompareJsOptions>) -> Result<CompareRequest, Sa
             )
         }
         (None, None) => (None, None),
-        _ => return Err(SafeguardCoreError::invalid_input(
+        _ => return Err(UpgradeSentinelCoreError::invalid_input(
             "old_storage_schema and new_storage_schema must be supplied together, or not at all",
         )),
     };
@@ -142,9 +142,9 @@ fn build_request(options: Option<CompareJsOptions>) -> Result<CompareRequest, Sa
 
 fn report_to_json(
     report: &upgrade_sentinel::SafetyReport,
-) -> Result<serde_json::Value, SafeguardCoreError> {
+) -> Result<serde_json::Value, UpgradeSentinelCoreError> {
     serde_json::to_value(report.to_json()).map_err(|e| {
-        SafeguardCoreError::integrity(format!("Failed to convert report to JSON: {e}"))
+        UpgradeSentinelCoreError::integrity(format!("Failed to convert report to JSON: {e}"))
     })
 }
 
@@ -197,7 +197,7 @@ pub fn compare_files(
     Ok(outcome)
 }
 
-/// The version of `soroban-upgrade-safeguard` (the Rust engine) that this
+/// The version of `upgrade-sentinel` (the Rust engine) that this
 /// addon was built against. See `docs/bindings.md` for the
 /// version-compatibility policy between this number and the npm
 /// package's own version.

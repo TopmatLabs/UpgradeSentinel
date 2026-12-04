@@ -1,6 +1,6 @@
-# soroban-upgrade-safeguard (Node.js bindings)
+# upgrade-sentinel (Node.js bindings)
 
-Native Node.js bindings for the `soroban-upgrade-safeguard` Soroban
+Native Node.js bindings for the `upgrade-sentinel` Soroban
 contract-upgrade safety analyzer, built on
 [napi-rs](https://napi.rs). No subprocess, no CLI, no network access —
 comparisons run in-process against a compiled native addon.
@@ -22,20 +22,20 @@ npm install        # pulls in @napi-rs/cli as a dev dependency
 npm run build:debug   # or: npm run build (release)
 ```
 
-This produces `soroban_upgrade_safeguard.node` in this directory, which
+This produces `upgrade_sentinel.node` in this directory, which
 `index.js` loads directly. Then, from your project:
 
 ```js
-const safeguard = require('/path/to/bindings/node');
+const sentinel = require('/path/to/bindings/node');
 ```
 
-(Once packaged, this would simply be `require('soroban-upgrade-safeguard')`
+(Once packaged, this would simply be `require('upgrade-sentinel')`
 after `npm install`.)
 
 ## Usage
 
 ```js
-const { compareBytes, SafeguardError } = require('soroban-upgrade-safeguard');
+const { compareBytes, UpgradeSentinelError } = require('upgrade-sentinel');
 const fs = require('fs');
 
 const oldWasm = fs.readFileSync('old.wasm');
@@ -45,7 +45,7 @@ try {
   const report = compareBytes(oldWasm, newWasm, { explain: true });
   console.log(report.is_safe, report.critical_count);
 } catch (err) {
-  if (err instanceof SafeguardError) {
+  if (err instanceof UpgradeSentinelError) {
     console.error(`comparison failed (${err.kind}): ${err.details}`);
   }
   throw err;
@@ -64,7 +64,7 @@ const report = compareFiles('old.wasm', 'new.wasm');
 ```js
 const report = compareBytes(oldWasm, newWasm, {
   strict: true,
-  suppressionsToml: fs.readFileSync('.safeguard.toml', 'utf8'),
+  suppressionsToml: fs.readFileSync('.upgradesentinel.toml', 'utf8'),
   oldStorageSchema: fs.readFileSync('old_schema.toml', 'utf8'),
   newStorageSchema: fs.readFileSync('new_schema.toml', 'utf8'),
   // oldStorageSchemaFormat / newStorageSchemaFormat default to "toml";
@@ -74,7 +74,7 @@ const report = compareBytes(oldWasm, newWasm, {
 
 ### Errors
 
-Every failure throws `SafeguardError` (exported alongside `compareBytes`),
+Every failure throws `UpgradeSentinelError` (exported alongside `compareBytes`),
 never a bare `Error` with only a message — `err.kind` is the stable
 identifier (matching the Rust library's `ErrorKind`, e.g.
 `"WasmValidation"`, `"InvalidInput"`) and `err.details` is a free-text
@@ -85,7 +85,7 @@ Internally, the native addon (`index.js`'s `native.compareBytes`/
 `native.compareFiles`) never throws — it returns a tagged
 `{ ok, report, error }` object, which `index.js` turns into the
 throw-on-failure behavior shown above. Call the native functions directly
-(`require('./soroban_upgrade_safeguard.node')`) if you'd rather handle the
+(`require('./upgrade_sentinel.node')`) if you'd rather handle the
 tagged result yourself.
 
 ## Report shape

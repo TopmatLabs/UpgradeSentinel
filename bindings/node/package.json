@@ -1,17 +1,17 @@
 {
-  "name": "soroban-upgrade-safeguard",
+  "name": "upgrade-sentinel",
   "version": "0.1.0",
-  "description": "Native Node.js bindings for the soroban-upgrade-safeguard Soroban contract-upgrade safety analyzer.",
+  "description": "Native Node.js bindings for the upgrade-sentinel Soroban contract-upgrade safety analyzer.",
   "license": "MIT",
   "main": "index.js",
   "types": "index.d.ts",
   "files": [
     "index.js",
     "index.d.ts",
-    "safeguard-error.js"
+    "upgrade-sentinel-error.js"
   ],
   "napi": {
-    "binaryName": "soroban_upgrade_safeguard"
+    "binaryName": "upgrade_sentinel"
   },
   "scripts": {
     "build": "napi build --release",

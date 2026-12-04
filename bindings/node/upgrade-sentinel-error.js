@@ -8,13 +8,13 @@
  * parsing `.details` or `.message`, since `details` is free text for
  * humans and may change wording between releases.
  */
-class SafeguardError extends Error {
+class UpgradeSentinelError extends Error {
   constructor(kind, details) {
     super(`${kind}: ${details}`);
-    this.name = 'SafeguardError';
+    this.name = 'UpgradeSentinelError';
     this.kind = kind;
     this.details = details;
   }
 }
 
-module.exports = { SafeguardError };
+module.exports = { UpgradeSentinelError };
