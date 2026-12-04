@@ -43,7 +43,7 @@ fn wasm(name: &str) -> PathBuf {
 /// Runs the binary and returns (exit_code, stdout_json).
 /// Panics if the binary cannot be started or stdout is not valid UTF-8.
 fn run_json(old: &str, new: &str, extra: &[&str]) -> (i32, serde_json::Value) {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm(old))
         .arg(wasm(new))
         .arg("--format")
@@ -518,7 +518,7 @@ fn summary_is_truncated_to_github_api_limit() {
 // ---------------------------------------------------------------------------
 
 #[test]
-fn default_check_name_is_soroban_upgrade_safeguard() {
+fn default_check_name_is_upgrade_sentinel() {
     // This mirrors the default in action.yml.
     // If the default changes there it must change here too.
     let default_name = "Soroban Upgrade Safeguard";

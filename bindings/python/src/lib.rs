@@ -8,24 +8,24 @@
 //! [`pythonize`] — never a JSON *string* the caller has to `json.loads()`
 //! itself — and every failure raises [`SafeguardError`], a typed exception
 //! carrying `.kind` (a stable string matching
-//! `soroban_upgrade_safeguard::error::ErrorKind`) and `.details`, rather
+//! `upgrade_sentinel::error::ErrorKind`) and `.details`, rather
 //! than only a formatted message string.
 //!
 //! This module is intentionally thin: all comparison logic lives in
-//! `soroban_upgrade_safeguard::binding_api`, which this crate wraps
+//! `upgrade_sentinel::binding_api`, which this crate wraps
 //! without reimplementing or duplicating it.
 
 use pyo3::exceptions::PyException;
 use pyo3::prelude::*;
 
-use soroban_upgrade_safeguard::binding_api::{self, CompareRequest, SchemaSource};
-use soroban_upgrade_safeguard::error::Error as SafeguardCoreError;
-use soroban_upgrade_safeguard::storage_schema::SchemaFormat;
+use upgrade_sentinel::binding_api::{self, CompareRequest, SchemaSource};
+use upgrade_sentinel::error::Error as SafeguardCoreError;
+use upgrade_sentinel::storage_schema::SchemaFormat;
 
 /// Typed exception raised for every failure from this module.
 ///
 /// `kind` is the stable string form of
-/// `soroban_upgrade_safeguard::error::ErrorKind` (e.g. `"WasmValidation"`,
+/// `upgrade_sentinel::error::ErrorKind` (e.g. `"WasmValidation"`,
 /// `"InvalidInput"`) — match on it instead of parsing `.details` or
 /// `str(exc)`, since `details` is free-text intended for humans and may
 /// change wording between releases.
@@ -111,7 +111,7 @@ fn build_request(
 
 fn report_to_py(
     py: Python<'_>,
-    report: &soroban_upgrade_safeguard::SafetyReport,
+    report: &upgrade_sentinel::SafetyReport,
 ) -> PyResult<PyObject> {
     let renderable = report.to_json();
     pythonize::pythonize(py, &renderable)
@@ -126,7 +126,7 @@ fn report_to_py(
 /// Compare two Soroban contract builds given as raw WASM bytes.
 ///
 /// Returns a plain `dict` matching the CLI's `--format json` report shape
-/// (see `soroban_upgrade_safeguard::render::RenderableReport`). Raises
+/// (see `upgrade_sentinel::render::RenderableReport`). Raises
 /// `SafeguardError` on any failure.
 #[pyfunction]
 #[pyo3(signature = (
@@ -224,7 +224,7 @@ fn compare_files(
 /// package's own version.
 #[pyfunction]
 fn engine_version() -> &'static str {
-    soroban_upgrade_safeguard::ENGINE_VERSION
+    upgrade_sentinel::ENGINE_VERSION
 }
 
 #[pymodule]

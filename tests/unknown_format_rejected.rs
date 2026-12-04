@@ -17,7 +17,7 @@ fn wasm(name: &str) -> PathBuf {
 
 #[test]
 fn unknown_format_value_is_rejected_with_valid_formats_listed() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--format", "xml"])

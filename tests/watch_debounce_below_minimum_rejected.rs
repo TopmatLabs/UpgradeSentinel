@@ -10,7 +10,7 @@ use std::process::Command;
 
 #[test]
 fn watch_debounce_ms_below_minimum_is_rejected() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(["--watch-debounce-ms", "9"])
         .output()
         .expect("failed to run binary");

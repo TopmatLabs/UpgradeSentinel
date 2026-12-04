@@ -17,7 +17,7 @@ fn wasm(name: &str) -> PathBuf {
 }
 
 fn bin() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
 }
 
 /// A unique path under the OS temp dir for this test's `--metrics-file` output.

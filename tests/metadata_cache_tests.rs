@@ -9,8 +9,8 @@
 
 use std::path::PathBuf;
 
-use soroban_upgrade_safeguard::loader::sha256_hex;
-use soroban_upgrade_safeguard::metadata_cache::{
+use upgrade_sentinel::loader::sha256_hex;
+use upgrade_sentinel::metadata_cache::{
     build_entry, clear_cache, lookup, store, CacheIdentity, CacheKey, CacheStats, CachedMetadata,
     MetadataCacheConfig, CACHE_SCHEMA_VERSION, TOOL_VERSION,
 };
@@ -61,7 +61,7 @@ fn metadata_cache_round_trip() {
     assert_eq!(stats.hits, 1);
     assert_eq!(stats.misses, 0);
 
-    if let soroban_upgrade_safeguard::metadata_cache::CacheLookup::Hit(loaded) = result {
+    if let upgrade_sentinel::metadata_cache::CacheLookup::Hit(loaded) = result {
         assert_eq!(loaded.interface_hash, "cafebabe");
         assert!(loaded.spec_version_verified);
     }
@@ -227,7 +227,7 @@ fn metadata_cache_different_content_separate_entries() {
     store(&dir, &key_b, &entry_b, false);
 
     let mut stats = CacheStats::default();
-    if let soroban_upgrade_safeguard::metadata_cache::CacheLookup::Hit(loaded_a) =
+    if let upgrade_sentinel::metadata_cache::CacheLookup::Hit(loaded_a) =
         lookup(&dir, &key_a, false, &mut stats)
     {
         assert_eq!(loaded_a.interface_hash, "hash_a");
@@ -235,7 +235,7 @@ fn metadata_cache_different_content_separate_entries() {
         panic!("key_a should hit");
     }
 
-    if let soroban_upgrade_safeguard::metadata_cache::CacheLookup::Hit(loaded_b) =
+    if let upgrade_sentinel::metadata_cache::CacheLookup::Hit(loaded_b) =
         lookup(&dir, &key_b, false, &mut stats)
     {
         assert_eq!(loaded_b.interface_hash, "hash_b");
@@ -342,7 +342,7 @@ fn metadata_cache_second_lookup_is_a_hit() {
 // inspect_entries
 // ---------------------------------------------------------------------------
 
-use soroban_upgrade_safeguard::metadata_cache::{inspect_entries, CachedExtractOutcome};
+use upgrade_sentinel::metadata_cache::{inspect_entries, CachedExtractOutcome};
 
 #[test]
 fn metadata_cache_inspect_empty_dir_returns_empty_vec() {
@@ -513,7 +513,7 @@ fn metadata_cache_shared_across_input_sources() {
     fn make_entry(
         key: &CacheKey,
         tag: &str,
-    ) -> soroban_upgrade_safeguard::metadata_cache::CachedMetadata {
+    ) -> upgrade_sentinel::metadata_cache::CachedMetadata {
         build_entry(key, "[]".to_string(), None, false, tag.to_string())
     }
 

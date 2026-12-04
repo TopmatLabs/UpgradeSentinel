@@ -30,7 +30,7 @@ fn stream_concurrency_one_processes_every_job_without_config() {
         .collect::<Vec<_>>()
         .join("\n");
 
-    let mut child = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(["stream", "--concurrency", "1"])
         .current_dir(&working_dir)
         .env_remove("SOROBAN_SAFEGUARD_CONFIG")

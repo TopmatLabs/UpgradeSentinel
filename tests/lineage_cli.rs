@@ -13,7 +13,7 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-use soroban_upgrade_safeguard::lineage::{LineageRecord, LineageStore, LiveStatus};
+use upgrade_sentinel::lineage::{LineageRecord, LineageStore, LiveStatus};
 
 fn wasm(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -58,7 +58,7 @@ fn write_store_with_one_record(path: &PathBuf) -> Vec<u8> {
 }
 
 fn run(args: &[&str]) -> (i32, String, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(args)
         .output()
         .expect("failed to run binary");

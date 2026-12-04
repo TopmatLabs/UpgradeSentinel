@@ -21,7 +21,7 @@ fn interface_lockfile_is_rejected_in_batch_mode() {
     let old_dir = temp_dir("lockfile-batch-old");
     let new_dir = temp_dir("lockfile-batch-new");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--old-dir")
         .arg(&old_dir)
         .arg("--new-dir")

@@ -31,7 +31,7 @@ struct Run {
 }
 
 fn run_with_output(old: &str, new: &str, format: &str, output: &Path) -> Run {
-    let output_res = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output_res = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm(old))
         .arg(wasm(new))
         .args(["--format", format])

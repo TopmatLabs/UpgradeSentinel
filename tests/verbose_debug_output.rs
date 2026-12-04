@@ -27,7 +27,7 @@ fn compare(extra_args: &[&str]) -> (String, String, Option<i32>) {
     let fixture = wasm("v1.wasm");
     let workdir = isolated_workdir();
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(&fixture)
         .arg(&fixture)
         .args(["--format", "json", "--no-config", "--no-color"])

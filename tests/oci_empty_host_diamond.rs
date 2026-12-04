@@ -4,7 +4,7 @@
 use std::process::Command;
 
 fn bin() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
 }
 
 #[test]

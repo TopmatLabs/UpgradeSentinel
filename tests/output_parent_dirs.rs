@@ -17,7 +17,7 @@ fn output_creates_missing_parent_directories() {
 
     let output_arg = format!("json:{}", report.display());
 
-    let status = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let status = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("tests/wasm/v1.wasm")
         .arg("tests/wasm/v1.wasm")
         .arg("--output")

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 //! Integration tests for the persistent compatibility lineage ledger.
 
-use soroban_upgrade_safeguard::lineage::{
+use upgrade_sentinel::lineage::{
     LineageRecord, LineageStore, LiveStatus, LiveVersionPolicy,
 };
-use soroban_upgrade_safeguard::{compare_wasm_bytes_with_options, CompareOptions};
+use upgrade_sentinel::{compare_wasm_bytes_with_options, CompareOptions};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
@@ -19,11 +19,11 @@ fn wasm_fixture(name: &str) -> Vec<u8> {
 /// Serialize `wasm`'s extracted spec, suitable for a [`LineageRecord`]'s
 /// `spec_json` field.
 fn extracted_spec_json(source: &str, wasm: &[u8]) -> String {
-    let metadata = soroban_upgrade_safeguard::parser::extract_metadata(wasm)
+    let metadata = upgrade_sentinel::parser::extract_metadata(wasm)
         .expect("failed to extract metadata from fixture WASM");
-    let spec = soroban_upgrade_safeguard::spec::ContractSpec::from_entries(&metadata.spec);
+    let spec = upgrade_sentinel::spec::ContractSpec::from_entries(&metadata.spec);
     let extracted =
-        soroban_upgrade_safeguard::spec_json::ExtractedSpec::new(source, &metadata, &spec);
+        upgrade_sentinel::spec_json::ExtractedSpec::new(source, &metadata, &spec);
     serde_json::to_string(&extracted).expect("failed to serialize extracted spec")
 }
 

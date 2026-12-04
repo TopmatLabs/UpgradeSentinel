@@ -21,7 +21,7 @@ fn wasm(name: &str) -> PathBuf {
 fn non_numeric_max_walk_depth_is_rejected() {
     let path = wasm("v1.wasm");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("lint")
         .arg(&path)
         .args(["--max-walk-depth", "abc"])

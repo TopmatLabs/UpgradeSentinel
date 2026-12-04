@@ -7,7 +7,7 @@ use std::process::Command;
 
 #[test]
 fn name_template_without_output_dir_exits_2_naming_the_dir_flag() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(["--per-contract-output-name-template", "{name}_x.{ext}"])
         .output()
         .expect("failed to run binary");

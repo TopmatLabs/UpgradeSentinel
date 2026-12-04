@@ -15,7 +15,7 @@ fn wasm(name: &str) -> PathBuf {
 
 /// Compare v1.wasm with itself, returning (parsed JSON report, exit code).
 fn compare_v1_with_itself(extra_args: &[&str]) -> (Value, i32) {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v1.wasm"))
         .args(["--format", "json", "--no-timestamp"])

@@ -36,9 +36,9 @@
 use std::collections::{BTreeMap, HashSet};
 
 use proptest::prelude::*;
-use soroban_upgrade_safeguard::diff::{compare, DiffReport};
-use soroban_upgrade_safeguard::spec::ContractSpec;
-use soroban_upgrade_safeguard::Finding;
+use upgrade_sentinel::diff::{compare, DiffReport};
+use upgrade_sentinel::spec::ContractSpec;
+use upgrade_sentinel::Finding;
 use stellar_xdr::curr::{
     ScSpecFunctionInputV0, ScSpecFunctionV0, ScSpecTypeBytesN, ScSpecTypeDef, ScSpecTypeMap,
     ScSpecTypeOption, ScSpecTypeResult, ScSpecTypeTuple, ScSpecTypeUdt, ScSpecTypeVec,
@@ -561,7 +561,7 @@ fn cascade_findings_are_consistent(
         .collect();
     let mut keys = HashSet::new();
     for finding in &cascades {
-        if finding.severity != soroban_upgrade_safeguard::Severity::Critical {
+        if finding.severity != upgrade_sentinel::Severity::Critical {
             return false;
         }
         let (Some(type_name), Some(root_target)) = (&finding.type_name, &finding.root_target)

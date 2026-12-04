@@ -62,7 +62,7 @@ fn run(args: &[&str]) -> Run {
 }
 
 fn run_in(cwd: Option<&Path>, args: &[&str]) -> Run {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"));
     command.args(args);
     if let Some(dir) = cwd {
         command.current_dir(dir);
@@ -237,7 +237,7 @@ fn a_non_utf8_path_component_is_reported_lossily_in_provenance() {
         panic!("failed to create WASM with a non-UTF-8 name: {err}");
     }
 
-    let module = soroban_upgrade_safeguard::loader::load_wasm(&path)
+    let module = upgrade_sentinel::loader::load_wasm(&path)
         .expect("a valid WASM file with a non-UTF-8 path component must still load");
 
     assert_eq!(module.path, path.to_string_lossy().to_string());

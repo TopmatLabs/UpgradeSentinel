@@ -39,7 +39,7 @@ impl Run {
 }
 
 fn run(args: &[&Path]) -> Run {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"));
     command.args(args);
     let output = command.output().expect("failed to run binary");
     Run {

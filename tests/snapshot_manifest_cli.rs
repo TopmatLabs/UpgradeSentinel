@@ -12,7 +12,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use soroban_upgrade_safeguard::snapshot_manifest::{build_manifest, ManifestInputs};
+use upgrade_sentinel::snapshot_manifest::{build_manifest, ManifestInputs};
 use stellar_xdr::curr::{
     ContractDataDurability, ContractDataEntry, ExtensionPoint, Hash, Limits, ScAddress, ScVal,
     WriteXdr,
@@ -26,7 +26,7 @@ fn wasm(name: &str) -> PathBuf {
 }
 
 fn run(args: &[&str]) -> (i32, String, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(args)
         .output()
         .expect("failed to run binary");

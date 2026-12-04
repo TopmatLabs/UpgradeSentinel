@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Tests that `--remote-max-redirects` rejects a non-numeric value.
 //!
-//! Spawns the compiled binary directly (via `CARGO_BIN_EXE_soroban-upgrade-safeguard`)
+//! Spawns the compiled binary directly (via `CARGO_BIN_EXE_upgrade-sentinel`)
 //! using the checked-in WASM fixtures under `tests/wasm/`.
 
 use std::path::PathBuf;
@@ -15,7 +15,7 @@ fn wasm(name: &str) -> PathBuf {
 }
 
 fn bin() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
 }
 
 #[test]

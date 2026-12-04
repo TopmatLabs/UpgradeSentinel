@@ -9,7 +9,7 @@ fn manifest_with_old_and_new_dir_exits_1() {
     let manifest = root.join("Cargo.toml");
     let dir = root.join("tests");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--manifest")
         .arg(&manifest)
         .arg("--old-dir")

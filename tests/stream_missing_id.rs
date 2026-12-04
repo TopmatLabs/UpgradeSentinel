@@ -26,7 +26,7 @@ fn stream_reports_a_job_without_an_id_as_malformed() {
         "new": { "local": wasm("v2.wasm") },
     });
 
-    let mut child = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("stream")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

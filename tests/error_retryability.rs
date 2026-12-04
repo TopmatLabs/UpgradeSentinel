@@ -7,7 +7,7 @@
 //! - Input, parsing, integrity, and configuration errors are non-retryable.
 //! - Both classification methods remain consistent.
 
-use soroban_upgrade_safeguard::error::{Error, ErrorKind};
+use upgrade_sentinel::error::{Error, ErrorKind};
 use std::path::PathBuf;
 
 #[test]

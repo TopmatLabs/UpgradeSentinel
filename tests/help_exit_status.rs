@@ -5,7 +5,7 @@ use std::process::Command;
 
 #[test]
 fn help_flag_exits_successfully_without_inputs() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--help")
         .output()
         .expect("failed to run binary with --help");

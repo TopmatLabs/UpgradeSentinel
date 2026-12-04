@@ -18,7 +18,7 @@ fn wasm(name: &str) -> PathBuf {
 }
 
 fn run(args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(args)
         .output()
         .expect("failed to run binary")
@@ -335,12 +335,12 @@ fn render_subcommand_supports_width() {
     ));
     std::fs::write(&tmp, &report_json).expect("failed to write report json");
 
-    let default_render = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let default_render = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("render")
         .arg(&tmp)
         .output()
         .expect("failed to run render subcommand");
-    let narrow_render = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let narrow_render = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("render")
         .arg(&tmp)
         .args(["--width", "20"])
@@ -373,13 +373,13 @@ fn render_subcommand_width_never_affects_markdown() {
     ));
     std::fs::write(&tmp, &report_json).expect("failed to write report json");
 
-    let default_render = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let default_render = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("render")
         .arg(&tmp)
         .args(["--format", "markdown"])
         .output()
         .expect("failed to run render subcommand");
-    let narrow_render = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let narrow_render = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("render")
         .arg(&tmp)
         .args(["--format", "markdown", "--width", "20"])

@@ -73,7 +73,7 @@ impl Run {
 
 /// Run the binary with `args`, from `cwd` when given.
 fn run_in(cwd: Option<&Path>, args: &[&str]) -> Run {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"));
     command.args(args);
     if let Some(dir) = cwd {
         command.current_dir(dir);

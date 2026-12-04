@@ -22,9 +22,9 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use soroban_upgrade_safeguard::error::Error;
-use soroban_upgrade_safeguard::loader::{load_wasm_from_oci, sha256_hex};
-use soroban_upgrade_safeguard::oci::{
+use upgrade_sentinel::error::Error;
+use upgrade_sentinel::loader::{load_wasm_from_oci, sha256_hex};
+use upgrade_sentinel::oci::{
     resolve_oci_artifact, CacheStatus, OciArtifactKind, OciFetchConfig, OciReference, OciSelector,
     MEDIA_TYPE_EXTRACTED_SPEC, MEDIA_TYPE_WASM_GENERIC,
 };

@@ -18,7 +18,7 @@ fn init_with_identical_wasm_reports_no_compatibility_issues() {
         .join("tests")
         .join("wasm")
         .join("v1.wasm");
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("init")
         .arg(&wasm)
         .arg(&wasm)

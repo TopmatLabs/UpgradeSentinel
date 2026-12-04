@@ -9,11 +9,11 @@
 use std::process::Command;
 
 use serde_json::Value;
-use soroban_upgrade_safeguard::category::FindingCategory;
-use soroban_upgrade_safeguard::Severity;
+use upgrade_sentinel::category::FindingCategory;
+use upgrade_sentinel::Severity;
 
 fn categories(args: &[&str]) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("categories")
         .env("NO_COLOR", "1")
         .args(args)
@@ -153,7 +153,7 @@ fn output_is_deterministic() {
 
 #[test]
 fn help_lists_categories_subcommand() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(["categories", "--help"])
         .output()
         .expect("failed to run categories --help");

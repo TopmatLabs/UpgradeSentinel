@@ -51,7 +51,7 @@ fn oci_timeout_secs_zero_fails_fast_with_a_clear_message_instead_of_hanging() {
     let reference = format!("oci://203.0.113.1/contract@sha256:{}", "a".repeat(64));
 
     let start = Instant::now();
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args([
             &old,
             &reference,

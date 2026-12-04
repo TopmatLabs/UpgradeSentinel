@@ -10,7 +10,7 @@ fn wasm(name: &str) -> PathBuf {
 }
 
 fn run_text(extra_args: &[&str]) -> (i32, String, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v1.wasm"))
         .args(extra_args)

@@ -45,7 +45,7 @@ fn stream_job_with_strict_override_reports_strict_true() {
     let workdir = isolated_workdir("strict");
     let input = strict_job_line("strict-job", &fixture, &fixture) + "\n";
 
-    let mut child = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("stream")
         .current_dir(&workdir)
         .stdin(Stdio::piped())

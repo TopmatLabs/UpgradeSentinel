@@ -3,7 +3,7 @@
 //! Differential oracle integration tests.
 //!
 //! These tests compare safeguard's internal type-path model against the
-//! independent reference decoder in [`soroban_upgrade_safeguard::oracle`].
+//! independent reference decoder in [`upgrade_sentinel::oracle`].
 //! When both agree the test passes silently.  A divergence is a bug in either
 //! safeguard's `mapper::type_to_string` or in the oracle's reference traversal.
 //!
@@ -44,7 +44,7 @@
 //! `compare_spec_with_seed`.  On a divergence, the counterexample record
 //! printed to stderr includes the seed so the exact input can be reproduced.
 
-use soroban_upgrade_safeguard::oracle::{
+use upgrade_sentinel::oracle::{
     compare_enum_discriminants, compare_error_enum_discriminants, compare_spec,
     compare_spec_with_seed, compare_type_paths, map_type, option_type, oracle_network_enabled,
     spec_with_enum, spec_with_error_enum, spec_with_field_types, spec_with_fn, spec_with_union,
@@ -400,7 +400,7 @@ fn oracle_map_key_type_is_part_of_path() {
     // implementation that omits the key would produce "Map<u64>" instead of
     // "Map<Symbol, u64>".
     let t = map_type(ScSpecTypeDef::Symbol, ScSpecTypeDef::U64);
-    let safeguard = SafeguardTypePath(soroban_upgrade_safeguard::mapper::type_to_string(&t));
+    let safeguard = SafeguardTypePath(upgrade_sentinel::mapper::type_to_string(&t));
     assert!(
         safeguard.0.contains("Symbol"),
         "key type must be present in safeguard path, got: {}",
@@ -419,7 +419,7 @@ fn oracle_map_key_type_is_part_of_path() {
 fn oracle_map_key_and_value_are_ordered_correctly() {
     // Map<Address, Symbol> must encode key before value in the path string.
     let t = map_type(ScSpecTypeDef::Address, ScSpecTypeDef::Symbol);
-    let path = soroban_upgrade_safeguard::mapper::type_to_string(&t);
+    let path = upgrade_sentinel::mapper::type_to_string(&t);
     let addr_pos = path.find("Address").expect("Address must appear in path");
     let sym_pos = path.find("Symbol").expect("Symbol must appear in path");
     assert!(
@@ -439,7 +439,7 @@ fn oracle_tuple_element_order_preserved() {
         ScSpecTypeDef::Address,
         ScSpecTypeDef::Bool,
     ]);
-    let path = soroban_upgrade_safeguard::mapper::type_to_string(&t);
+    let path = upgrade_sentinel::mapper::type_to_string(&t);
     let u32_pos = path.find("u32").expect("u32 must appear");
     let addr_pos = path.find("Address").expect("Address must appear");
     let bool_pos = path.find("bool").expect("bool must appear");
@@ -460,7 +460,7 @@ fn oracle_tuple_element_order_preserved() {
 fn oracle_bytesn_size_encoded_in_path() {
     // BytesN<64> path must contain "64", not just "BytesN".
     let t = bytesn(64);
-    let path = soroban_upgrade_safeguard::mapper::type_to_string(&t);
+    let path = upgrade_sentinel::mapper::type_to_string(&t);
     assert!(
         path.contains("64"),
         "BytesN size must be encoded in path, got: {}",
@@ -472,8 +472,8 @@ fn oracle_bytesn_size_encoded_in_path() {
 
 #[test]
 fn oracle_different_bytesn_sizes_produce_different_paths() {
-    let path_32 = soroban_upgrade_safeguard::mapper::type_to_string(&bytesn(32));
-    let path_64 = soroban_upgrade_safeguard::mapper::type_to_string(&bytesn(64));
+    let path_32 = upgrade_sentinel::mapper::type_to_string(&bytesn(32));
+    let path_64 = upgrade_sentinel::mapper::type_to_string(&bytesn(64));
     assert_ne!(
         path_32, path_64,
         "different BytesN sizes must produce different paths"
@@ -711,7 +711,7 @@ fn oracle_full_corpus_fixture_clean() {
     // functions, structs, an enum, an error enum, and a union — all checked
     // together through compare_spec_with_seed so divergences include the
     // corpus fixture name as their seed.
-    use soroban_upgrade_safeguard::spec::ContractSpec;
+    use upgrade_sentinel::spec::ContractSpec;
     use stellar_xdr::curr::{
         ScSpecFunctionInputV0, ScSpecFunctionV0, ScSpecUdtEnumCaseV0, ScSpecUdtEnumV0,
         ScSpecUdtErrorEnumCaseV0, ScSpecUdtErrorEnumV0, ScSpecUdtStructFieldV0, ScSpecUdtStructV0,

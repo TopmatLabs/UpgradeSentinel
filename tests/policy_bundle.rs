@@ -13,9 +13,9 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-use soroban_upgrade_safeguard::attestation::Ed25519Signer;
-use soroban_upgrade_safeguard::policy_bundle::{sign_bundle, PolicyBundle};
-use soroban_upgrade_safeguard::suppression::{PolicyConfig, RequireReasonPolicy};
+use upgrade_sentinel::attestation::Ed25519Signer;
+use upgrade_sentinel::policy_bundle::{sign_bundle, PolicyBundle};
+use upgrade_sentinel::suppression::{PolicyConfig, RequireReasonPolicy};
 
 fn wasm(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -35,7 +35,7 @@ fn temp_path(name: &str) -> PathBuf {
 
 fn sample_bundle(gate_source_level: bool) -> PolicyBundle {
     PolicyBundle {
-        version: soroban_upgrade_safeguard::policy_bundle::POLICY_BUNDLE_SCHEMA_VERSION,
+        version: upgrade_sentinel::policy_bundle::POLICY_BUNDLE_SCHEMA_VERSION,
         bundle_id: "test-org-baseline".to_string(),
         issued_at: None,
         expires_at: None,
@@ -74,7 +74,7 @@ fn write_signed_bundle(label: &str, bundle: &PolicyBundle) -> (PathBuf, String) 
 }
 
 fn run(args: &[&str]) -> (i32, String, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(args)
         .output()
         .expect("failed to run binary");

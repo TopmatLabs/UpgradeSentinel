@@ -19,7 +19,7 @@ fn per_contract_output_dir_requires_batch_input_and_works_with_manifest() {
     std::fs::copy(wasm("v3.wasm"), wasm_dir.join("v3.wasm")).expect("failed to stage new fixture");
 
     let single_output_dir = root.join("single-reports");
-    let single = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let single = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v3.wasm"))
         .arg("--per-contract-output-dir")
@@ -49,7 +49,7 @@ fn per_contract_output_dir_requires_batch_input_and_works_with_manifest() {
     )
     .expect("failed to write manifest");
     let batch_output_dir = root.join("batch-reports");
-    let batch = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let batch = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--manifest")
         .arg(&manifest)
         .arg("--per-contract-output-dir")

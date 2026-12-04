@@ -7,10 +7,10 @@
 
 use std::path::PathBuf;
 
-use soroban_upgrade_safeguard::diff::{compare, Severity};
-use soroban_upgrade_safeguard::report::SafetyReport;
-use soroban_upgrade_safeguard::spec::ContractSpec;
-use soroban_upgrade_safeguard::{
+use upgrade_sentinel::diff::{compare, Severity};
+use upgrade_sentinel::report::SafetyReport;
+use upgrade_sentinel::spec::ContractSpec;
+use upgrade_sentinel::{
     compare_wasm_against_interface_lockfile, compare_wasm_bytes, compare_wasm_files,
 };
 use stellar_xdr::curr::{
@@ -78,14 +78,14 @@ fn library_compares_in_memory_bytes() {
 fn library_compares_wasm_against_interface_lockfile() {
     let old = std::fs::read(wasm("v1.wasm")).expect("read v1 fixture");
     let new = std::fs::read(wasm("v2.wasm")).expect("read v2 fixture");
-    let output = std::process::Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("extract")
         .arg(wasm("v1.wasm"))
         .output()
         .expect("extract v1");
-    let extracted: soroban_upgrade_safeguard::spec_json::ExtractedSpec =
+    let extracted: upgrade_sentinel::spec_json::ExtractedSpec =
         serde_json::from_slice(&output.stdout).expect("parse extracted spec");
-    let lockfile = soroban_upgrade_safeguard::InterfaceLockfile::from_extracted(&extracted);
+    let lockfile = upgrade_sentinel::InterfaceLockfile::from_extracted(&extracted);
 
     let matching = compare_wasm_against_interface_lockfile(
         &serde_json::to_string(&lockfile).unwrap(),
@@ -107,8 +107,8 @@ fn library_compares_wasm_against_interface_lockfile() {
 
 #[test]
 fn library_detects_parameter_reordering() {
-    use soroban_upgrade_safeguard::diff::{compare, Severity};
-    use soroban_upgrade_safeguard::spec::ContractSpec;
+    use upgrade_sentinel::diff::{compare, Severity};
+    use upgrade_sentinel::spec::ContractSpec;
     use stellar_xdr::curr::{
         ScSpecFunctionInputV0, ScSpecFunctionV0, ScSpecTypeDef, StringM, VecM,
     };

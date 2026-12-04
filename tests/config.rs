@@ -6,8 +6,8 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-use soroban_upgrade_safeguard::config::{Args, OutputFormat, ResolvedConfig, RunMode};
-use soroban_upgrade_safeguard::limits::ResourcePolicy;
+use upgrade_sentinel::config::{Args, OutputFormat, ResolvedConfig, RunMode};
+use upgrade_sentinel::limits::ResourcePolicy;
 
 // Global lock to serialize test execution and prevent environment variable race conditions
 static ENV_LOCK: Mutex<()> = Mutex::new(());
@@ -639,8 +639,8 @@ fn test_verdict_settings_mapping() {
     };
 
     let resolved = ResolvedConfig::resolve(args).unwrap();
-    let diff_report = soroban_upgrade_safeguard::diff::DiffReport::default();
-    let report = soroban_upgrade_safeguard::report::SafetyReport::with_suppressions(
+    let diff_report = upgrade_sentinel::diff::DiffReport::default();
+    let report = upgrade_sentinel::report::SafetyReport::with_suppressions(
         &diff_report,
         &resolved.suppressions,
         resolved.explain,
@@ -791,12 +791,12 @@ fn test_suppressions_fingerprint_mismatch_validation() {
     assert_eq!(resolved.suppressions.rules.len(), 1);
 
     // Simulate finding matching category and target but different fingerprint
-    let finding = soroban_upgrade_safeguard::diff::Finding {
+    let finding = upgrade_sentinel::diff::Finding {
         category: "Struct Field Removed".to_string(),
         type_name: Some("ConfigData".to_string()),
         target: Some("ConfigData.threshold".to_string()),
         message: "Field threshold removed".to_string(),
-        severity: soroban_upgrade_safeguard::diff::Severity::Critical,
+        severity: upgrade_sentinel::diff::Severity::Critical,
         axes: Vec::new(),
         change: None,
         root_target: None,
@@ -1015,7 +1015,7 @@ fn test_suppressions_expiry_date_bounds() {
 
 #[test]
 fn test_parse_policy_config_defaults() {
-    use soroban_upgrade_safeguard::suppression::SuppressionConfig;
+    use upgrade_sentinel::suppression::SuppressionConfig;
     let toml_str = r#"
         [[suppress]]
         category = "Struct Field Removed"
@@ -1030,7 +1030,7 @@ fn test_parse_policy_config_defaults() {
 
 #[test]
 fn test_parse_custom_policy_config() {
-    use soroban_upgrade_safeguard::suppression::SuppressionConfig;
+    use upgrade_sentinel::suppression::SuppressionConfig;
     let toml_str = r#"
         [policy]
         gate_storage_layout = false

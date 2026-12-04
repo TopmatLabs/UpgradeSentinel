@@ -6,7 +6,7 @@
 //! so the implementation cannot regress to a different encoding or digest
 //! representation. The assertion is independent of any WASM fixture.
 
-use soroban_upgrade_safeguard::loader::sha256_hex;
+use upgrade_sentinel::loader::sha256_hex;
 
 #[test]
 fn sha256_helper_matches_known_vector() {

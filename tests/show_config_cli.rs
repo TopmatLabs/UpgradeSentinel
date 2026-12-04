@@ -9,7 +9,7 @@
 use std::process::Command;
 
 fn run(args: &[&str], env: &[(&str, &str)]) -> (i32, String, String) {
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"));
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"));
     cmd.args(args);
     for (key, value) in env {
         cmd.env(key, value);

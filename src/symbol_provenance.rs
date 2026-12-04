@@ -31,7 +31,7 @@
 //! ## Usage
 //!
 //! ```no_run
-//! use soroban_upgrade_safeguard::symbol_provenance::{
+//! use upgrade_sentinel::symbol_provenance::{
 //!     extract_symbol_provenance, SymbolExtractionConfig,
 //!     symbol_for_finding_target, render_provenance_text,
 //! };

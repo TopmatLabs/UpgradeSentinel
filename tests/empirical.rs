@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
-use soroban_upgrade_safeguard::diff::{Finding, Severity};
-use soroban_upgrade_safeguard::empirical::{
+use upgrade_sentinel::diff::{Finding, Severity};
+use upgrade_sentinel::empirical::{
     load_empirical_entries, run_empirical_check, validate_scval_type, validate_scval_udt,
 };
-use soroban_upgrade_safeguard::spec::ContractSpec;
+use upgrade_sentinel::spec::ContractSpec;
 use std::fs::File;
 use std::io::Write;
 use stellar_xdr::curr::{

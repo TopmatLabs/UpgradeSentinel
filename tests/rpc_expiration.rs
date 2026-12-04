@@ -11,8 +11,8 @@ use std::net::TcpListener;
 use std::sync::Arc;
 use std::thread;
 
-use soroban_upgrade_safeguard::loader::fetch_instance_storage_from_rpc_with_provenance;
-use soroban_upgrade_safeguard::rpc::RpcClientConfig;
+use upgrade_sentinel::loader::fetch_instance_storage_from_rpc_with_provenance;
+use upgrade_sentinel::rpc::RpcClientConfig;
 
 use stellar_xdr::curr::{
     ContractDataDurability, ContractDataEntry, ContractExecutable, ExtensionPoint, Hash,

@@ -62,7 +62,7 @@ fn run(config: Option<&PathBuf>) -> (Value, i32) {
 }
 
 fn run_ext(config: Option<&PathBuf>, extra_args: &[&str], cwd: Option<&PathBuf>) -> (Value, i32) {
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"));
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"));
     cmd.arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--format", "json"])
@@ -93,7 +93,7 @@ fn run_with_env_config(
     extra_args: &[&str],
     cwd: Option<&PathBuf>,
 ) -> (Value, i32) {
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"));
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"));
     cmd.arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--format", "json"]);
@@ -225,7 +225,7 @@ fn no_config_ignores_auto_loaded_default_config() {
 #[test]
 fn no_config_conflicts_with_explicit_config() {
     let config = write_config("conflict", all_critical_suppressions());
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--format", "json"])
@@ -305,7 +305,7 @@ fn missing_explicit_config_is_an_error() {
     // An explicitly named config that does not exist must be a hard error,
     // so typos are never silently treated as "no suppressions".
     let missing = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("does-not-exist.toml");
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--config".as_ref(), missing.as_os_str()])
@@ -416,7 +416,7 @@ fn explicit_cli_config_overrides_discovery_and_env_and_keeps_loaded_rules() {
         "#,
     );
 
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"));
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"));
     cmd.arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--format", "json"])
@@ -498,7 +498,7 @@ fn missing_env_var_config_is_an_error() {
     // hard error, exactly like a missing --config path: a typo in a CI
     // pipeline's env var must never be silently treated as "no suppressions".
     let missing = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("env-does-not-exist.toml");
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .env("SOROBAN_SAFEGUARD_CONFIG", &missing)
@@ -521,7 +521,7 @@ fn malformed_env_var_config_is_an_error() {
     let malformed = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("env-malformed.safeguard.toml");
     std::fs::write(&malformed, "this is not valid toml {{{").expect("failed to write file");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .env("SOROBAN_SAFEGUARD_CONFIG", &malformed)
@@ -544,7 +544,7 @@ fn env_var_source_is_reported_in_diagnostics() {
     let config = write_config("env-var-diagnostics", all_critical_suppressions());
     let cwd = temp_dir("env-var-diagnostics-cwd");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .env("SOROBAN_SAFEGUARD_CONFIG", &config)
@@ -603,7 +603,7 @@ fn require_reason_policy_enabled_rejects_a_missing_reason() {
         "#,
     );
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--config".as_ref(), config.as_os_str()])
@@ -640,7 +640,7 @@ fn require_reason_policy_enabled_rejects_a_whitespace_only_reason() {
         "#,
     );
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--config".as_ref(), config.as_os_str()])
@@ -697,7 +697,7 @@ fn require_reason_policy_by_axis_rejects_a_missing_reason() {
         "#,
     );
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--config".as_ref(), config.as_os_str()])
@@ -778,7 +778,7 @@ fn require_reason_policy_mixed_config_still_rejects_the_unreasoned_gated_rule() 
         "#,
     );
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--config".as_ref(), config.as_os_str()])
@@ -808,7 +808,7 @@ fn validate_config_reports_require_reason_violations() {
         "#,
     );
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(["--validate-config".as_ref(), config.as_os_str()])
         .output()
         .expect("failed to run binary");
@@ -829,7 +829,7 @@ fn validate_config_only_summarizes_unknown_categories_when_present() {
         expiry = "31/12/2026"
         "#,
     );
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(["--validate-config".as_ref(), invalid_expiry.as_os_str()])
         .output()
         .expect("failed to run binary");
@@ -856,7 +856,7 @@ fn validate_config_only_summarizes_unknown_categories_when_present() {
         target = "anything"
         "#,
     );
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(["--validate-config".as_ref(), unknown_category.as_os_str()])
         .output()
         .expect("failed to run binary");
@@ -889,7 +889,7 @@ fn normal_run_rejects_malformed_suppression_expiries() {
                 "#
             ),
         );
-        let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+        let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
             .arg(wasm("v1.wasm"))
             .arg(wasm("v2.wasm"))
             .args(["--config".as_ref(), config.as_os_str()])

@@ -9,7 +9,7 @@ fn fixture(relative: &str) -> PathBuf {
 }
 
 fn lint(args: &[&str]) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("lint")
         .args(args)
         .output()

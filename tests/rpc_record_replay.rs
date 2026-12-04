@@ -4,10 +4,10 @@
 //!
 //! All tests are hermetic — no network access is required or performed.
 
-use soroban_upgrade_safeguard::rpc_bundle::{
+use upgrade_sentinel::rpc_bundle::{
     BundleArtifact, BundleEntry, ReplayBundle, ReplayBundleError, BUNDLE_VERSION,
 };
-use soroban_upgrade_safeguard::rpc_record::{replay_wasm_from_bundle, ReplayError};
+use upgrade_sentinel::rpc_record::{replay_wasm_from_bundle, ReplayError};
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 

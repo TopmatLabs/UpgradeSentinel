@@ -3,7 +3,7 @@ use std::process::Command;
 
 #[test]
 fn lint_help_lists_minimum_severity() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(["lint", "--help"])
         .output()
         .unwrap();

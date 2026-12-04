@@ -69,7 +69,7 @@ struct Run {
 }
 
 fn run(cwd: &PathBuf, extra_args: &[&str]) -> Run {
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"));
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"));
     cmd.arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--format", "json"])
@@ -97,7 +97,7 @@ fn run(cwd: &PathBuf, extra_args: &[&str]) -> Run {
 /// Like `run`, but doesn't require stdout to parse as JSON — for scenarios
 /// (ambiguous match, clap conflict) that fail before any comparison runs.
 fn run_raw(cwd: &PathBuf, extra_args: &[&str]) -> (String, String, i32) {
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"));
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"));
     cmd.arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .env_remove("SOROBAN_SAFEGUARD_CONFIG")
@@ -275,7 +275,7 @@ fn an_explicit_config_flag_outranks_ancestor_search() {
         "#,
     );
 
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"));
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"));
     cmd.arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--format", "json"])

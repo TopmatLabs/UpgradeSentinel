@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 //! Comprehensive integration tests for WASM runtime surface comparisons.
 
-use soroban_upgrade_safeguard::diff::CompatibilityAxis;
-use soroban_upgrade_safeguard::report::AxisStatus;
-use soroban_upgrade_safeguard::suppression::SuppressionConfig;
-use soroban_upgrade_safeguard::{
+use upgrade_sentinel::diff::CompatibilityAxis;
+use upgrade_sentinel::report::AxisStatus;
+use upgrade_sentinel::suppression::SuppressionConfig;
+use upgrade_sentinel::{
     compare_wasm_bytes, compare_wasm_bytes_with_options, CompareOptions,
 };
 
@@ -236,7 +236,7 @@ impl WasmBuilder {
     }
 }
 
-fn has_category(report: &soroban_upgrade_safeguard::SafetyReport, cat: &str) -> bool {
+fn has_category(report: &upgrade_sentinel::SafetyReport, cat: &str) -> bool {
     report
         .findings_by_category()
         .get(cat)

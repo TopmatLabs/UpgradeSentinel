@@ -1404,56 +1404,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "soroban-upgrade-safeguard"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "clap",
- "clap_complete",
- "colored",
- "flate2",
- "hex",
- "libc",
- "notify",
- "proptest",
- "public-api",
- "regex",
- "ring",
- "rustdoc-json",
- "rustup-toolchain",
- "schemars",
- "serde",
- "serde_json",
- "sha2",
- "stellar-strkey",
- "stellar-xdr",
- "toml 0.8.23",
- "ureq",
- "wasmparser",
-]
-
-[[package]]
-name = "soroban-upgrade-safeguard-node"
-version = "0.1.0"
-dependencies = [
- "napi",
- "napi-build",
- "napi-derive",
- "serde_json",
- "soroban-upgrade-safeguard",
-]
-
-[[package]]
-name = "soroban-upgrade-safeguard-python"
-version = "0.1.0"
-dependencies = [
- "pyo3",
- "pythonize",
- "soroban-upgrade-safeguard",
-]
-
-[[package]]
 name = "stable_deref_trait"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1744,6 +1694,56 @@ name = "untrusted"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
+
+[[package]]
+name = "upgrade-sentinel"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "clap",
+ "clap_complete",
+ "colored",
+ "flate2",
+ "hex",
+ "libc",
+ "notify",
+ "proptest",
+ "public-api",
+ "regex",
+ "ring",
+ "rustdoc-json",
+ "rustup-toolchain",
+ "schemars",
+ "serde",
+ "serde_json",
+ "sha2",
+ "stellar-strkey",
+ "stellar-xdr",
+ "toml 0.8.23",
+ "ureq",
+ "wasmparser",
+]
+
+[[package]]
+name = "upgrade-sentinel-node"
+version = "0.1.0"
+dependencies = [
+ "napi",
+ "napi-build",
+ "napi-derive",
+ "serde_json",
+ "upgrade-sentinel",
+]
+
+[[package]]
+name = "upgrade-sentinel-python"
+version = "0.1.0"
+dependencies = [
+ "pyo3",
+ "pythonize",
+ "upgrade-sentinel",
+]
 
 [[package]]
 name = "ureq"

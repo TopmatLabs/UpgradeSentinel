@@ -28,7 +28,7 @@ fn run_with_output(
     format: &str,
     output_path: Option<&PathBuf>,
 ) -> (String, String, i32, Option<String>) {
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"));
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"));
     cmd.arg(wasm(old)).arg(wasm(new));
     cmd.args(["--format", format]);
     if let Some(path) = output_path {

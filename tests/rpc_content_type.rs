@@ -11,9 +11,9 @@ use std::net::TcpListener;
 use std::sync::Arc;
 use std::thread;
 
-use soroban_upgrade_safeguard::error::ErrorKind;
-use soroban_upgrade_safeguard::loader::fetch_instance_storage_from_rpc_with_provenance;
-use soroban_upgrade_safeguard::rpc::RpcClientConfig;
+use upgrade_sentinel::error::ErrorKind;
+use upgrade_sentinel::loader::fetch_instance_storage_from_rpc_with_provenance;
+use upgrade_sentinel::rpc::RpcClientConfig;
 
 use stellar_xdr::curr::{
     ContractDataDurability, ContractDataEntry, ContractExecutable, ExtensionPoint, Hash,
@@ -156,7 +156,7 @@ fn network_response_body() -> String {
 /// flow against a mock server whose first response uses `content_type`.
 fn fetch_with_first_response_content_type(
     content_type: Option<&str>,
-) -> Result<(), soroban_upgrade_safeguard::error::Error> {
+) -> Result<(), upgrade_sentinel::error::Error> {
     let xdr = build_instance_entry_xdr();
     let (addr, _listener) = start_mock_rpc_sequence(vec![
         MockResponse {

@@ -7,7 +7,7 @@
 //! `AnalysisScope` bookkeeping that downstream renderers rely on to describe
 //! what was actually analyzed.
 
-use soroban_upgrade_safeguard::{compare_wasm_bytes_with_options, CompareOptions};
+use upgrade_sentinel::{compare_wasm_bytes_with_options, CompareOptions};
 
 fn uleb(mut value: u32) -> Vec<u8> {
     let mut out = Vec::new();
@@ -65,7 +65,7 @@ fn scope_env_metadata_is_false_when_neither_side_has_a_section() {
     assert!(
         !report
             .findings_by_category()
-            .contains_key(soroban_upgrade_safeguard::diff::ENVIRONMENT_CATEGORY),
+            .contains_key(upgrade_sentinel::diff::ENVIRONMENT_CATEGORY),
         "no section on either side must never produce an Environment finding"
     );
 }
@@ -101,7 +101,7 @@ fn matching_empty_env_meta_sections_on_both_sides_is_a_safe_legacy_artifact() {
     assert!(
         !report
             .findings_by_category()
-            .contains_key(soroban_upgrade_safeguard::diff::ENVIRONMENT_CATEGORY),
+            .contains_key(upgrade_sentinel::diff::ENVIRONMENT_CATEGORY),
         "identical empty sections on both sides must not be reported as a change"
     );
 }

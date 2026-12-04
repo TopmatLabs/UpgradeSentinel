@@ -8,7 +8,7 @@ use std::process::Command;
 
 #[test]
 fn preflight_rejects_non_numeric_timeout_secs() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args([
             "preflight",
             "--rpc-url",

@@ -18,7 +18,7 @@
 //! never as a JSON string the caller has to `JSON.parse()`.
 //!
 //! This module is intentionally thin: all comparison logic lives in
-//! `soroban_upgrade_safeguard::binding_api`, which this crate wraps
+//! `upgrade_sentinel::binding_api`, which this crate wraps
 //! without reimplementing or duplicating it.
 
 #[macro_use]
@@ -27,9 +27,9 @@ extern crate napi_derive;
 use napi::bindgen_prelude::Buffer;
 use napi::Result as NapiResult;
 
-use soroban_upgrade_safeguard::binding_api::{self, CompareRequest, SchemaSource};
-use soroban_upgrade_safeguard::error::Error as SafeguardCoreError;
-use soroban_upgrade_safeguard::storage_schema::SchemaFormat;
+use upgrade_sentinel::binding_api::{self, CompareRequest, SchemaSource};
+use upgrade_sentinel::error::Error as SafeguardCoreError;
+use upgrade_sentinel::storage_schema::SchemaFormat;
 
 /// Options accepted by `compareBytes`/`compareFiles`. Every field is
 /// optional; omitting all of them runs a bare structural comparison with
@@ -48,7 +48,7 @@ pub struct CompareJsOptions {
 }
 
 /// Structured failure payload. `kind` is the stable string form of
-/// `soroban_upgrade_safeguard::error::ErrorKind` (e.g. `"WasmValidation"`,
+/// `upgrade_sentinel::error::ErrorKind` (e.g. `"WasmValidation"`,
 /// `"InvalidInput"`) — match on it, not on `details`, which is free text
 /// for humans and may change wording between releases.
 #[napi(object)]
@@ -141,7 +141,7 @@ fn build_request(options: Option<CompareJsOptions>) -> Result<CompareRequest, Sa
 }
 
 fn report_to_json(
-    report: &soroban_upgrade_safeguard::SafetyReport,
+    report: &upgrade_sentinel::SafetyReport,
 ) -> Result<serde_json::Value, SafeguardCoreError> {
     serde_json::to_value(report.to_json()).map_err(|e| {
         SafeguardCoreError::integrity(format!("Failed to convert report to JSON: {e}"))
@@ -203,5 +203,5 @@ pub fn compare_files(
 /// package's own version.
 #[napi]
 pub fn engine_version() -> String {
-    soroban_upgrade_safeguard::ENGINE_VERSION.to_string()
+    upgrade_sentinel::ENGINE_VERSION.to_string()
 }

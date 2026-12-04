@@ -2,8 +2,8 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-use soroban_upgrade_safeguard::color::should_disable_color;
-use soroban_upgrade_safeguard::color::ColorMode;
+use upgrade_sentinel::color::should_disable_color;
+use upgrade_sentinel::color::ColorMode;
 
 /// Absolute path to a fixture WASM under `tests/wasm/`.
 fn wasm(name: &str) -> PathBuf {
@@ -56,7 +56,7 @@ fn color_decision_auto_respects_no_color_env() {
 
 #[test]
 fn color_disabled_by_no_color_flag() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .arg("--no-color")
@@ -74,7 +74,7 @@ fn color_disabled_by_no_color_flag() {
 
 #[test]
 fn color_disabled_by_no_color_env() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .env("NO_COLOR", "1")
@@ -92,7 +92,7 @@ fn color_disabled_by_no_color_env() {
 
 #[test]
 fn color_disabled_by_non_tty() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .env("CLICOLOR_FORCE", "1")
@@ -113,7 +113,7 @@ fn color_disabled_by_non_tty() {
 
 #[test]
 fn color_always_forces_color_for_non_tty_stdout() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .arg("--color")
@@ -132,7 +132,7 @@ fn color_always_forces_color_for_non_tty_stdout() {
 
 #[test]
 fn color_rejects_invalid_value() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .arg("--color")
@@ -159,7 +159,7 @@ fn color_rejects_invalid_value() {
 
 #[test]
 fn color_never_disables_color() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .arg("--color")

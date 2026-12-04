@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::process::Command;
 
 fn run_verify(attestation: &std::path::Path) -> (Option<i32>, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("verify-attestation")
         .arg(attestation)
         .args(["--trusted-key", "unused=/nonexistent/public-key.raw"])

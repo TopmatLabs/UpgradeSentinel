@@ -6,7 +6,7 @@
 //! current variant and checks its kind, focusing on the public classification
 //! contract rather than formatted error messages.
 
-use soroban_upgrade_safeguard::error::{Error, ErrorKind};
+use upgrade_sentinel::error::{Error, ErrorKind};
 use std::path::PathBuf;
 
 #[test]

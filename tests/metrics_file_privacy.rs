@@ -10,7 +10,7 @@
 //! paths nor the temp-directory prefix appear anywhere in the written file.
 //!
 //! Spawns the compiled binary directly via
-//! `CARGO_BIN_EXE_soroban-upgrade-safeguard`, as `tests/extract_subcommand.rs`
+//! `CARGO_BIN_EXE_upgrade-sentinel`, as `tests/extract_subcommand.rs`
 //! does.
 
 use std::fs;
@@ -25,7 +25,7 @@ fn wasm(name: &str) -> PathBuf {
 }
 
 fn bin() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
 }
 
 #[test]

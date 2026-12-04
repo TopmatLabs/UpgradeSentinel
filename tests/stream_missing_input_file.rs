@@ -27,7 +27,7 @@ fn stream_reports_a_missing_old_input_file_as_a_failure() {
         "new": { "local": new.to_str().unwrap() },
     });
 
-    let mut child = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("stream")
         .current_dir(&dir)
         .stdin(Stdio::piped())

@@ -10,7 +10,7 @@
 //! fixture directory, or stored for regression testing — without any secrets.
 //!
 //! ```no_run
-//! use soroban_upgrade_safeguard::rpc_record::record_wasm_from_rpc;
+//! use upgrade_sentinel::rpc_record::record_wasm_from_rpc;
 //!
 //! let (module, bundle) = record_wasm_from_rpc(
 //!     "CABC...",
@@ -26,7 +26,7 @@
 //! used by the live loader — no network access required.
 //!
 //! ```no_run
-//! use soroban_upgrade_safeguard::rpc_record::replay_wasm_from_bundle;
+//! use upgrade_sentinel::rpc_record::replay_wasm_from_bundle;
 //!
 //! let json = std::fs::read_to_string("bundle.json")?;
 //! let module = replay_wasm_from_bundle(&json)?;

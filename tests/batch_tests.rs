@@ -43,7 +43,7 @@ fn directory_scan_pairs_nested_paths_and_excludes_nested_artifacts() {
     std::fs::copy(wasm("v1.wasm"), old.join("sub/skip.wasm")).unwrap();
     std::fs::copy(wasm("v3.wasm"), new.join("sub/skip.wasm")).unwrap();
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--old-dir")
         .arg(&old)
         .arg("--new-dir")
@@ -86,7 +86,7 @@ fn batch_manifest_toml_mode_fails_and_exits_one() {
 
     let manifest_path = write_manifest("manifest_test.toml", &manifest_content);
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--manifest")
         .arg(&manifest_path)
         .output()
@@ -153,7 +153,7 @@ fn batch_manifest_all_clean_exits_zero() {
 
     let manifest_path = write_manifest("manifest_clean.toml", &manifest_content);
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--manifest")
         .arg(&manifest_path)
         .output()
@@ -199,7 +199,7 @@ fn batch_manifest_json_mode_json_output() {
 
     let manifest_path = write_manifest("manifest_test.json", &manifest_content);
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--manifest")
         .arg(&manifest_path)
         .args(["--format", "json"])
@@ -255,7 +255,7 @@ fn batch_manifest_mixed_coverage_is_isolated_and_ordered() {
     );
     std::fs::write(&manifest_path, manifest).expect("failed to write mixed manifest");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args([
             "--manifest",
             manifest_path.to_str().unwrap(),
@@ -306,7 +306,7 @@ fn batch_manifest_partial_schema_is_pair_error_without_aborting_next_pair() {
         wasm("v3.wasm").display().to_string(),
     );
     let manifest_path = write_manifest("partial_manifest.toml", &manifest);
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args([
             "--manifest",
             manifest_path.to_str().unwrap(),
@@ -333,7 +333,7 @@ fn committed_mixed_manifest_fixture_resolves_relative_paths() {
         .join("fixtures")
         .join("batch")
         .join("mixed.toml");
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(["--manifest", manifest.to_str().unwrap(), "--format", "json"])
         .output()
         .expect("failed to run committed fixture");
@@ -360,7 +360,7 @@ fn batch_markdown_output_shows_scope_and_coverage_columns() {
         wasm("v3.wasm").to_string_lossy(),
     );
     let manifest_path = write_manifest("markdown_manifest.toml", &manifest);
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args([
             "--manifest",
             manifest_path.to_str().unwrap(),
@@ -394,7 +394,7 @@ fn batch_directory_scanning_fails_on_breaking_contract() {
     std::fs::copy(wasm("v1.wasm"), old_dir.join("b.wasm")).expect("copy");
     std::fs::copy(wasm("v2.wasm"), new_dir.join("b.wasm")).expect("copy");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--old-dir")
         .arg(&old_dir)
         .arg("--new-dir")
@@ -429,7 +429,7 @@ fn batch_directory_scanning_accepts_uppercase_wasm_extension() {
     std::fs::copy(wasm("v1.wasm"), old_dir.join("b.WASM")).expect("copy");
     std::fs::copy(wasm("v2.wasm"), new_dir.join("b.WASM")).expect("copy");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--old-dir")
         .arg(&old_dir)
         .arg("--new-dir")
@@ -449,7 +449,7 @@ fn batch_directory_scanning_accepts_uppercase_wasm_extension() {
 #[test]
 fn batch_conflicting_options_exit_with_error() {
     // 1. Both manifest and old-dir/new-dir
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args([
             "--manifest",
             "dummy.toml",
@@ -467,7 +467,7 @@ fn batch_conflicting_options_exit_with_error() {
     );
 
     // 2. Positional args + manifest
-    let output2 = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output2 = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--manifest", "dummy.toml"])
@@ -496,7 +496,7 @@ fn batch_directory_ignores_unrelated_files() {
     std::fs::write(old_dir.join("config.json"), "{}").expect("write json");
     std::fs::write(old_dir.join("Makefile"), "build:\n\tcargo build").expect("write makefile");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--old-dir")
         .arg(&old_dir)
         .arg("--new-dir")
@@ -555,7 +555,7 @@ fn batch_directory_ignores_unrelated_files_json() {
     std::fs::write(old_dir.join("data.json"), "{}").expect("write json");
     std::fs::write(old_dir.join("script"), "echo hello").expect("write script");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--old-dir")
         .arg(&old_dir)
         .arg("--new-dir")
@@ -629,7 +629,7 @@ fn batch_directory_exclude_glob_skips_matching_pair() {
     place(&old_dir, &new_dir, "token.wasm", "v1.wasm", "v1.wasm");
     place(&old_dir, &new_dir, "real.wasm", "v1.wasm", "v2.wasm");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--old-dir")
         .arg(&old_dir)
         .arg("--new-dir")
@@ -688,7 +688,7 @@ fn batch_directory_exclude_glob_applies_to_both_sides() {
     std::fs::copy(wasm("v1.wasm"), new_dir.join("added.wasm")).expect("copy new wasm");
     place(&old_dir, &new_dir, "kept.wasm", "v1.wasm", "v2.wasm");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--old-dir")
         .arg(&old_dir)
         .arg("--new-dir")
@@ -749,7 +749,7 @@ fn batch_directory_exclude_wildcard_selects_by_glob_not_by_literal_name() {
     std::fs::copy(wasm("v1.wasm"), old_dir.join("vendor-b.wasm")).expect("copy old wasm");
     std::fs::copy(wasm("v1.wasm"), new_dir.join("vendor-c.wasm")).expect("copy new wasm");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--old-dir")
         .arg(&old_dir)
         .arg("--new-dir")
@@ -781,7 +781,7 @@ fn batch_directory_exclude_reports_error_when_everything_is_excluded() {
 
     place(&old_dir, &new_dir, "token.wasm", "v1.wasm", "v2.wasm");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--old-dir")
         .arg(&old_dir)
         .arg("--new-dir")
@@ -805,7 +805,7 @@ fn batch_directory_exclude_reports_error_when_everything_is_excluded() {
 
 #[test]
 fn batch_directory_exclude_is_rejected_outside_directory_mode() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--exclude", "*.wasm"])
@@ -829,7 +829,7 @@ fn batch_directory_exclude_keeps_json_schema_unchanged() {
     place(&old_dir, &new_dir, "token.wasm", "v1.wasm", "v1.wasm");
     place(&old_dir, &new_dir, "real.wasm", "v1.wasm", "v1.wasm");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--old-dir")
         .arg(&old_dir)
         .arg("--new-dir")
@@ -863,7 +863,7 @@ fn batch_directory_exclude_stays_quiet_under_quiet_output() {
     place(&old_dir, &new_dir, "token.wasm", "v1.wasm", "v2.wasm");
     place(&old_dir, &new_dir, "real.wasm", "v1.wasm", "v1.wasm");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--old-dir")
         .arg(&old_dir)
         .arg("--new-dir")
@@ -906,7 +906,7 @@ fn batch_directory_handles_dotfile_wasm() {
     std::fs::copy(wasm("v1.wasm"), old_dir.join(".baseline.wasm")).expect("copy wasm");
     std::fs::copy(wasm("v1.wasm"), new_dir.join(".baseline.wasm")).expect("copy wasm");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--old-dir")
         .arg(&old_dir)
         .arg("--new-dir")
@@ -945,7 +945,7 @@ fn batch_directory_handles_dotfile_wasm_json() {
     std::fs::copy(wasm("v1.wasm"), old_dir.join(".baseline.wasm")).expect("copy wasm");
     std::fs::copy(wasm("v1.wasm"), new_dir.join(".baseline.wasm")).expect("copy wasm");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--old-dir")
         .arg(&old_dir)
         .arg("--new-dir")

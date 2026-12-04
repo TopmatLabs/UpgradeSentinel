@@ -6,13 +6,13 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use soroban_upgrade_safeguard::config_schema::{
+use upgrade_sentinel::config_schema::{
     config_schema, generate_config_completion, manifest_schema, validate_batch_manifest,
     validate_safeguard_config,
 };
 
 fn run_binary(args: &[&str]) -> (String, String, Option<i32>) {
-    let bin = env!("CARGO_BIN_EXE_soroban-upgrade-safeguard");
+    let bin = env!("CARGO_BIN_EXE_upgrade-sentinel");
     let output = Command::new(bin)
         .args(args)
         .output()

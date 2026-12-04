@@ -25,7 +25,7 @@ fn validate_config_reports_unknown_category_and_exits_one() {
     )
     .expect("write suppression config");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--validate-config")
         .arg(&path)
         .arg("--no-color")

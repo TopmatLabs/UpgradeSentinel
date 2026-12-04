@@ -25,7 +25,7 @@ fn multi_format_output_to_files() {
     let json_path = tmp.join("report.json");
     let md_path = tmp.join("report.md");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--output", &format!("json:{}", json_path.display())])
@@ -72,7 +72,7 @@ fn multi_format_with_stdout_and_file() {
 
     let json_path = tmp.join("report.json");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--format", "markdown"])
@@ -101,7 +101,7 @@ fn multi_format_with_stdout_and_file() {
 
 #[test]
 fn output_flag_invalid_format_rejected() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--output", "invalid:path.txt"])
@@ -120,7 +120,7 @@ fn output_flag_invalid_format_rejected() {
 #[test]
 fn output_flag_format_only_to_stdout() {
     // --output json (no path) should write JSON to stdout
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v1.wasm"))
         .args(["--output", "json"])
@@ -136,7 +136,7 @@ fn output_flag_format_only_to_stdout() {
 
 #[test]
 fn default_format_is_text_to_stdout() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .output()
@@ -152,7 +152,7 @@ fn default_format_is_text_to_stdout() {
 
 #[test]
 fn output_spec_multiple_separators_rejected() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--output", "json:report:extra.json"])

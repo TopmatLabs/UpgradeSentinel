@@ -26,8 +26,8 @@
 //! - Unchanged maps (no findings expected)
 //! - Maps in struct fields, function parameters, and return types
 
-use soroban_upgrade_safeguard::diff::{compare, Severity};
-use soroban_upgrade_safeguard::spec::ContractSpec;
+use upgrade_sentinel::diff::{compare, Severity};
+use upgrade_sentinel::spec::ContractSpec;
 use stellar_xdr::curr::{
     ScSpecFunctionInputV0, ScSpecFunctionV0, ScSpecTypeBytesN, ScSpecTypeDef, ScSpecTypeMap,
     ScSpecTypeTuple, ScSpecTypeUdt, ScSpecUdtStructFieldV0, ScSpecUdtStructV0, StringM, VecM,
@@ -336,7 +336,7 @@ fn key_domain_change_is_critical_severity() {
 
 #[test]
 fn key_domain_change_has_storage_and_call_abi_axes() {
-    use soroban_upgrade_safeguard::diff::CompatibilityAxis;
+    use upgrade_sentinel::diff::CompatibilityAxis;
     let old = spec_with_fn_param(
         "lookup",
         "index",

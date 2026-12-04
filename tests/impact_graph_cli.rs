@@ -18,7 +18,7 @@ fn wasm(name: &str) -> PathBuf {
 }
 
 fn run_json(old: &str, new: &str, extra_args: &[&str]) -> (Value, i32) {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm(old))
         .arg(wasm(new))
         .args(["--format", "json", "--no-color"])
@@ -96,7 +96,7 @@ fn impact_graph_output_is_deterministic_across_repeated_runs() {
 
 #[test]
 fn print_schema_impact_graph_target_emits_a_draft_07_schema() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(["print-schema", "--target", "impact-graph"])
         .output()
         .expect("failed to run binary");

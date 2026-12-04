@@ -11,7 +11,7 @@ use std::path::PathBuf;
 use std::process::Command;
 
 fn run(args: &[&str]) -> (i32, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(args)
         .output()
         .expect("failed to run binary");

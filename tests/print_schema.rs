@@ -7,7 +7,7 @@
 use std::process::Command;
 
 fn run_print_schema(extra_args: &[&str]) -> (String, String, Option<i32>) {
-    let bin = env!("CARGO_BIN_EXE_soroban-upgrade-safeguard");
+    let bin = env!("CARGO_BIN_EXE_upgrade-sentinel");
     let output = Command::new(bin)
         .args(["print-schema"])
         .args(extra_args)
@@ -82,7 +82,7 @@ fn a_live_report_validates_against_the_printed_schema() {
     write_minimal_wasm(&old_wasm);
     std::fs::copy(&old_wasm, &new_wasm).expect("copy fixture");
 
-    let bin = env!("CARGO_BIN_EXE_soroban-upgrade-safeguard");
+    let bin = env!("CARGO_BIN_EXE_upgrade-sentinel");
     let run = Command::new(bin)
         .args([
             old_wasm.to_str().unwrap(),

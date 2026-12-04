@@ -6,7 +6,7 @@
 use std::process::Command;
 
 fn help_stdout() -> String {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--help")
         .output()
         .expect("failed to run binary with --help");

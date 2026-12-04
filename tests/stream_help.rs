@@ -10,7 +10,7 @@
 use std::process::Command;
 
 fn stream_help() -> String {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("stream")
         .arg("--help")
         .output()

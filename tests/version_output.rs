@@ -16,7 +16,7 @@ const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[test]
 fn version_flag_reports_the_crate_version() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--version")
         .output()
         .expect("failed to run binary with --version");
@@ -49,7 +49,7 @@ fn version_flag_reports_the_crate_version() {
 
 #[test]
 fn short_version_flag_matches_long_form() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("-V")
         .output()
         .expect("failed to run binary with -V");

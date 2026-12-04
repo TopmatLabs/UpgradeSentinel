@@ -3,29 +3,29 @@ members = ["bindings/python", "bindings/node"]
 # The root package below is the workspace's default build/run target, so
 # `cargo build`/`cargo test` here behave exactly as before this workspace
 # existed; the native-language bindings are opt-in via
-# `cargo build -p soroban-upgrade-safeguard-python` (or `-node`), or built
+# `cargo build -p upgrade-sentinel-python` (or `-node`), or built
 # through their own packaging tool (maturin, napi-rs's CLI).
 default-members = ["."]
 
 [package]
-name = "soroban-upgrade-safeguard"
+name = "upgrade-sentinel"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.85"
 description = "A safety tool to check for breaking changes in Soroban contract upgrades."
 keywords = ["soroban", "stellar", "wasm", "smart-contracts", "upgrade"]
 categories = ["command-line-utilities", "development-tools"]
-homepage = "https://github.com/ShippedLabs/soroban-upgrade-safeguard"
+homepage = "https://github.com/TopmatLabs/UpgradeSentinel"
 license = "MIT"
-repository = "https://github.com/ShippedLabs/soroban-upgrade-safeguard"
+repository = "https://github.com/TopmatLabs/UpgradeSentinel"
 readme = "README.md"
 
 [lib]
-name = "soroban_upgrade_safeguard"
+name = "upgrade_sentinel"
 path = "src/lib.rs"
 
 [[bin]]
-name = "soroban-upgrade-safeguard"
+name = "upgrade-sentinel"
 path = "src/main.rs"
 
 [dependencies]

@@ -377,7 +377,7 @@ impl fmt::Debug for DecoderEntry {
 /// # Example
 ///
 /// ```rust,ignore
-/// use soroban_upgrade_safeguard::decoder_registry::{
+/// use upgrade_sentinel::decoder_registry::{
 ///     validate_version_ownership, DecoderEntry, InterfaceVersion, VersionPredicate, decode_spec_v0,
 /// };
 /// let entry = DecoderEntry {
@@ -468,7 +468,7 @@ pub fn decode_spec_v0(data: &[u8]) -> Result<Vec<ScSpecEntry>, Error> {
 /// # Usage
 ///
 /// ```rust
-/// use soroban_upgrade_safeguard::decoder_registry::{
+/// use upgrade_sentinel::decoder_registry::{
 ///     DecoderEntry, InterfaceVersion, SpecDecoderRegistry, VersionPredicate, decode_spec_v0,
 /// };
 ///

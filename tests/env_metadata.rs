@@ -13,7 +13,7 @@ fn wasm(name: &str) -> PathBuf {
 }
 
 fn run_json(old: &str, new: &str) -> (Value, i32) {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm(old))
         .arg(wasm(new))
         .args(["--format", "json"])

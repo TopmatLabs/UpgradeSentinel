@@ -9,7 +9,7 @@ use serde_json::Value;
 use std::process::Command;
 
 fn categories(args: &[&str]) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("categories")
         .args(args)
         .output()

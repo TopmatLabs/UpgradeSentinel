@@ -7,7 +7,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-use soroban_upgrade_safeguard::config::{Args, OutputFormat, ResolvedConfig};
+use upgrade_sentinel::config::{Args, OutputFormat, ResolvedConfig};
 
 // Shared with tests/config.rs's lock in spirit; a separate static keeps this
 // file independent (env vars are process-global, so tests touching them must
@@ -513,7 +513,7 @@ fn dev_profile_parses_declared_profiles_and_defaults_to_dev() {
 
 #[test]
 fn dev_profile_runs_against_documented_v1_v2_fixture_clean_checkout_smoke() {
-    use soroban_upgrade_safeguard::{compare_wasm_files_with_options, CompareOptions};
+    use upgrade_sentinel::{compare_wasm_files_with_options, CompareOptions};
 
     let _guard = ENV_LOCK.lock().unwrap();
     clear_safeguard_env();

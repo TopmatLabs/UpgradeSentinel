@@ -3,7 +3,7 @@
 //! Integration and unit tests for structured logging, correlation IDs, pair IDs,
 //! redaction rules, concurrency safety, and verbosity control.
 
-use soroban_upgrade_safeguard::logging::*;
+use upgrade_sentinel::logging::*;
 
 #[test]
 fn test_structured_event_model_stages() {

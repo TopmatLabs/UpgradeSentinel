@@ -24,7 +24,7 @@ fn init_writes_a_safeguard_toml_for_a_breaking_pair() {
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).expect("failed to create temp working directory");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("init")
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
@@ -57,7 +57,7 @@ fn init_output_uses_the_chosen_path_and_honors_force() {
     fs::write(&default_path, "keep default config").unwrap();
     let path = dir.join("ci/safeguard.toml");
     let run = |force: bool| {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"));
         command
             .arg("init")
             .arg(wasm("v1.wasm"))
@@ -99,7 +99,7 @@ fn init_output_uses_the_chosen_path_and_honors_force() {
 
 #[test]
 fn init_help_documents_output() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(["init", "--help"])
         .output()
         .unwrap();

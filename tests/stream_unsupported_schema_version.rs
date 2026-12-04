@@ -27,7 +27,7 @@ fn stream_rejects_unsupported_schema_version() {
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).expect("failed to create temp working directory");
 
-    let mut child = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("stream")
         .current_dir(&dir)
         .stdin(Stdio::piped())

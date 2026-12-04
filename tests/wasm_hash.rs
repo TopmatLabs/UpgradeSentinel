@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use soroban_upgrade_safeguard::loader::{load_wasm, sha256_hex};
+use upgrade_sentinel::loader::{load_wasm, sha256_hex};
 
 /// The SHA-256 of a byte slice matches an independently known vector, so the
 /// fingerprint the report displays is a real SHA-256, not an internal digest.
@@ -43,7 +43,7 @@ fn run_with_expected_hash(expected: &str) -> (i32, String) {
             .join("tests/wasm")
             .join(name)
     };
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--expected-wasm-hash", expected])

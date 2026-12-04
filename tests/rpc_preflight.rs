@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Tests for the RPC connectivity preflight check.
 //!
-//! These exercise `soroban_upgrade_safeguard::preflight::run_preflight_with_timeout`
+//! These exercise `upgrade_sentinel::preflight::run_preflight_with_timeout`
 //! directly against a hand-rolled mock HTTP server (mirroring the pattern in
 //! `tests/rpc_fetch.rs`), plus one end-to-end test through the compiled
 //! binary's `preflight` subcommand.
@@ -13,8 +13,8 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use soroban_upgrade_safeguard::preflight::run_preflight_with_timeout;
-use soroban_upgrade_safeguard::rpc::RpcClientConfig;
+use upgrade_sentinel::preflight::run_preflight_with_timeout;
+use upgrade_sentinel::rpc::RpcClientConfig;
 
 fn read_http_request(stream: &mut std::net::TcpStream) -> String {
     let mut request = Vec::new();
@@ -295,7 +295,7 @@ fn preflight_cli_subcommand_exits_zero_on_success() {
         &body,
     );
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(["preflight", "--rpc-url", &format!("http://{addr}")])
         .arg("--allow-http-local")
         .output()
@@ -315,7 +315,7 @@ fn preflight_cli_subcommand_exits_nonzero_on_auth_failure() {
         r#"{"message":"invalid API key"}"#,
     );
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(["preflight", "--rpc-url", &format!("http://{addr}")])
         .arg("--allow-http-local")
         .output()
@@ -335,7 +335,7 @@ fn preflight_cli_subcommand_exits_nonzero_on_auth_failure() {
 fn preflight_cli_subcommand_fails_clearly_when_rpc_header_env_var_is_unset() {
     const UNSET_VAR: &str = "SOROBAN_SAFEGUARD_TEST_UNSET_RPC_HEADER_SECRET_655";
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args([
             "preflight",
             "--rpc-url",
@@ -366,7 +366,7 @@ fn preflight_cli_subcommand_fails_clearly_when_rpc_header_env_var_is_unset() {
 /// the (bogus, unreachable) RPC endpoint.
 #[test]
 fn preflight_cli_subcommand_fails_clearly_when_rpc_header_is_malformed() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args([
             "preflight",
             "--rpc-url",
@@ -404,7 +404,7 @@ fn preflight_cli_subcommand_fails_clearly_when_rpc_header_is_malformed() {
 /// hosts, and never for a non-loopback one.
 #[test]
 fn preflight_cli_subcommand_rejects_plain_http_without_the_flag() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(["preflight", "--rpc-url", "http://127.0.0.1:1"])
         .output()
         .expect("failed to run binary");

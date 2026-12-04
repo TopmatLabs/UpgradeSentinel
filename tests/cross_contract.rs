@@ -16,11 +16,11 @@
 
 use std::collections::{HashMap, HashSet};
 
-use soroban_upgrade_safeguard::dependency::{
+use upgrade_sentinel::dependency::{
     cycle_findings, missing_contract_findings, ContractDependency, CrossContractFinding,
     DependencyGraph,
 };
-use soroban_upgrade_safeguard::diff::{Finding, Severity};
+use upgrade_sentinel::diff::{Finding, Severity};
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -525,7 +525,7 @@ fn edge_same_finding_not_duplicated_for_same_affected() {
 
 #[test]
 fn edge_cascading_layout_break_is_caller_visible() {
-    use soroban_upgrade_safeguard::dependency::is_caller_visible;
+    use upgrade_sentinel::dependency::is_caller_visible;
 
     let f = critical("Cascading Layout Break", "OuterType");
     assert!(

@@ -15,10 +15,10 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use soroban_upgrade_safeguard::error::ErrorKind;
-use soroban_upgrade_safeguard::loader::fetch_wasm_from_rpc;
-use soroban_upgrade_safeguard::loader::fetch_wasm_from_rpc_with_config;
-use soroban_upgrade_safeguard::rpc::RpcClientConfig;
+use upgrade_sentinel::error::ErrorKind;
+use upgrade_sentinel::loader::fetch_wasm_from_rpc;
+use upgrade_sentinel::loader::fetch_wasm_from_rpc_with_config;
+use upgrade_sentinel::rpc::RpcClientConfig;
 
 use stellar_xdr::curr::{
     ContractCodeEntry, ContractDataDurability, ContractDataEntry, ContractExecutable,
@@ -331,7 +331,7 @@ fn rpc_fetch_compares_on_chain_against_local() {
     let code_xdr = build_code_entry_xdr(&wasm_hash, &code);
     let (addr, _listener) = start_mock_rpc(instance_xdr, code_xdr);
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args([
             "--contract-id",
             TEST_CONTRACT_ID,
@@ -374,7 +374,7 @@ fn rpc_fetch_safe_comparison() {
     let code_xdr = build_code_entry_xdr(&wasm_hash, &code);
     let (addr, _listener) = start_mock_rpc(instance_xdr, code_xdr);
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args([
             "--contract-id",
             TEST_CONTRACT_ID,
@@ -399,7 +399,7 @@ fn rpc_fetch_safe_comparison() {
 fn rpc_fetch_contract_not_found_produces_clear_error() {
     let (addr, _listener) = start_mock_rpc_not_found();
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args([
             "--contract-id",
             TEST_CONTRACT_ID,
@@ -424,7 +424,7 @@ fn rpc_fetch_contract_not_found_produces_clear_error() {
 #[test]
 fn rpc_fetch_network_failure_produces_clear_error() {
     // Point at a port that nothing is listening on
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args([
             "--contract-id",
             TEST_CONTRACT_ID,
@@ -449,7 +449,7 @@ fn rpc_fetch_network_failure_produces_clear_error() {
 #[test]
 fn local_two_file_mode_still_works() {
     // Smoke test: the original two-file positional usage is unchanged
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm_fixture("v1.wasm"))
         .arg(wasm_fixture("v2.wasm"))
         .args(["--format", "json"])

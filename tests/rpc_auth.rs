@@ -2,8 +2,8 @@
 use std::env;
 use std::sync::Mutex;
 
-use soroban_upgrade_safeguard::error::ErrorKind;
-use soroban_upgrade_safeguard::rpc::{redact_url, RpcClientConfig};
+use upgrade_sentinel::error::ErrorKind;
+use upgrade_sentinel::rpc::{redact_url, RpcClientConfig};
 
 static ENV_LOCK: Mutex<()> = Mutex::new(());
 

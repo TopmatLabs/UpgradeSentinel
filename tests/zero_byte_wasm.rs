@@ -36,7 +36,7 @@ impl Run {
 }
 
 fn run(old: &Path, new: &Path) -> Run {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(old)
         .arg(new)
         .output()

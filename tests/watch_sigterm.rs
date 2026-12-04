@@ -36,7 +36,7 @@ fn sigterm_shuts_down_cleanly_with_a_complete_status_file() {
     let status = status_path("clean");
     let _ = std::fs::remove_file(&status);
 
-    let mut child = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .arg("--watch")

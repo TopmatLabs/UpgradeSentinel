@@ -9,7 +9,7 @@ fn positional_wasm_paths_with_manifest_exit_1() {
     let wasm = root.join("tests").join("wasm");
     let manifest = root.join("Cargo.toml");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm.join("v1.wasm"))
         .arg(wasm.join("v2.wasm"))
         .arg("--manifest")

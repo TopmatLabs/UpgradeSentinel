@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 use serde::Deserialize;
-use soroban_upgrade_safeguard::{compare_wasm_bytes_with_options, CompareOptions};
+use upgrade_sentinel::{compare_wasm_bytes_with_options, CompareOptions};
 use std::collections::HashMap;
 use std::fs;
 use std::path::Path;

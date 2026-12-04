@@ -23,7 +23,7 @@ fn recording_versions_stores_current_non_decreasing_rfc3339_timestamps() {
     ));
 
     for version_id in ["v1", "v2"] {
-        let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+        let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
             .arg(wasm("v1.wasm"))
             .arg(wasm("v1.wasm"))
             .arg("--lineage-store")

@@ -24,7 +24,7 @@ fn run_json(old: &str, new: &str) -> (Value, i32, String) {
 }
 
 fn run_json_ext(old: &str, new: &str, strict: bool) -> (Value, i32, String) {
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"));
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"));
     cmd.arg(wasm(old)).arg(wasm(new)).args(["--format", "json"]);
     if strict {
         cmd.arg("--strict");

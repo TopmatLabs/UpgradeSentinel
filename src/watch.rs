@@ -71,7 +71,7 @@ use crate::{
     BatchPair, BatchResult, BatchSummary, BuiltBatch, GapContract, NewOnlyContract, OutputSpec,
     SkippedFile,
 };
-use soroban_upgrade_safeguard::manifest;
+use upgrade_sentinel::manifest;
 
 /// A resolved batch plus its input dependency graph.
 struct BatchPlan {
@@ -527,7 +527,7 @@ pub fn run_batch_watch(
 
     let mut cycle = 1u64;
     if args.watch_status_file.is_some() {
-        let initial = soroban_upgrade_safeguard::watch_status::WatchStatus::starting(cycle);
+        let initial = upgrade_sentinel::watch_status::WatchStatus::starting(cycle);
         handle_status_write(&initial, args.watch_status_file.as_deref());
         let safe = results.results().iter().all(|r| r.report().is_safe());
         handle_status_write(&initial.completed(safe), args.watch_status_file.as_deref());
@@ -603,7 +603,7 @@ pub fn run_batch_watch(
                 }
 
                 cycle += 1;
-                let status = soroban_upgrade_safeguard::watch_status::WatchStatus::starting(cycle);
+                let status = upgrade_sentinel::watch_status::WatchStatus::starting(cycle);
                 handle_status_write(&status, args.watch_status_file.as_deref());
 
                 let recompute = impacted_pairs(&plan, &mut results, &mut fingerprints, &affected);
@@ -658,7 +658,7 @@ pub fn run_batch_watch(
 
     if let Some(path) = args.watch_status_file.as_deref() {
         let status =
-            soroban_upgrade_safeguard::watch_status::WatchStatus::starting(cycle).shutdown();
+            upgrade_sentinel::watch_status::WatchStatus::starting(cycle).shutdown();
         handle_status_write(&status, Some(path));
     }
 

@@ -59,7 +59,7 @@
 //!    #[test]
 //!    fn parser_regression() {
 //!        let bytes = include_bytes!("../fuzz/fixtures/parser_parse_error_…_42.bin");
-//!        let err = soroban_upgrade_safeguard::parser::extract_metadata(bytes)
+//!        let err = upgrade_sentinel::parser::extract_metadata(bytes)
 //!            .expect_err("regression fixture must still fail");
 //!        assert!(err.to_string().contains("wasm"));
 //!    }

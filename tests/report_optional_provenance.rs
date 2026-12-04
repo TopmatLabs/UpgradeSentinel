@@ -7,8 +7,8 @@
 
 use std::path::PathBuf;
 
-use soroban_upgrade_safeguard::compare_wasm_files;
-use soroban_upgrade_safeguard::report::SafetyReport;
+use upgrade_sentinel::compare_wasm_files;
+use upgrade_sentinel::report::SafetyReport;
 
 /// Absolute path to a fixture WASM under `tests/wasm/`.
 fn wasm(name: &str) -> PathBuf {

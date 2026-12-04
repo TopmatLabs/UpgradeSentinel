@@ -8,7 +8,7 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-use soroban_upgrade_safeguard::report::plainify;
+use upgrade_sentinel::report::plainify;
 
 /// Absolute path to a fixture WASM under `tests/wasm/`.
 fn wasm(name: &str) -> PathBuf {
@@ -87,7 +87,7 @@ fn plainify_is_a_no_op_on_already_plain_text() {
 
 #[test]
 fn plain_stdout_text_report_is_fully_decoration_free() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--plain", "--explain", "--quiet"])
@@ -120,7 +120,7 @@ fn plain_stdout_text_report_is_fully_decoration_free() {
 
 #[test]
 fn plain_stdout_markdown_report_is_fully_decoration_free() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--plain", "--explain", "--format", "markdown"])
@@ -139,7 +139,7 @@ fn plain_report_body_is_decoration_free_even_without_quiet() {
     // matching --ascii's existing precedent) still appear on stdout for the
     // default text format. The report body itself, though, must still be
     // fully plain. Isolate the body by its banner.
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--plain", "--explain"])
@@ -167,7 +167,7 @@ fn plain_file_output_is_fully_decoration_free() {
     let text_path = tmp.join("report.txt");
     let md_path = tmp.join("report.md");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--plain", "--explain"])
@@ -213,7 +213,7 @@ fn plain_batch_rendering_is_fully_decoration_free_on_stdout() {
     );
     let manifest_path = write_manifest("plain_batch_manifest.toml", &manifest_content);
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--manifest")
         .arg(&manifest_path)
         .args(["--plain", "--quiet"])
@@ -255,7 +255,7 @@ fn plain_batch_file_output_is_fully_decoration_free() {
     std::fs::create_dir_all(&tmp).unwrap();
     let out_path = tmp.join("batch_report.txt");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--manifest")
         .arg(&manifest_path)
         .arg("--plain")
@@ -277,7 +277,7 @@ fn plain_batch_file_output_is_fully_decoration_free() {
 
 #[test]
 fn plain_overrides_color_always() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--plain", "--color", "always", "--quiet"])
@@ -294,7 +294,7 @@ fn plain_overrides_color_always() {
 #[test]
 fn render_subcommand_supports_plain() {
     // First, produce a saved JSON report.
-    let json_output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let json_output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--format", "json", "--explain"])
@@ -309,7 +309,7 @@ fn render_subcommand_supports_plain() {
     ));
     std::fs::write(&tmp, &report_json).expect("failed to write report json");
 
-    let render_output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let render_output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("render")
         .arg(&tmp)
         .args(["--explain", "--plain"])

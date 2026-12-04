@@ -33,7 +33,7 @@ fn fresh_path(name: &str) -> PathBuf {
 /// Run the binary with `--no-config`, so an ambient `.safeguard.toml` can never
 /// suppress the findings these tests rely on.
 fn run(args: &[&std::ffi::OsStr]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(args)
         .arg("--no-config")
         .arg("--quiet")

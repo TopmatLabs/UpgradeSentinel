@@ -60,7 +60,7 @@ fn stream_input_order_preserves_job_order() {
         .map(|(i, id)| job_line(id, &fixtures[i % fixtures.len()]) + "\n")
         .collect();
 
-    let mut child = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("stream")
         .arg("--input-order")
         .current_dir(&workdir)

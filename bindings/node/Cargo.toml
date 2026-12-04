@@ -1,8 +1,8 @@
 [package]
-name = "soroban-upgrade-safeguard-node"
+name = "upgrade-sentinel-node"
 version = "0.1.0"
 edition = "2021"
-description = "Node.js bindings for the soroban-upgrade-safeguard comparison engine."
+description = "Node.js bindings for the UpgradeSentinel comparison engine."
 license = "MIT"
 publish = false
 
@@ -10,7 +10,7 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
-soroban-upgrade-safeguard = { path = "../.." }
+upgrade-sentinel = { path = "../.." }
 # `serde-json` lets `#[napi]` functions return `serde_json::Value` directly,
 # converted into JS objects/arrays/strings/numbers by napi-rs itself —
 # never serialized to a JSON *string* that the JS side has to

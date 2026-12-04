@@ -34,7 +34,7 @@ fn run_gha(old: &str, new: &str) -> (i32, String) {
 }
 
 fn run_gha_ext(old: &str, new: &str, extra: &[&str]) -> (i32, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm(old))
         .arg(wasm(new))
         .args(["--format", "github-actions"])
@@ -197,7 +197,7 @@ fn gha_batch_mode_uses_log_groups() {
     let manifest_path = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("gha_batch_manifest.toml");
     std::fs::write(&manifest_path, manifest_content).expect("failed to write manifest");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--manifest")
         .arg(&manifest_path)
         .args(["--format", "github-actions"])

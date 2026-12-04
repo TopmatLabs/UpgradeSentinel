@@ -18,7 +18,7 @@ fn lint_rejects_malformed_storage_schema_json() {
     std::fs::write(&schema, "not json {").expect("failed to write malformed schema");
 
     let wasm = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/wasm/v1.wasm");
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("lint")
         .arg(wasm)
         .arg("--storage-schema")

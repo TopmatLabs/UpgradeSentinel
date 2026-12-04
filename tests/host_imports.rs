@@ -13,7 +13,7 @@ use std::io::Cursor;
 
 use stellar_xdr::curr::{Limited, Limits, ScEnvMetaEntry, WriteXdr};
 
-use soroban_upgrade_safeguard::{compare_wasm_bytes_with_options, CompareOptions};
+use upgrade_sentinel::{compare_wasm_bytes_with_options, CompareOptions};
 
 fn uleb(mut value: u32) -> Vec<u8> {
     let mut out = Vec::new();
@@ -79,7 +79,7 @@ fn wasm_module(imports: &[(&str, &str)], protocol: Option<u32>) -> Vec<u8> {
     wasm
 }
 
-fn category_present(report: &soroban_upgrade_safeguard::SafetyReport, category: &str) -> bool {
+fn category_present(report: &upgrade_sentinel::SafetyReport, category: &str) -> bool {
     report
         .findings_by_category()
         .get(category)
@@ -139,7 +139,7 @@ fn removing_a_recognized_capability_is_informational_only() {
     let finding = &report.findings_by_category()["Host Import Removed"][0];
     assert_eq!(
         *finding.finding().severity(),
-        soroban_upgrade_safeguard::Severity::Info
+        upgrade_sentinel::Severity::Info
     );
     assert!(!category_present(&report, "Protocol Requirement Raised"));
 }
@@ -157,7 +157,7 @@ fn declared_protocol_below_required_capability_is_flagged_critical() {
     let finding = &report.findings_by_category()["Protocol Environment Mismatch"][0];
     assert_eq!(
         *finding.finding().severity(),
-        soroban_upgrade_safeguard::Severity::Critical
+        upgrade_sentinel::Severity::Critical
     );
 }
 

@@ -54,7 +54,7 @@ fn run_comparison(name: &str, old: &[u8], new: &[u8]) -> Run {
     std::fs::write(&old_path, old).expect("failed to write old.wasm");
     std::fs::write(&new_path, new).expect("failed to write new.wasm");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(&old_path)
         .arg(&new_path)
         .arg("--format")

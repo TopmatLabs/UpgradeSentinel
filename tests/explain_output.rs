@@ -14,7 +14,7 @@ fn wasm(name: &str) -> PathBuf {
 #[test]
 fn text_explain_mode_attaches_remediation_guidance() {
     // 1. Without --explain
-    let output_no_explain = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output_no_explain = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .output()
@@ -27,7 +27,7 @@ fn text_explain_mode_attaches_remediation_guidance() {
     );
 
     // 2. With --explain
-    let output_explain = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output_explain = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .arg("--explain")
@@ -54,7 +54,7 @@ fn text_explain_mode_attaches_remediation_guidance() {
 #[test]
 fn json_explain_mode_includes_remediation_field() {
     // 1. Without --explain
-    let output_no_explain = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output_no_explain = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--format", "json"])
@@ -65,7 +65,7 @@ fn json_explain_mode_includes_remediation_field() {
     let json_no_explain: Value = serde_json::from_str(&stdout_no_explain).unwrap();
 
     // 2. With --explain
-    let output_explain = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output_explain = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--format", "json", "--explain"])

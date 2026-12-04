@@ -10,7 +10,7 @@ use std::time::Duration;
 
 mod timestamp;
 
-use soroban_upgrade_safeguard::{
+use upgrade_sentinel::{
     attestation::{
         canonical_json_bytes, sign_statement, verify_artifacts, verify_signatures, ArtifactDigest,
         AttestedArtifact, AttestedVerdict, DsseEnvelope, Ed25519Signer, InTotoStatementV1,
@@ -922,8 +922,8 @@ fn oci_fetch_config(args: &Args) -> OciFetchConfig {
 /// Build the metadata-cache configuration from the top-level CLI flags.
 fn metadata_cache_config(
     args: &Args,
-) -> soroban_upgrade_safeguard::metadata_cache::MetadataCacheConfig {
-    soroban_upgrade_safeguard::metadata_cache::MetadataCacheConfig {
+) -> upgrade_sentinel::metadata_cache::MetadataCacheConfig {
+    upgrade_sentinel::metadata_cache::MetadataCacheConfig {
         no_cache: args.no_metadata_cache,
         cache_dir: args.metadata_cache_dir.clone(),
         print_stats: args.metadata_cache_stats,
@@ -1566,7 +1566,7 @@ struct PrintSchemaArgs {
 /// and `init` each have their own `Args`-like struct without it, so they
 /// pass `false` and always require HTTPS.
 fn rpc_config(url: &str, headers: &[String], allow_http_local: bool) -> Result<RpcClientConfig> {
-    soroban_upgrade_safeguard::rpc::enforce_rpc_url_scheme_policy(url, allow_http_local)
+    upgrade_sentinel::rpc::enforce_rpc_url_scheme_policy(url, allow_http_local)
         .map_err(|e| anyhow::anyhow!(e))?;
     let mut config = RpcClientConfig::new(url.to_string()).map_err(|e| anyhow::anyhow!(e))?;
     for spec in headers {
@@ -1911,7 +1911,7 @@ fn run_doctor(args: &DoctorArgs) -> Result<()> {
 
     let remote_cache_dir = remote::default_cache_dir();
     let oci_cache_dir = oci::default_cache_dir();
-    let metadata_cache_dir = soroban_upgrade_safeguard::metadata_cache::default_cache_dir();
+    let metadata_cache_dir = upgrade_sentinel::metadata_cache::default_cache_dir();
 
     let content = match args.format {
         DoctorFormat::Json => {
@@ -2295,7 +2295,7 @@ fn run_print_schema(args: &PrintSchemaArgs) -> Result<()> {
             }
         }
         (SchemaTarget::Config, PrintSchemaFormat::JsonSchema) => {
-            let schema = soroban_upgrade_safeguard::config_schema::config_schema();
+            let schema = upgrade_sentinel::config_schema::config_schema();
             if args.compact {
                 serde_json::to_string(&schema).context("serializing config schema to JSON")?
             } else {
@@ -2304,7 +2304,7 @@ fn run_print_schema(args: &PrintSchemaArgs) -> Result<()> {
             }
         }
         (SchemaTarget::Config, PrintSchemaFormat::Completion) => {
-            let catalog = soroban_upgrade_safeguard::config_schema::generate_config_completion();
+            let catalog = upgrade_sentinel::config_schema::generate_config_completion();
             if args.compact {
                 serde_json::to_string(&catalog)
                     .context("serializing config completion to JSON")?
@@ -2314,10 +2314,10 @@ fn run_print_schema(args: &PrintSchemaArgs) -> Result<()> {
             }
         }
         (SchemaTarget::Config, PrintSchemaFormat::Markdown) => {
-            soroban_upgrade_safeguard::config_schema::generate_config_markdown()
+            upgrade_sentinel::config_schema::generate_config_markdown()
         }
         (SchemaTarget::Manifest, PrintSchemaFormat::JsonSchema) => {
-            let schema = soroban_upgrade_safeguard::config_schema::manifest_schema();
+            let schema = upgrade_sentinel::config_schema::manifest_schema();
             if args.compact {
                 serde_json::to_string(&schema).context("serializing manifest schema to JSON")?
             } else {
@@ -2326,7 +2326,7 @@ fn run_print_schema(args: &PrintSchemaArgs) -> Result<()> {
             }
         }
         (SchemaTarget::Manifest, PrintSchemaFormat::Completion) => {
-            let catalog = soroban_upgrade_safeguard::config_schema::generate_manifest_completion();
+            let catalog = upgrade_sentinel::config_schema::generate_manifest_completion();
             if args.compact {
                 serde_json::to_string(&catalog)
                     .context("serializing manifest completion to JSON")?
@@ -2336,7 +2336,7 @@ fn run_print_schema(args: &PrintSchemaArgs) -> Result<()> {
             }
         }
         (SchemaTarget::Manifest, PrintSchemaFormat::Markdown) => {
-            soroban_upgrade_safeguard::config_schema::generate_manifest_markdown()
+            upgrade_sentinel::config_schema::generate_manifest_markdown()
         }
         (SchemaTarget::ImpactGraph, PrintSchemaFormat::Markdown) => {
             "# Impact Graph JSON Schema\n\nRun `print-schema --target impact-graph` without `--markdown` to print the Draft-07 JSON Schema. See docs/impact-graph.md for the node/edge kind reference.\n".to_string()
@@ -2859,7 +2859,7 @@ mod attestation_format_tests {
 /// Reads versioned JSON jobs from stdin, processes them concurrently,
 /// and writes versioned JSON results to stdout. All diagnostics go to stderr.
 fn run_stream(args: &StreamArgs) -> Result<()> {
-    use soroban_upgrade_safeguard::jsonl::{self, OutputOrder, StreamConfig};
+    use upgrade_sentinel::jsonl::{self, OutputOrder, StreamConfig};
 
     let (suppressions, config_source) = load_suppressions(
         args.no_config,
@@ -3182,7 +3182,7 @@ fn run_init(args: &InitArgs) -> Result<()> {
 
 /// Minimize a failing fuzz input and optionally promote it to a fixture.
 fn run_fuzz_minimize(args: &FuzzMinimizeArgs) -> Result<()> {
-    use soroban_upgrade_safeguard::fuzz_minimize::{minimize, promote, InputKind, MinimizeConfig};
+    use upgrade_sentinel::fuzz_minimize::{minimize, promote, InputKind, MinimizeConfig};
 
     let kind = match args.kind.as_str() {
         "parser" => InputKind::Parser,
@@ -3261,7 +3261,7 @@ fn run_fuzz_minimize(args: &FuzzMinimizeArgs) -> Result<()> {
 }
 
 fn main() -> Result<()> {
-    let metrics = soroban_upgrade_safeguard::metrics::MetricsRegistry::new();
+    let metrics = upgrade_sentinel::metrics::MetricsRegistry::new();
     let run_start = std::time::Instant::now();
     let args = Args::parse();
     let log = DiagnosticLog::new(&args, false);
@@ -3298,8 +3298,8 @@ fn main() -> Result<()> {
         let dir = args
             .metadata_cache_dir
             .clone()
-            .unwrap_or_else(soroban_upgrade_safeguard::metadata_cache::default_cache_dir);
-        soroban_upgrade_safeguard::metadata_cache::clear_cache(&dir)
+            .unwrap_or_else(upgrade_sentinel::metadata_cache::default_cache_dir);
+        upgrade_sentinel::metadata_cache::clear_cache(&dir)
             .with_context(|| format!("Failed to clear metadata cache at '{}'", dir.display()))?;
         log.progress(format_args!(
             "Cleared parsed-metadata cache at '{}'",
@@ -3312,8 +3312,8 @@ fn main() -> Result<()> {
         let dir = args
             .metadata_cache_dir
             .clone()
-            .unwrap_or_else(soroban_upgrade_safeguard::metadata_cache::default_cache_dir);
-        soroban_upgrade_safeguard::metadata_cache::print_cache_inspect(&dir);
+            .unwrap_or_else(upgrade_sentinel::metadata_cache::default_cache_dir);
+        upgrade_sentinel::metadata_cache::print_cache_inspect(&dir);
         return Ok(());
     }
 
@@ -3377,12 +3377,12 @@ fn main() -> Result<()> {
             .lineage_store
             .as_ref()
             .expect("--list-versions requires --lineage-store (enforced by clap)");
-        let store = soroban_upgrade_safeguard::lineage::LineageStore::load_from_path(path)?;
+        let store = upgrade_sentinel::lineage::LineageStore::load_from_path(path)?;
         println!("VERSION_ID\tORDER\tSTATUS\tINTERFACE_HASH");
         for record in &store.records {
             let status = match record.status {
-                soroban_upgrade_safeguard::lineage::LiveStatus::Live => "Live",
-                soroban_upgrade_safeguard::lineage::LiveStatus::Retired => "Retired",
+                upgrade_sentinel::lineage::LiveStatus::Live => "Live",
+                upgrade_sentinel::lineage::LiveStatus::Retired => "Retired",
             };
             println!(
                 "{}\t{}\t{}\t{}",
@@ -3516,7 +3516,7 @@ fn main() -> Result<()> {
         let result = run_batch(&args, &outputs, &progress);
         metrics.duration_total_seconds.record(run_start.elapsed());
         if let Some(ref path) = args.metrics_file {
-            if let Err(e) = soroban_upgrade_safeguard::metrics::write_metrics_file(&metrics, path) {
+            if let Err(e) = upgrade_sentinel::metrics::write_metrics_file(&metrics, path) {
                 eprintln!("Warning: failed to write metrics file: {e}");
             }
         }
@@ -3525,13 +3525,13 @@ fn main() -> Result<()> {
 
     let result = run_single(&args, &outputs, &suppressions, &progress);
     metrics.record_verdict(match &result {
-        Ok(true) => soroban_upgrade_safeguard::metrics::VerdictLabel::Safe,
-        Ok(false) => soroban_upgrade_safeguard::metrics::VerdictLabel::Unsafe,
-        Err(_) => soroban_upgrade_safeguard::metrics::VerdictLabel::Error,
+        Ok(true) => upgrade_sentinel::metrics::VerdictLabel::Safe,
+        Ok(false) => upgrade_sentinel::metrics::VerdictLabel::Unsafe,
+        Err(_) => upgrade_sentinel::metrics::VerdictLabel::Error,
     });
     metrics.duration_total_seconds.record(run_start.elapsed());
     if let Some(ref path) = args.metrics_file {
-        if let Err(e) = soroban_upgrade_safeguard::metrics::write_metrics_file(&metrics, path) {
+        if let Err(e) = upgrade_sentinel::metrics::write_metrics_file(&metrics, path) {
             eprintln!("Warning: failed to write metrics file: {e}");
         }
     }
@@ -3873,7 +3873,7 @@ fn synthesize_error_report(
     no_timestamp: bool,
 ) -> report::SafetyReport {
     report::SafetyReport {
-        call_abi: soroban_upgrade_safeguard::CallAbiCompatibility::default(),
+        call_abi: upgrade_sentinel::CallAbiCompatibility::default(),
         critical_count: 1,
         warning_count: 0,
         info_count: 0,
@@ -3955,7 +3955,7 @@ fn synthesize_error_report(
         },
         migrated_count: 0,
         migration_status:
-            soroban_upgrade_safeguard::contract_migration::MigrationStatus::NotApplicable,
+            upgrade_sentinel::contract_migration::MigrationStatus::NotApplicable,
         migration_diagnostics: Vec::new(),
         empirical: false,
         empirical_findings: Vec::new(),
@@ -4122,7 +4122,7 @@ fn compare_batch_pair(
     };
 
     if let Some(verified) = verified_bundle {
-        soroban_upgrade_safeguard::policy_bundle::apply_bundle_policy(
+        upgrade_sentinel::policy_bundle::apply_bundle_policy(
             &mut pair_suppressions,
             &verified.policy,
         );
@@ -4160,10 +4160,10 @@ fn compare_batch_pair(
                 if let Some(storage_schemas) = storage_schemas.as_ref() {
                     log.sections("Old", &old_wasm.bytes);
                     log.sections("New", &new_wasm.bytes);
-                    let mut report = soroban_upgrade_safeguard::compare_wasm_bytes_with_options(
+                    let mut report = upgrade_sentinel::compare_wasm_bytes_with_options(
                         &old_wasm.bytes,
                         &new_wasm.bytes,
-                        &soroban_upgrade_safeguard::CompareOptions {
+                        &upgrade_sentinel::CompareOptions {
                             suppressions: Some(&pair_suppressions),
                             explain,
                             strict: settings.strict.value,
@@ -4339,7 +4339,7 @@ fn gap_to_result(gap: &GapContract, args: &Args) -> BatchResult {
     let name = gap.name.clone();
     let old_path = gap.old_path.clone();
     let gap_report = report::SafetyReport {
-        call_abi: soroban_upgrade_safeguard::CallAbiCompatibility::default(),
+        call_abi: upgrade_sentinel::CallAbiCompatibility::default(),
         critical_count: 1,
         warning_count: 0,
         info_count: 0,
@@ -4426,7 +4426,7 @@ fn gap_to_result(gap: &GapContract, args: &Args) -> BatchResult {
         },
         migrated_count: 0,
         migration_status:
-            soroban_upgrade_safeguard::contract_migration::MigrationStatus::NotApplicable,
+            upgrade_sentinel::contract_migration::MigrationStatus::NotApplicable,
         migration_diagnostics: Vec::new(),
         empirical: false,
         empirical_findings: Vec::new(),
@@ -4930,8 +4930,8 @@ fn load_policy_bundle_bytes(source: &str, args: &Args) -> Result<(Vec<u8>, Strin
 }
 
 struct VerifiedPolicyBundle {
-    policy: soroban_upgrade_safeguard::policy_bundle::PolicyBundle,
-    provenance: soroban_upgrade_safeguard::policy_bundle::BundleProvenance,
+    policy: upgrade_sentinel::policy_bundle::PolicyBundle,
+    provenance: upgrade_sentinel::policy_bundle::BundleProvenance,
 }
 
 fn verify_policy_bundle(
@@ -4957,7 +4957,7 @@ fn verify_policy_bundle(
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default()
         .as_secs();
-    let (policy, provenance) = soroban_upgrade_safeguard::policy_bundle::verify_bundle_envelope(
+    let (policy, provenance) = upgrade_sentinel::policy_bundle::verify_bundle_envelope(
         &bytes,
         &trusted,
         now,
@@ -5058,7 +5058,7 @@ fn run_single(
     let verified_bundle = verify_policy_bundle(args, progress)?;
     let owned_suppressions = verified_bundle.as_ref().map(|verified| {
         let mut merged = suppressions.clone();
-        soroban_upgrade_safeguard::policy_bundle::apply_bundle_policy(
+        upgrade_sentinel::policy_bundle::apply_bundle_policy(
             &mut merged,
             &verified.policy,
         );
@@ -5099,7 +5099,7 @@ fn run_single(
             eprintln!("metadata-cache: active, dir='{}'", mc_dir.display());
         }
 
-        let mut mc_stats = soroban_upgrade_safeguard::metadata_cache::CacheStats::default();
+        let mut mc_stats = upgrade_sentinel::metadata_cache::CacheStats::default();
 
         let new = load_wasm_input(
             new_wasm_path,
@@ -5112,9 +5112,9 @@ fn run_single(
 
         let mut store_opt = if let Some(ref path) = args.lineage_store {
             let mut store = if path.exists() {
-                soroban_upgrade_safeguard::lineage::LineageStore::load_from_path(path)?
+                upgrade_sentinel::lineage::LineageStore::load_from_path(path)?
             } else {
-                soroban_upgrade_safeguard::lineage::LineageStore::new(
+                upgrade_sentinel::lineage::LineageStore::new(
                     args.contract_id.clone(),
                     args.contract_id.clone(),
                 )
@@ -5162,10 +5162,10 @@ fn run_single(
             log.timing("Loading inputs", load_start);
             log.sections("New", &new.bytes);
             let compare_start = std::time::Instant::now();
-            let report = soroban_upgrade_safeguard::compare_wasm_against_interface_lockfile(
+            let report = upgrade_sentinel::compare_wasm_against_interface_lockfile(
                 &lockfile_json,
                 &new.bytes,
-                &soroban_upgrade_safeguard::CompareOptions {
+                &upgrade_sentinel::CompareOptions {
                     suppressions: Some(suppressions),
                     explain: args.explain,
                     strict: args.strict,
@@ -5253,13 +5253,13 @@ fn run_single(
                 .ok()
                 .and_then(|b| String::from_utf8(b).ok());
 
-            let record = soroban_upgrade_safeguard::lineage::LineageRecord {
+            let record = upgrade_sentinel::lineage::LineageRecord {
                 version_id: version_id.clone(),
                 order: 0,
                 created_at: timestamp::now_rfc3339(),
-                status: soroban_upgrade_safeguard::lineage::LiveStatus::Live,
+                status: upgrade_sentinel::lineage::LiveStatus::Live,
                 wasm_hash: loader::sha256_hex(&new.bytes),
-                interface_hash: soroban_upgrade_safeguard::interface_hash::InterfaceHash::of_spec(
+                interface_hash: upgrade_sentinel::interface_hash::InterfaceHash::of_spec(
                     &new_spec,
                 )
                 .to_hex(),
@@ -5300,7 +5300,7 @@ fn run_single(
     let run_comparison_tracked = move |progress: &dyn Fn(String)| -> Result<bool> {
         let cycle = cycle_counter.get() + 1;
         cycle_counter.set(cycle);
-        let status = soroban_upgrade_safeguard::watch_status::WatchStatus::starting(cycle);
+        let status = upgrade_sentinel::watch_status::WatchStatus::starting(cycle);
         if let Some(ref path) = status_path {
             if let Err(e) = status.write_to(path) {
                 eprintln!(
@@ -5335,8 +5335,8 @@ fn run_single(
         let mc_dir = args
             .metadata_cache_dir
             .clone()
-            .unwrap_or_else(soroban_upgrade_safeguard::metadata_cache::default_cache_dir);
-        soroban_upgrade_safeguard::metadata_cache::print_cache_inspect(&mc_dir);
+            .unwrap_or_else(upgrade_sentinel::metadata_cache::default_cache_dir);
+        upgrade_sentinel::metadata_cache::print_cache_inspect(&mc_dir);
     }
 
     if args.watch && !watch_paths.is_empty() {
@@ -5389,7 +5389,7 @@ fn parse_watch_debounce_ms(s: &str) -> Result<u64, String> {
 /// identical everywhere.
 #[cfg(feature = "watch")]
 fn handle_status_write(
-    status: &soroban_upgrade_safeguard::watch_status::WatchStatus,
+    status: &upgrade_sentinel::watch_status::WatchStatus,
     path: Option<&Path>,
 ) {
     if let Some(path) = path {
@@ -5798,7 +5798,7 @@ fn run_watch_mode(
     })();
 
     if let Some(path) = status_path {
-        let status = soroban_upgrade_safeguard::watch_status::WatchStatus::starting(0).shutdown();
+        let status = upgrade_sentinel::watch_status::WatchStatus::starting(0).shutdown();
         if let Err(e) = status.write_to(path) {
             eprintln!(
                 "Warning: failed to write watch status file {}: {e}",
@@ -5937,10 +5937,10 @@ fn load_wasm_input(
 /// context.
 fn use_metadata_cache(
     module: &loader::WasmModule,
-    config: &soroban_upgrade_safeguard::metadata_cache::MetadataCacheConfig,
-    stats: &mut soroban_upgrade_safeguard::metadata_cache::CacheStats,
+    config: &upgrade_sentinel::metadata_cache::MetadataCacheConfig,
+    stats: &mut upgrade_sentinel::metadata_cache::CacheStats,
 ) {
-    let _ = soroban_upgrade_safeguard::metadata_cache::extract_with_cache(
+    let _ = upgrade_sentinel::metadata_cache::extract_with_cache(
         config,
         &module.sha256,
         &module.bytes,
@@ -6003,19 +6003,19 @@ struct ContractComparison<'a> {
     rpc_headers: &'a [String],
     rpc_allow_id_mismatch: bool,
     allow_http_local: bool,
-    policy_bundle: Option<&'a soroban_upgrade_safeguard::policy_bundle::BundleProvenance>,
-    lineage_store: Option<&'a soroban_upgrade_safeguard::lineage::LineageStore>,
+    policy_bundle: Option<&'a upgrade_sentinel::policy_bundle::BundleProvenance>,
+    lineage_store: Option<&'a upgrade_sentinel::lineage::LineageStore>,
     /// The contract's name, used to scope migrations declared with
     /// `contracts = [..]` in a config shared across several contracts.
     contract: Option<&'a str>,
     /// Complexity budgets for the WASM code section. `None` skips profiling.
     complexity_budget:
-        Option<&'a soroban_upgrade_safeguard::wasm_complexity::ComplexityBudgetConfig>,
+        Option<&'a upgrade_sentinel::wasm_complexity::ComplexityBudgetConfig>,
 }
 
 struct PairStorageSchemas {
-    old: soroban_upgrade_safeguard::StorageSchema,
-    new: soroban_upgrade_safeguard::StorageSchema,
+    old: upgrade_sentinel::StorageSchema,
+    new: upgrade_sentinel::StorageSchema,
 }
 
 fn load_pair_storage_schemas(pair: &BatchPair) -> Result<Option<PairStorageSchemas>> {
@@ -6032,7 +6032,7 @@ fn load_pair_storage_schemas(pair: &BatchPair) -> Result<Option<PairStorageSchem
     }
 }
 
-fn load_storage_schema(path: &Path) -> Result<soroban_upgrade_safeguard::StorageSchema> {
+fn load_storage_schema(path: &Path) -> Result<upgrade_sentinel::StorageSchema> {
     let content = std::fs::read_to_string(path)
         .with_context(|| format!("Failed to read storage schema '{}'", path.display()))?;
     let format = if path
@@ -6040,11 +6040,11 @@ fn load_storage_schema(path: &Path) -> Result<soroban_upgrade_safeguard::Storage
         .and_then(|extension| extension.to_str())
         .is_some_and(|extension| extension.eq_ignore_ascii_case("json"))
     {
-        soroban_upgrade_safeguard::SchemaFormat::Json
+        upgrade_sentinel::SchemaFormat::Json
     } else {
-        soroban_upgrade_safeguard::SchemaFormat::Toml
+        upgrade_sentinel::SchemaFormat::Toml
     };
-    soroban_upgrade_safeguard::StorageSchema::from_str(&content, format)
+    upgrade_sentinel::StorageSchema::from_str(&content, format)
         .map_err(|error| anyhow::anyhow!("{}: {}", path.display(), error))
 }
 
@@ -6172,22 +6172,22 @@ fn compare_contracts(
     report.no_timestamp = *no_timestamp;
 
     if *impact_graph {
-        let old_build = soroban_upgrade_safeguard::impact_graph::BuildIdentity::new(
+        let old_build = upgrade_sentinel::impact_graph::BuildIdentity::new(
             Some(loader::sha256_hex(old_bytes)),
             Some(old_spec.interface_hash().to_hex()),
         );
-        let new_build = soroban_upgrade_safeguard::impact_graph::BuildIdentity::new(
+        let new_build = upgrade_sentinel::impact_graph::BuildIdentity::new(
             Some(loader::sha256_hex(new_bytes)),
             Some(new_spec.interface_hash().to_hex()),
         );
-        report.impact_graph = Some(soroban_upgrade_safeguard::impact_graph::build_impact_graph(
+        report.impact_graph = Some(upgrade_sentinel::impact_graph::build_impact_graph(
             &old_spec,
             &new_spec,
             &diff_report.findings,
             suppressions,
             None,
             (old_build, new_build),
-            &soroban_upgrade_safeguard::impact_graph::GraphLimits::default(),
+            &upgrade_sentinel::impact_graph::GraphLimits::default(),
         ));
     }
 
@@ -6199,7 +6199,7 @@ fn compare_contracts(
     let mut empirical_findings = Vec::new();
     let mut is_empirical = false;
     let mut snapshot_integrity: Option<
-        soroban_upgrade_safeguard::snapshot_manifest::SnapshotIntegrityReport,
+        upgrade_sentinel::snapshot_manifest::SnapshotIntegrityReport,
     > = None;
 
     if *empirical {
@@ -6211,21 +6211,21 @@ fn compare_contracts(
                 "📖 Loading empirical storage entries from: {}",
                 file_path.display()
             ));
-            match soroban_upgrade_safeguard::empirical::load_empirical_snapshot(file_path) {
+            match upgrade_sentinel::empirical::load_empirical_snapshot(file_path) {
                 Ok((loaded, manifest)) => {
                     progress(format!(
                         "✅ Loaded {} storage entries from file",
                         loaded.len()
                     ));
 
-                    let expected = soroban_upgrade_safeguard::snapshot_manifest::ExpectedContext {
+                    let expected = upgrade_sentinel::snapshot_manifest::ExpectedContext {
                         contract_id: contract_id.map(|s| s.to_string()),
                         code_hash: report.rpc_provenance.as_ref().map(|p| p.code_hash.clone()),
                         network: report.rpc_provenance.as_ref().map(|p| p.network.clone()),
                         ledger_sequence: report.rpc_provenance.as_ref().map(|p| p.ledger_sequence),
                     };
                     let integrity_report =
-                        soroban_upgrade_safeguard::snapshot_manifest::verify_snapshot(
+                        upgrade_sentinel::snapshot_manifest::verify_snapshot(
                             manifest.as_ref(),
                             &loaded,
                             &expected,
@@ -6233,7 +6233,7 @@ fn compare_contracts(
                         .map_err(|e| anyhow::anyhow!("Empirical validation error: {}", e))?;
 
                     if integrity_report.integrity
-                        == soroban_upgrade_safeguard::snapshot_manifest::SnapshotIntegrity::Failed
+                        == upgrade_sentinel::snapshot_manifest::SnapshotIntegrity::Failed
                     {
                         progress("❌ Snapshot integrity manifest failed verification:".to_string());
                         for issue in &integrity_report.issues {
@@ -6274,7 +6274,7 @@ fn compare_contracts(
                     if let Some(ref contract_provenance) = report.rpc_provenance {
                         if contract_provenance.ledger_sequence != storage_provenance.ledger_sequence
                         {
-                            return Err(anyhow::anyhow!(soroban_upgrade_safeguard::error::Error::RpcSnapshotConsistency {
+                            return Err(anyhow::anyhow!(upgrade_sentinel::error::Error::RpcSnapshotConsistency {
                                 rpc_url: storage_provenance.rpc_endpoint,
                                 details: format!("Empirical storage ledger {} does not match contract/code ledger {}", storage_provenance.ledger_sequence, contract_provenance.ledger_sequence),
                                 attempts: 1,
@@ -6315,7 +6315,7 @@ fn compare_contracts(
 
         // Run empirical checks
         let structural_findings: Vec<diff::Finding> = diff_report.findings.clone();
-        empirical_findings = soroban_upgrade_safeguard::empirical::run_empirical_check(
+        empirical_findings = upgrade_sentinel::empirical::run_empirical_check(
             &old_spec,
             &new_spec,
             &entries,
@@ -6334,7 +6334,7 @@ fn compare_contracts(
 
     if let Some(store) = lineage_store {
         let lineage_report =
-            soroban_upgrade_safeguard::lineage::validate_candidate_against_lineage(
+            upgrade_sentinel::lineage::validate_candidate_against_lineage(
                 new_bytes,
                 &new_spec,
                 store,
@@ -6368,7 +6368,7 @@ fn error_chain(err: &dyn std::error::Error) -> String {
 fn validate_suppression_config(path: &Path) -> Result<()> {
     println!("Validating suppression config: {}", path.display());
 
-    let schema_check = soroban_upgrade_safeguard::config_schema::validate_config_file(path);
+    let schema_check = upgrade_sentinel::config_schema::validate_config_file(path);
 
     // Parsing (and file-read) problems surface here as a clear, specific error.
     let config = match SuppressionConfig::load_from_path(path) {
@@ -6818,7 +6818,7 @@ fn run_show_config(args: &Args) -> Result<()> {
     );
     let policy = suppressions.policy();
     let mut gating = serde_json::Map::new();
-    let default_policy = soroban_upgrade_safeguard::suppression::PolicyConfig::default();
+    let default_policy = upgrade_sentinel::suppression::PolicyConfig::default();
     macro_rules! gate_setting {
         ($field:ident) => {
             gating.insert(

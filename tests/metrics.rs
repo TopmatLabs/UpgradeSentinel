@@ -2,11 +2,11 @@
 
 //! Integration tests for the metrics module.
 //!
-//! These tests exercise the public API of `soroban_upgrade_safeguard::metrics`
+//! These tests exercise the public API of `upgrade_sentinel::metrics`
 //! as a user of the library would, verifying the OpenMetrics output format,
 //! label cardinality bounds, and data-sanitization guarantees.
 
-use soroban_upgrade_safeguard::metrics::{
+use upgrade_sentinel::metrics::{
     write_metrics_file, AxisLabel, CacheResultLabel, Counter, DurationMetric, Gauge,
     MetricsRegistry, ModeLabel, OutcomeLabel, RpcResultLabel, SeverityLabel, VerdictLabel,
 };

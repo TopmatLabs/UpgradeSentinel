@@ -23,7 +23,7 @@ fn tmp(name: &str) -> PathBuf {
 
 /// Run the binary with `--format markdown` and return (exit_code, stdout, stderr).
 fn run_canonical_markdown(old: &str, new: &str) -> (i32, String, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm(old))
         .arg(wasm(new))
         .args(["--format", "markdown"])
@@ -39,7 +39,7 @@ fn run_canonical_markdown(old: &str, new: &str) -> (i32, String, String) {
 /// Run the binary with `--output md` (alias via stdout) and return
 /// (exit_code, stdout, stderr).
 fn run_md_alias_stdout(old: &str, new: &str) -> (i32, String, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm(old))
         .arg(wasm(new))
         .args(["--output", "md"])
@@ -55,7 +55,7 @@ fn run_md_alias_stdout(old: &str, new: &str) -> (i32, String, String) {
 /// Run with `--output md:PATH` and return (exit_code, stdout, stderr,
 /// file_contents).
 fn run_md_alias_file(old: &str, new: &str, path: &PathBuf) -> (i32, String, String, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm(old))
         .arg(wasm(new))
         .arg(format!("--output=md:{}", path.display()))
@@ -148,7 +148,7 @@ fn md_alias_works_without_terminal() {
     // Confirm the command succeeds when stdin/stdout are not a tty, which is
     // the standard condition in CI environments.  The env_remove("TERM")
     // ensures no terminal type is advertised.
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v1.wasm"))
         .args(["--output", "md"])

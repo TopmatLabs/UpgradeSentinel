@@ -10,7 +10,7 @@ use std::process::Command;
 
 #[test]
 fn unknown_print_schema_target_is_rejected_with_the_valid_targets_listed() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(["print-schema", "--target", "bogus"])
         .output()
         .expect("failed to run print-schema");

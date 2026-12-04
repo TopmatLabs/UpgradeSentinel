@@ -11,7 +11,7 @@ fn wasm(name: &str) -> PathBuf {
 }
 
 fn run_with_stdin(args: &[String], stdin_bytes: &[u8]) -> (i32, String, String) {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(args)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 //! Fixture-pair tests for union and error-enum diff coverage.
 
-use soroban_upgrade_safeguard::diff::{compare, Severity};
-use soroban_upgrade_safeguard::report::SafetyReport;
-use soroban_upgrade_safeguard::spec::ContractSpec;
+use upgrade_sentinel::diff::{compare, Severity};
+use upgrade_sentinel::report::SafetyReport;
+use upgrade_sentinel::spec::ContractSpec;
 use stellar_xdr::curr::{
     ScSpecTypeDef, ScSpecUdtErrorEnumCaseV0, ScSpecUdtErrorEnumV0, ScSpecUdtUnionCaseTupleV0,
     ScSpecUdtUnionCaseV0, ScSpecUdtUnionCaseVoidV0, ScSpecUdtUnionV0, StringM, VecM,

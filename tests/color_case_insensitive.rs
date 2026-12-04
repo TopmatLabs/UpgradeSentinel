@@ -20,7 +20,7 @@ fn wasm(name: &str) -> PathBuf {
 /// Compares a fixture against itself: a clean run, so the only thing under test
 /// is whether the `--color` value was accepted.
 fn compare(args: &[&str]) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v1.wasm"))
         .args(args)

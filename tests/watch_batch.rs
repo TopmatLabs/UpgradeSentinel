@@ -43,7 +43,7 @@ impl Drop for ChildGuard {
 }
 
 fn spawn_watch(args: &[&str], status_file: &Path, report_file: &Path) -> ChildGuard {
-    let child = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let child = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(args)
         .arg("--watch")
         .arg("--watch-debounce-ms")

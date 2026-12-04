@@ -18,7 +18,7 @@ fn temp_dir(name: &str) -> std::path::PathBuf {
 fn empty_directories_report_no_wasm_files() {
     let old_dir = temp_dir("empty-scan-old");
     let new_dir = temp_dir("empty-scan-new");
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--old-dir")
         .arg(&old_dir)
         .arg("--new-dir")

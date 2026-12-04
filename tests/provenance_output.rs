@@ -13,7 +13,7 @@ fn wasm(name: &str) -> PathBuf {
 
 #[test]
 fn json_output_contains_provenance() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--format", "json"])
@@ -44,7 +44,7 @@ fn json_output_contains_provenance() {
 
 #[test]
 fn json_output_no_timestamp_suppresses_timestamp() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--format", "json", "--no-timestamp"])
@@ -78,7 +78,7 @@ fn json_output_no_timestamp_suppresses_timestamp() {
 
 #[test]
 fn markdown_output_contains_provenance() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--format", "markdown"])
@@ -103,7 +103,7 @@ fn markdown_output_contains_provenance() {
 
 #[test]
 fn text_output_contains_provenance() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
         .args(["--format", "text"])
@@ -126,7 +126,7 @@ fn text_output_contains_provenance() {
 fn deterministic_json_produces_identical_output() {
     // Run twice with --no-timestamp and verify JSON output is identical
     let run = |strict: bool| -> String {
-        let mut cmd = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"));
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"));
         cmd.args([wasm("v1.wasm"), wasm("v2.wasm")])
             .args(["--format", "json", "--no-timestamp"]);
         if strict {

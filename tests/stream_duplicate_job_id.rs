@@ -42,7 +42,7 @@ fn stream_reports_repeated_job_id_as_duplicate() {
     let id = "repeated-job-id";
     let input = format!("{}\n{}\n", job_line(id, &fixture), job_line(id, &fixture));
 
-    let mut child = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("stream")
         .arg("--input-order")
         .arg("--no-config")

@@ -9,7 +9,7 @@ use std::process::Command;
 
 #[test]
 fn watch_debounce_ms_above_maximum_is_rejected() {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(["--watch-debounce-ms", "60001"])
         .output()
         .expect("failed to run binary");

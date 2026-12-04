@@ -13,7 +13,7 @@ use std::process::Command;
 use ring::{rand::SystemRandom, signature};
 
 fn bin() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
 }
 
 fn wasm(name: &str) -> PathBuf {

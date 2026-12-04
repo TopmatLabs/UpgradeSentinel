@@ -14,7 +14,7 @@ fn wasm(name: &str) -> PathBuf {
 /// Run the binary with `--format markdown` on the given pair and return
 /// (exit code, raw stdout, raw stderr).
 fn run_markdown(old: &str, new: &str) -> (i32, String, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm(old))
         .arg(wasm(new))
         .args(["--format", "markdown"])

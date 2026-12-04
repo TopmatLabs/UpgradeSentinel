@@ -7,8 +7,8 @@
 
 use std::path::PathBuf;
 
-use soroban_upgrade_safeguard::storage_inference::{Durability, StorageInference};
-use soroban_upgrade_safeguard::storage_schema::{
+use upgrade_sentinel::storage_inference::{Durability, StorageInference};
+use upgrade_sentinel::storage_schema::{
     compare_storage_schemas, SchemaMismatch, StorageSchema,
 };
 
@@ -414,7 +414,7 @@ fn namespace_change_is_in_json_output() {
 
 #[test]
 fn cross_schema_findings_apply_to_safety_report() {
-    use soroban_upgrade_safeguard::{compare_wasm_bytes_with_options, CompareOptions};
+    use upgrade_sentinel::{compare_wasm_bytes_with_options, CompareOptions};
 
     let old_wasm =
         std::fs::read(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/wasm/v1.wasm"))
@@ -452,7 +452,7 @@ fn cross_schema_findings_apply_to_safety_report() {
 
 #[test]
 fn namespace_changes_apply_to_safety_report() {
-    use soroban_upgrade_safeguard::{compare_wasm_bytes_with_options, CompareOptions};
+    use upgrade_sentinel::{compare_wasm_bytes_with_options, CompareOptions};
 
     let wasm = std::fs::read(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/wasm/v1.wasm"))
         .expect("read v1.wasm");
@@ -484,8 +484,8 @@ fn namespace_changes_apply_to_safety_report() {
 
 #[test]
 fn durability_change_can_be_suppressed() {
-    use soroban_upgrade_safeguard::suppression::SuppressionConfig;
-    use soroban_upgrade_safeguard::{compare_wasm_bytes_with_options, CompareOptions};
+    use upgrade_sentinel::suppression::SuppressionConfig;
+    use upgrade_sentinel::{compare_wasm_bytes_with_options, CompareOptions};
 
     let wasm = std::fs::read(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/wasm/v1.wasm"))
         .expect("read v1.wasm");

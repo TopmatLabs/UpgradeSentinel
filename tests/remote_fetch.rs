@@ -20,12 +20,12 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use soroban_upgrade_safeguard::error::Error;
-use soroban_upgrade_safeguard::loader::{load_wasm_from_url, sha256_hex};
-use soroban_upgrade_safeguard::metadata_cache::{
+use upgrade_sentinel::error::Error;
+use upgrade_sentinel::loader::{load_wasm_from_url, sha256_hex};
+use upgrade_sentinel::metadata_cache::{
     extract_with_cache, CacheStats, CachedExtractOutcome, MetadataCacheConfig,
 };
-use soroban_upgrade_safeguard::remote::{
+use upgrade_sentinel::remote::{
     fetch_verified, CacheStatus, RemoteFetchConfig, RemoteRef,
 };
 

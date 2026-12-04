@@ -15,7 +15,7 @@
 //!
 //! All tests are hermetic and synthesise version values in-process.
 
-use soroban_upgrade_safeguard::decoder_registry::{
+use upgrade_sentinel::decoder_registry::{
     decode_spec_v0, validate_version_ownership, DecodeOutcome, DecoderEntry, ForwardCompatResult,
     InterfaceVersion, SectionVersionMeta, SpecDecoderRegistry, VersionPredicate,
     SUPPORTED_PROTOCOL_MAX, SUPPORTED_PROTOCOL_MIN,

@@ -9,12 +9,12 @@
 
 use std::path::PathBuf;
 
-use soroban_upgrade_safeguard::diff::compare;
-use soroban_upgrade_safeguard::loader::load_wasm;
-use soroban_upgrade_safeguard::mapper::type_to_string;
-use soroban_upgrade_safeguard::parser::extract_metadata;
-use soroban_upgrade_safeguard::report::SafetyReport;
-use soroban_upgrade_safeguard::spec::ContractSpec;
+use upgrade_sentinel::diff::compare;
+use upgrade_sentinel::loader::load_wasm;
+use upgrade_sentinel::mapper::type_to_string;
+use upgrade_sentinel::parser::extract_metadata;
+use upgrade_sentinel::report::SafetyReport;
+use upgrade_sentinel::spec::ContractSpec;
 
 /// Resolve a test WASM fixture path.
 fn fixture(name: &str) -> PathBuf {
@@ -96,13 +96,13 @@ fn test_unstable_contract_spec_diff() {
     assert_eq!(finding.target(), Some("hello"));
     assert_eq!(
         *finding.severity(),
-        soroban_upgrade_safeguard::diff::Severity::Info
+        upgrade_sentinel::diff::Severity::Info
     );
 }
 
 #[test]
 fn test_unstable_suppression_config_construction() {
-    use soroban_upgrade_safeguard::suppression::{SuppressionConfig, SuppressionRule};
+    use upgrade_sentinel::suppression::{SuppressionConfig, SuppressionRule};
 
     let mut config = SuppressionConfig::default();
 

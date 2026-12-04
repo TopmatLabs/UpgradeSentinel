@@ -14,11 +14,11 @@
 
 use std::path::PathBuf;
 
-use soroban_upgrade_safeguard::wasm_complexity::{
+use upgrade_sentinel::wasm_complexity::{
     evaluate_complexity_budgets, profile_wasm, ComplexityBudgetConfig, ComplexityBudgetEntryFile,
     WasmComplexityDelta, WasmComplexityProfile,
 };
-use soroban_upgrade_safeguard::{compare_wasm_bytes_with_options, CompareOptions};
+use upgrade_sentinel::{compare_wasm_bytes_with_options, CompareOptions};
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

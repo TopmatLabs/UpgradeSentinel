@@ -15,7 +15,7 @@ fn empty_manifest_reports_that_a_comparison_pair_is_required() {
     ));
     fs::write(&manifest, "").expect("create empty manifest");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_soroban-upgrade-safeguard"))
+    let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg("--manifest")
         .arg(&manifest)
         .output()
