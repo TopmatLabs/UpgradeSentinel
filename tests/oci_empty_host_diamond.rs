@@ -10,6 +10,7 @@ fn bin() -> Command {
 #[test]
 fn reject_oci_with_empty_host() {
     let output = bin()
+        .arg("extract")
         .arg("oci:///repo@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")
         .output()
         .expect("failed to run binary");

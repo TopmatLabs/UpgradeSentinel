@@ -10,6 +10,7 @@ fn bin() -> Command {
 #[test]
 fn reject_https_input_with_unsupported_digest() {
     let output = bin()
+        .arg("extract")
         .arg("https://example.org/x.wasm#md5=abc")
         .output()
         .expect("failed to run binary");

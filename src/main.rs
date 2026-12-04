@@ -1230,6 +1230,10 @@ struct ExtractArgs {
     /// entry.
     #[arg(long)]
     compact: bool,
+
+    /// Allow mutable `oci://...:tag` inputs instead of requiring `@sha256:...`.
+    #[arg(long)]
+    allow_oci_tags: bool,
 }
 
 /// `lockfile`: write a committed snapshot of one contract's exported interface.
@@ -1585,15 +1589,21 @@ fn rpc_config(url: &str, headers: &[String], allow_http_local: bool) -> Result<R
 /// Decode one build and emit its interface as JSON, or just its hash.
 fn run_extract(args: &ExtractArgs) -> Result<()> {
     let build = match (&args.wasm, &args.contract_id) {
-        (Some(path), None) => load_wasm_input(
-            path,
-            &RemoteFetchConfig::default(),
-            &OciFetchConfig::default(),
-            false,
-            &|line| {
-                eprintln!("{line}");
-            },
-        )?,
+        (Some(path), None) => {
+            let oci_config = OciFetchConfig {
+                allow_tags: args.allow_oci_tags,
+                ..OciFetchConfig::default()
+            };
+            load_wasm_input(
+                path,
+                &RemoteFetchConfig::default(),
+                &oci_config,
+                false,
+                &|line| {
+                    eprintln!("{line}");
+                },
+            )?
+        }
         (None, Some(contract_id)) => {
             let rpc_url = args
                 .rpc_url
@@ -5104,6 +5114,11 @@ fn run_single(
 
         let mut mc_stats = upgrade_sentinel::metadata_cache::CacheStats::default();
 
+        if old_source.is_none() && args.interface_lockfile.is_none() {
+            validate_wasm_input_ref(&args.wasm_paths[0])?;
+        }
+        validate_wasm_input_ref(new_wasm_path)?;
+
         let new = load_wasm_input(
             new_wasm_path,
             &remote_config,
@@ -5868,6 +5883,18 @@ fn verify_expected_wasm_hash(expected: &str, actual: &str, path: &str) -> Result
 /// This is the single dispatch point shared by the comparison positional
 /// arguments, `extract`, and batch manifest entries, so every WASM input
 /// position gets HTTPS and OCI support uniformly.
+/// Pre-validate remote HTTPS and OCI input syntax before any network fetch.
+fn validate_wasm_input_ref(path: &Path) -> Result<()> {
+    if is_stdin_wasm_path(path) {
+        return Ok(());
+    }
+    let raw = path.to_string_lossy();
+    RemoteRef::parse(&raw).map_err(|e| anyhow::anyhow!(e))?;
+    OciReference::parse(&raw).map_err(|e| anyhow::anyhow!(e))?;
+    Ok(())
+}
+
+/// Load a WASM input from a local file path, `-` (stdin), `https://` URL, or `oci://` reference.
 fn load_wasm_input(
     path: &Path,
     remote_config: &RemoteFetchConfig,

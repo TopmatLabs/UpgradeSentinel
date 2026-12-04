@@ -10,6 +10,7 @@ fn bin() -> Command {
 #[test]
 fn reject_oci_without_repository() {
     let output = bin()
+        .arg("extract")
         .arg("oci://registry.example.com")
         .output()
         .expect("failed to run binary");

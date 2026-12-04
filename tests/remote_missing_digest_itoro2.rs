@@ -10,6 +10,7 @@ fn bin() -> Command {
 #[test]
 fn reject_https_input_without_digest() {
     let output = bin()
+        .arg("extract")
         .arg("https://example.org/x.wasm")
         .output()
         .expect("failed to run binary");
