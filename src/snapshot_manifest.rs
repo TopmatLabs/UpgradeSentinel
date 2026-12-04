@@ -20,7 +20,7 @@
 //!     "network": "Test SDF Network ; September 2015",
 //!     "ledger_sequence": 123456,
 //!     "source": "rpc-sample",
-//!     "generator": "soroban-upgrade-safeguard/0.1.0",
+//!     "generator": "upgrade-sentinel/0.1.0",
 //!     "entry_count": 2,
 //!     "entries": [
 //!       { "index": 0, "durability": "persistent", "instance": true, "key_sha256": "...", "sha256": "..." },
@@ -260,7 +260,7 @@ pub fn build_manifest(
     let generator = inputs
         .generator
         .clone()
-        .unwrap_or_else(|| format!("soroban-upgrade-safeguard/{}", env!("CARGO_PKG_VERSION")));
+        .unwrap_or_else(|| format!("upgrade-sentinel/{}", env!("CARGO_PKG_VERSION")));
 
     let mut manifest = SnapshotManifest {
         version: SNAPSHOT_MANIFEST_VERSION,

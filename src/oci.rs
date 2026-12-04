@@ -1146,7 +1146,7 @@ mod tests {
     #[test]
     fn credentials_for_host_falls_back_to_a_credential_helper() {
         let dir = std::env::temp_dir().join(format!(
-            "safeguard-oci-credhelper-test-{}",
+            "upgrade-sentinel-oci-credhelper-test-{}",
             std::process::id()
         ));
         std::fs::create_dir_all(&dir).unwrap();
@@ -1183,7 +1183,7 @@ mod tests {
     #[test]
     fn cache_round_trips_through_disk() {
         let dir =
-            std::env::temp_dir().join(format!("safeguard-oci-cache-test-{}", std::process::id()));
+            std::env::temp_dir().join(format!("upgrade-sentinel-oci-cache-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
 
         let bytes = b"pretend wasm layer bytes".to_vec();
@@ -1213,7 +1213,7 @@ mod tests {
     #[test]
     fn cache_rejects_a_corrupted_entry() {
         let dir = std::env::temp_dir().join(format!(
-            "safeguard-oci-cache-corrupt-test-{}",
+            "upgrade-sentinel-oci-cache-corrupt-test-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);
@@ -1231,7 +1231,7 @@ mod tests {
     #[test]
     fn clear_cache_removes_directory() {
         let dir = std::env::temp_dir().join(format!(
-            "safeguard-oci-cache-clear-test-{}",
+            "upgrade-sentinel-oci-cache-clear-test-{}",
             std::process::id()
         ));
         std::fs::create_dir_all(dir.join("abc")).unwrap();
@@ -1244,10 +1244,10 @@ mod tests {
 
     #[test]
     fn default_cache_dir_honors_env_var() {
-        std::env::set_var(CACHE_DIR_ENV_VAR, "/tmp/custom-safeguard-oci-cache");
+        std::env::set_var(CACHE_DIR_ENV_VAR, "/tmp/custom-upgrade-sentinel-oci-cache");
         assert_eq!(
             default_cache_dir(),
-            PathBuf::from("/tmp/custom-safeguard-oci-cache")
+            PathBuf::from("/tmp/custom-upgrade-sentinel-oci-cache")
         );
         std::env::remove_var(CACHE_DIR_ENV_VAR);
     }

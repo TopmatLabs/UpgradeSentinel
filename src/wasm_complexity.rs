@@ -39,11 +39,11 @@
 //! gas estimates, runtime profiling data, or execution traces.  A function
 //! that is called a million times at runtime may appear identical to one
 //! that is never called.  Fuel / metering is a separate concern handled by
-//! the Soroban runtime itself.  Budget entries in `.safeguard.toml` should
+//! the Soroban runtime itself.  Budget entries in `.upgradesentinel.toml` should
 //! therefore be calibrated against the static counts the tool actually
 //! reports, not against expected execution cost.
 //!
-//! # Config shape (`.safeguard.toml`)
+//! # Config shape (`.upgradesentinel.toml`)
 //!
 //! ```toml
 //! # Gate on total instruction count growth (global, any severity)
@@ -596,7 +596,7 @@ pub enum ComplexityMetric {
 }
 
 impl ComplexityMetric {
-    /// Parse from the string that appears in `.safeguard.toml`.
+    /// Parse from the string that appears in `.upgradesentinel.toml`.
     pub fn parse(s: &str) -> Result<Self, String> {
         match s {
             "total_instructions" => Ok(ComplexityMetric::TotalInstructions),
@@ -649,7 +649,7 @@ impl ComplexityMetric {
 }
 
 /// One validated complexity budget entry, as parsed from a `[[complexity_budget]]`
-/// table in `.safeguard.toml`.
+/// table in `.upgradesentinel.toml`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ComplexityBudgetEntry {
     /// The metric this entry constrains.

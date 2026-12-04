@@ -68,7 +68,7 @@
 //!   is a follow-up.
 //! - **Limits** ([`merge_limits`]) are merged as a pure, tested function,
 //!   but the main comparison pipeline does not yet thread *any*
-//!   `.safeguard.toml` `[limits]` table into live WASM parsing either
+//!   `.upgradesentinel.toml` `[limits]` table into live WASM parsing either
 //!   (`ResourcePolicy::default()` is used unconditionally outside `lint`) —
 //!   this is a pre-existing gap, not one this feature introduces, and
 //!   fixing it is out of scope here.
@@ -98,7 +98,7 @@ pub const POLICY_BUNDLE_SCHEMA_VERSION: u32 = 1;
 /// report attestation and a policy bundle can never be confused for each
 /// other even though both are DSSE envelopes.
 pub const POLICY_BUNDLE_PAYLOAD_TYPE: &str =
-    "application/vnd.soroban-upgrade-safeguard.policy-bundle+json";
+    "application/vnd.upgrade-sentinel.policy-bundle+json";
 
 /// Documentation for one compatibility rule/category, supplied by the
 /// bundle's governing organization. Never a suppression — it describes

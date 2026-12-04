@@ -2,7 +2,7 @@
 
 //! Central resource policy for bounding untrusted XDR input.
 //!
-//! The safeguard runs as a CI gate and, in RPC mode, decodes WASM fetched for an
+//! UpgradeSentinel runs as a CI gate and, in RPC mode, decodes WASM fetched for an
 //! arbitrary contract ID. That input — the embedded `contractspecv0` /
 //! `contractenvmetav0` sections — is **adversarial**. Without bounds a crafted
 //! section can declare an enormous vector length (multi-gigabyte allocation) or

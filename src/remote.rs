@@ -608,7 +608,7 @@ mod tests {
     #[test]
     fn cache_round_trips_through_disk() {
         let dir = std::env::temp_dir().join(format!(
-            "safeguard-remote-cache-test-{}",
+            "upgrade-sentinel-remote-cache-test-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);
@@ -636,7 +636,7 @@ mod tests {
     #[test]
     fn cache_rejects_corrupted_entry() {
         let dir = std::env::temp_dir().join(format!(
-            "safeguard-remote-cache-corrupt-{}",
+            "upgrade-sentinel-remote-cache-corrupt-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);
@@ -654,7 +654,7 @@ mod tests {
     #[test]
     fn clear_cache_removes_directory() {
         let dir = std::env::temp_dir().join(format!(
-            "safeguard-remote-cache-clear-{}",
+            "upgrade-sentinel-remote-cache-clear-{}",
             std::process::id()
         ));
         std::fs::create_dir_all(dir.join("abc")).unwrap();
@@ -669,10 +669,10 @@ mod tests {
 
     #[test]
     fn default_cache_dir_honors_env_var() {
-        std::env::set_var(CACHE_DIR_ENV_VAR, "/tmp/custom-safeguard-cache");
+        std::env::set_var(CACHE_DIR_ENV_VAR, "/tmp/custom-upgrade-sentinel-cache");
         assert_eq!(
             default_cache_dir(),
-            PathBuf::from("/tmp/custom-safeguard-cache")
+            PathBuf::from("/tmp/custom-upgrade-sentinel-cache")
         );
         std::env::remove_var(CACHE_DIR_ENV_VAR);
     }

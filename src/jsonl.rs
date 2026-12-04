@@ -203,7 +203,7 @@ pub struct StreamConfig {
     pub strict: bool,
     /// Global suppressions to apply unless a job provides its own config.
     pub suppressions: SuppressionConfig,
-    /// Do not load .safeguard.toml automatically.
+    /// Do not load .upgradesentinel.toml automatically.
     pub no_config: bool,
     /// Timeout for remote/OCI downloads per job.
     pub remote_max_bytes: usize,

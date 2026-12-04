@@ -19,7 +19,7 @@
 //! suppression rule keeps matching even if a type's classification later flips.
 //! See [`crate::diff`] and [`crate::suppression`].
 //!
-//! ## Configuration (`[classification]` in `.safeguard.toml`)
+//! ## Configuration (`[classification]` in `.upgradesentinel.toml`)
 //!
 //! ```toml
 //! [classification]

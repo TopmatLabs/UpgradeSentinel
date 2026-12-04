@@ -678,7 +678,7 @@ mod tests {
 
     fn temp_dir_for_test(suffix: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "safeguard-metadata-cache-test-{}-{}",
+            "upgrade-sentinel-metadata-cache-test-{}-{}",
             suffix,
             std::process::id()
         ));

@@ -109,7 +109,7 @@ impl std::fmt::Display for MigrationError {
             ),
             MigrationError::Malformed(err) => write!(
                 f,
-                "not a valid Soroban Upgrade Safeguard JSON report: {err}. \
+                "not a valid UpgradeSentinel JSON report: {err}. \
                  Expected a document produced by `--format json` or a previous \
                  `upgrade-report` run."
             ),
@@ -119,14 +119,14 @@ impl std::fmt::Display for MigrationError {
             MigrationError::UnsupportedFutureVersion { found, supported } => write!(
                 f,
                 "report uses schema version {found}, but this build of \
-                 soroban-upgrade-safeguard {} only understands up to version \
+                 upgrade-sentinel {} only understands up to version \
                  {supported}. Use a newer build to upgrade this report.",
                 env!("CARGO_PKG_VERSION"),
             ),
             MigrationError::NoMigrationPath { from, to } => write!(
                 f,
                 "no migration path from schema version {from} to {to} is \
-                 registered in this build of soroban-upgrade-safeguard {}. \
+                 registered in this build of upgrade-sentinel {}. \
                  This is a gap in the tool's own migration coverage.",
                 env!("CARGO_PKG_VERSION"),
             ),

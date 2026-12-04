@@ -20,7 +20,7 @@
 //! is reported as *migrated* — visibly distinct from *suppressed*. A finding a
 //! migration claims but does not actually cover still fails the gate.
 //!
-//! ## File format (`.safeguard.toml`)
+//! ## File format (`.upgradesentinel.toml`)
 //!
 //! ```toml
 //! [[migration]]
@@ -81,7 +81,7 @@
 //!
 //! ## Batch mode
 //!
-//! A single `.safeguard.toml` may describe several contracts. `contracts = [..]`
+//! A single `.upgradesentinel.toml` may describe several contracts. `contracts = [..]`
 //! scopes a migration to named contracts; a migration with no `contracts` key
 //! applies everywhere.
 

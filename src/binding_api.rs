@@ -65,7 +65,7 @@ pub struct CompareRequest {
     /// `contracts = [..]` in a suppression config shared across several
     /// contracts. `None` matches only migrations with no `contracts` key.
     pub contract: Option<String>,
-    /// Suppression config, as the raw text of a `.safeguard.toml`-shaped
+    /// Suppression config, as the raw text of a `.upgradesentinel.toml`-shaped
     /// document. `None` applies no suppressions.
     pub suppressions_toml: Option<String>,
     /// Storage schema for the old build. Must be supplied together with

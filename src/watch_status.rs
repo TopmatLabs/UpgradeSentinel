@@ -145,7 +145,7 @@ mod tests {
 
     fn unique_path(label: &str) -> PathBuf {
         std::env::temp_dir().join(format!(
-            "safeguard_watch_status_{label}_{}_{}.json",
+            "upgrade_sentinel_watch_status_{label}_{}_{}.json",
             std::process::id(),
             label.len()
         ))

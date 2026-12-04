@@ -45,7 +45,7 @@
 //!
 //! 2. Minimize it to its smallest reproducing form:
 //!    ```bash
-//!    soroban-upgrade-safeguard fuzz-minimize ./crashing_input.bin \
+//!    upgrade-sentinel fuzz-minimize ./crashing_input.bin \
 //!      --kind parser \
 //!      --output-dir fuzz/fixtures
 //!    ```
@@ -969,7 +969,7 @@ mod tests {
         };
 
         let tmp = std::env::temp_dir().join(format!(
-            "safeguard_promote_test_{}",
+            "upgrade_sentinel_promote_test_{}",
             sha256_hex(&bad_input)[..8].to_string()
         ));
         let _ = std::fs::remove_dir_all(&tmp);

@@ -647,7 +647,7 @@ impl ResolvedConfig {
     }
 }
 
-/// The detected operating mode of the safeguard execution.
+/// The detected operating mode of the UpgradeSentinel execution.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum RunMode {

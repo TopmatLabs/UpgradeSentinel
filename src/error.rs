@@ -31,7 +31,7 @@ pub enum ErrorKind {
     UnsupportedDecoderVersion,
 }
 
-/// The canonical error type for the soroban-upgrade-safeguard library.
+/// The canonical error type for the upgrade-sentinel library.
 ///
 /// Every fallible path in the public API returns `Result<T, Error>`, ensuring
 /// that callers can distinguish failure modes programmatically without parsing

@@ -41,7 +41,7 @@ mod tests {
     #[test]
     fn keeps_file_name_and_replaces_directory() {
         assert_eq!(
-            redact_local_path("/home/raymond/secret-repo/target/contract.wasm"),
+            redact_local_path("/home/topmatrixmor2014/secret-repo/target/contract.wasm"),
             "<redacted>/contract.wasm"
         );
     }
@@ -49,7 +49,7 @@ mod tests {
     #[test]
     fn windows_style_path_is_redacted_too() {
         assert_eq!(
-            redact_local_path(r"C:\Users\raymond\project\contract.wasm"),
+            redact_local_path(r"C:\Users\topmatrixmor2014\project\contract.wasm"),
             "<redacted>/contract.wasm"
         );
     }

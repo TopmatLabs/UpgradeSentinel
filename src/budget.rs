@@ -9,7 +9,7 @@
 //! rule" -- evaluated after analysis, without changing how any individual
 //! finding is classified or suppressed.
 //!
-//! ## Config shape (`.safeguard.toml`)
+//! ## Config shape (`.upgradesentinel.toml`)
 //!
 //! ```toml
 //! [[budget]]

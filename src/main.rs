@@ -951,7 +951,7 @@ enum Command {
     Init(InitArgs),
     /// Create a signed DSSE in-toto attestation for a saved analysis report
     Attest(AttestArgs),
-    /// Verify a safeguard DSSE attestation and all referenced artifacts offline
+    /// Verify an UpgradeSentinel DSSE attestation and all referenced artifacts offline
     VerifyAttestation(VerifyAttestationArgs),
     /// Streaming JSON Lines batch mode: one job per line on stdin, one result per line on stdout
     ///
@@ -1533,7 +1533,7 @@ struct PrintSchemaArgs {
     #[arg(long, value_enum, default_value_t = SchemaTarget::Report)]
     target: SchemaTarget,
 
-    /// Shorthand to print the safeguard configuration schema (`--target config`).
+    /// Shorthand to print the UpgradeSentinel configuration schema (`--target config`).
     #[arg(long)]
     config: bool,
 
@@ -7624,7 +7624,7 @@ mod ancestor_config_tests {
     /// takes its starting point as a plain argument).
     fn scratch(name: &str) -> PathBuf {
         let path = std::env::temp_dir().join(format!(
-            "safeguard-ancestor-config-test-{name}-{}",
+            "upgrade-sentinel-ancestor-config-test-{name}-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&path);
@@ -7738,7 +7738,7 @@ mod tests {
     /// A fresh scratch directory for one test, under the OS temp dir.
     fn scratch(name: &str) -> PathBuf {
         let path =
-            std::env::temp_dir().join(format!("safeguard-main-test-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("upgrade-sentinel-main-test-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&path);
         std::fs::create_dir_all(&path).expect("failed to create scratch dir");
         path

@@ -100,7 +100,7 @@ impl std::fmt::Display for RenderError {
         match self {
             RenderError::Malformed(err) => write!(
                 f,
-                "not a valid Soroban Upgrade Safeguard JSON report: {err}. \
+                "not a valid UpgradeSentinel JSON report: {err}. \
                  Expected a document produced by `--format json`."
             ),
             RenderError::EmptyInput => write!(
@@ -114,7 +114,7 @@ impl std::fmt::Display for RenderError {
             } => write!(
                 f,
                 "report uses schema version {found}, but this build of \
-                 soroban-upgrade-safeguard {} only understands version \
+                 upgrade-sentinel {} only understands version \
                  {supported}. The report was written by tool version {tool_version}. \
                  Re-run the comparison with this build, or use a build that \
                  supports schema version {found}.",
@@ -428,7 +428,7 @@ impl RenderableReport {
         block.push_str(&format!(
             "- **Tool**: {}\n",
             markdown_code_span(&format!(
-                "soroban-upgrade-safeguard v{}",
+                "upgrade-sentinel v{}",
                 self.provenance.tool_version
             ))
         ));
@@ -1392,7 +1392,7 @@ impl RenderableReport {
             }
         }
         output.push_str(&format!(
-            "Soroban Upgrade Safeguard: {}\n",
+            "UpgradeSentinel: {}\n",
             if self.is_safe { "PASSED" } else { "FAILED" }
         ));
         output
@@ -1832,7 +1832,7 @@ mod tests {
 
         let markdown = renderable.to_markdown();
         assert!(markdown.contains("###### Provenance"));
-        assert!(markdown.contains("soroban-upgrade-safeguard v0.1.0"));
+        assert!(markdown.contains("upgrade-sentinel v0.1.0"));
         assert!(markdown.contains("2024-01-15T10:30:00Z"));
     }
 

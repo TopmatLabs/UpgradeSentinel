@@ -58,7 +58,7 @@ pub struct CreateOptions {
 }
 
 fn default_generator() -> String {
-    format!("soroban-upgrade-safeguard/{}", env!("CARGO_PKG_VERSION"))
+    format!("upgrade-sentinel/{}", env!("CARGO_PKG_VERSION"))
 }
 
 pub fn sha256_hex(bytes: &[u8]) -> String {
