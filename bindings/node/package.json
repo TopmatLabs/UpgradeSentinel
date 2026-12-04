@@ -16,7 +16,7 @@
   "scripts": {
     "build": "napi build --release",
     "build:debug": "napi build",
-    "test": "node --test __test__"
+    "test": "node --test __test__/parity.test.js"
   },
   "devDependencies": {
     "@napi-rs/cli": "^2"

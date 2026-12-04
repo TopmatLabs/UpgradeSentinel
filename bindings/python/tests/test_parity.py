@@ -21,7 +21,8 @@ import pytest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 WASM_DIR = REPO_ROOT / "tests" / "wasm"
-CLI_BIN = REPO_ROOT / "target" / "debug" / "upgrade-sentinel"
+CLI_NAME = "upgrade-sentinel.exe" if sys.platform == "win32" else "upgrade-sentinel"
+CLI_BIN = REPO_ROOT / "target" / "debug" / CLI_NAME
 
 
 def _run_cli(old: pathlib.Path, new: pathlib.Path) -> dict:
@@ -29,8 +30,10 @@ def _run_cli(old: pathlib.Path, new: pathlib.Path) -> dict:
         [str(CLI_BIN), str(old), str(new), "--format", "json", "--no-color"],
         capture_output=True,
         text=True,
-        check=True,
+        check=False,
     )
+    if result.returncode not in (0, 1):
+        result.check_returncode()
     return json.loads(result.stdout)
 
 

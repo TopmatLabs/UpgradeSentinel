@@ -20,14 +20,22 @@ const { execFileSync } = require('node:child_process');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
 const WASM_DIR = path.join(REPO_ROOT, 'tests', 'wasm');
-const CLI_BIN = path.join(REPO_ROOT, 'target', 'debug', 'upgrade-sentinel');
+const CLI_NAME = process.platform === 'win32' ? 'upgrade-sentinel.exe' : 'upgrade-sentinel';
+const CLI_BIN = path.join(REPO_ROOT, 'target', 'debug', CLI_NAME);
 const NATIVE_ADDON = path.join(__dirname, '..', 'upgrade_sentinel.node');
 
 function runCli(oldPath, newPath) {
-  const stdout = execFileSync(CLI_BIN, [oldPath, newPath, '--format', 'json', '--no-color'], {
-    encoding: 'utf8',
-  });
-  return JSON.parse(stdout);
+  try {
+    const stdout = execFileSync(CLI_BIN, [oldPath, newPath, '--format', 'json', '--no-color'], {
+      encoding: 'utf8',
+    });
+    return JSON.parse(stdout);
+  } catch (err) {
+    if (err.status === 1 && err.stdout) {
+      return JSON.parse(err.stdout);
+    }
+    throw err;
+  }
 }
 
 test('compareBytes matches the CLI JSON report', { skip: !fs.existsSync(CLI_BIN) || !fs.existsSync(NATIVE_ADDON) }, () => {
