@@ -1978,6 +1978,7 @@ fn run_doctor(args: &DoctorArgs) -> Result<()> {
 }
 
 /// Render the doctor diagnostic report as human-readable text.
+#[allow(clippy::too_many_arguments)]
 fn render_doctor_text(
     version: &str,
     enabled_features: &[&str],

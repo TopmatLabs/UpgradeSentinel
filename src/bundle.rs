@@ -278,7 +278,8 @@ fn secs_to_ymdhms(mut secs: u64) -> (u32, u32, u32, u32, u32, u32) {
     let mut days = secs;
     let mut y: u32 = 1970;
     loop {
-        let leap = (y.is_multiple_of(4) && !y.is_multiple_of(100)) || y.is_multiple_of(400);
+        #[allow(clippy::manual_is_multiple_of)]
+        let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
         let ydays = if leap { 366 } else { 365 };
         if days < ydays as u64 {
             break;
@@ -286,7 +287,8 @@ fn secs_to_ymdhms(mut secs: u64) -> (u32, u32, u32, u32, u32, u32) {
         days -= ydays as u64;
         y += 1;
     }
-    let leap = (y.is_multiple_of(4) && !y.is_multiple_of(100)) || y.is_multiple_of(400);
+    #[allow(clippy::manual_is_multiple_of)]
+    let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
     let mdays = [
         31u32,
         if leap { 29 } else { 28 },
