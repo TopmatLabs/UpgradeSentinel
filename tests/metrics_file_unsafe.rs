@@ -49,7 +49,7 @@ fn assert_valid_snapshot(path: &Path) {
     );
     let text = std::fs::read_to_string(path).expect("metrics file should be readable");
     assert!(
-        text.contains("soroban_safeguard_pairs_total"),
+        text.contains("upgrade_sentinel_pairs_total"),
         "metrics file is missing the pairs counter: {text}"
     );
     assert!(

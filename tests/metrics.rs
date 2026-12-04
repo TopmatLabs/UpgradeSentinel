@@ -181,11 +181,11 @@ fn openmetrics_output_contains_required_metrics() {
     let text = reg.to_openmetrics_text();
 
     for expected in &[
-        "soroban_safeguard_pairs_total",
-        "soroban_safeguard_pairs_success_total",
-        "soroban_safeguard_pairs_error_total",
-        "soroban_safeguard_cache_lookups_total",
-        "soroban_safeguard_rpc_attempts_total",
+        "upgrade_sentinel_pairs_total",
+        "upgrade_sentinel_pairs_success_total",
+        "upgrade_sentinel_pairs_error_total",
+        "upgrade_sentinel_cache_lookups_total",
+        "upgrade_sentinel_rpc_attempts_total",
     ] {
         assert!(
             text.contains(expected),
@@ -240,7 +240,7 @@ fn finding_cardinality_is_exactly_45() {
     let text = reg.to_openmetrics_text();
     let unique: std::collections::HashSet<&str> = text
         .lines()
-        .filter(|l| l.starts_with("soroban_safeguard_findings_total{"))
+        .filter(|l| l.starts_with("upgrade_sentinel_findings_total{"))
         .collect();
     assert_eq!(
         unique.len(),
@@ -304,7 +304,7 @@ fn write_metrics_file_produces_valid_openmetrics() {
 
     let content = std::fs::read_to_string(&path).expect("file should be readable after write");
     assert!(
-        content.contains("soroban_safeguard_pairs_total"),
+        content.contains("upgrade_sentinel_pairs_total"),
         "output should contain pair counter"
     );
     assert!(content.ends_with("# EOF\n"), "output should end with # EOF");

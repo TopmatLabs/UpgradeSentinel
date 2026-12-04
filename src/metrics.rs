@@ -492,39 +492,39 @@ impl MetricsRegistry {
         // --- pairs ---
         writeln!(
             out,
-            "# HELP soroban_safeguard_pairs Total number of contract-pair analysis attempts in this run."
+            "# HELP upgrade_sentinel_pairs Total number of contract-pair analysis attempts in this run."
         )
         .unwrap();
-        writeln!(out, "# TYPE soroban_safeguard_pairs counter").unwrap();
+        writeln!(out, "# TYPE upgrade_sentinel_pairs counter").unwrap();
         writeln!(
             out,
-            "soroban_safeguard_pairs_total {}",
+            "upgrade_sentinel_pairs_total {}",
             self.pairs_total.get()
         )
         .unwrap();
 
         writeln!(
             out,
-            "# HELP soroban_safeguard_pairs_success Contract-pair analyses that completed without an error."
+            "# HELP upgrade_sentinel_pairs_success Contract-pair analyses that completed without an error."
         )
         .unwrap();
-        writeln!(out, "# TYPE soroban_safeguard_pairs_success counter").unwrap();
+        writeln!(out, "# TYPE upgrade_sentinel_pairs_success counter").unwrap();
         writeln!(
             out,
-            "soroban_safeguard_pairs_success_total {}",
+            "upgrade_sentinel_pairs_success_total {}",
             self.pairs_success.get()
         )
         .unwrap();
 
         writeln!(
             out,
-            "# HELP soroban_safeguard_pairs_error Contract-pair analyses that failed with an internal error."
+            "# HELP upgrade_sentinel_pairs_error Contract-pair analyses that failed with an internal error."
         )
         .unwrap();
-        writeln!(out, "# TYPE soroban_safeguard_pairs_error counter").unwrap();
+        writeln!(out, "# TYPE upgrade_sentinel_pairs_error counter").unwrap();
         writeln!(
             out,
-            "soroban_safeguard_pairs_error_total {}",
+            "upgrade_sentinel_pairs_error_total {}",
             self.pairs_error.get()
         )
         .unwrap();
@@ -532,10 +532,10 @@ impl MetricsRegistry {
         // --- findings ---
         writeln!(
             out,
-            "# HELP soroban_safeguard_findings Finding counts by severity, axis, and outcome. Labels are drawn from closed enumerations; no user data appears as a label value."
+            "# HELP upgrade_sentinel_findings Finding counts by severity, axis, and outcome. Labels are drawn from closed enumerations; no user data appears as a label value."
         )
         .unwrap();
-        writeln!(out, "# TYPE soroban_safeguard_findings counter").unwrap();
+        writeln!(out, "# TYPE upgrade_sentinel_findings counter").unwrap();
         for severity in &[
             SeverityLabel::Critical,
             SeverityLabel::Warning,
@@ -557,7 +557,7 @@ impl MetricsRegistry {
                     if v > 0 {
                         writeln!(
                             out,
-                            "soroban_safeguard_findings_total{{severity=\"{}\",axis=\"{}\",outcome=\"{}\"}} {}",
+                            "upgrade_sentinel_findings_total{{severity=\"{}\",axis=\"{}\",outcome=\"{}\"}} {}",
                             severity.as_str(),
                             axis.as_str(),
                             outcome.as_str(),
@@ -580,17 +580,17 @@ impl MetricsRegistry {
             if metric.count() > 0 {
                 writeln!(
                     out,
-                    "# HELP soroban_safeguard_stage_duration_seconds Cumulative time spent in each pipeline stage."
+                    "# HELP upgrade_sentinel_stage_duration_seconds Cumulative time spent in each pipeline stage."
                 )
                 .unwrap();
                 writeln!(
                     out,
-                    "# TYPE soroban_safeguard_stage_duration_seconds counter"
+                    "# TYPE upgrade_sentinel_stage_duration_seconds counter"
                 )
                 .unwrap();
                 writeln!(
                     out,
-                    "soroban_safeguard_stage_duration_seconds_total{{stage=\"{}\"}} {:.9}",
+                    "upgrade_sentinel_stage_duration_seconds_total{{stage=\"{}\"}} {:.9}",
                     stage.as_str(),
                     metric.total_seconds()
                 )
@@ -600,13 +600,13 @@ impl MetricsRegistry {
         if self.duration_total_seconds.count() > 0 {
             writeln!(
                 out,
-                "# HELP soroban_safeguard_run_duration_seconds Total wall-clock time of the analysis run."
+                "# HELP upgrade_sentinel_run_duration_seconds Total wall-clock time of the analysis run."
             )
             .unwrap();
-            writeln!(out, "# TYPE soroban_safeguard_run_duration_seconds counter").unwrap();
+            writeln!(out, "# TYPE upgrade_sentinel_run_duration_seconds counter").unwrap();
             writeln!(
                 out,
-                "soroban_safeguard_run_duration_seconds_total {:.9}",
+                "upgrade_sentinel_run_duration_seconds_total {:.9}",
                 self.duration_total_seconds.total_seconds()
             )
             .unwrap();
@@ -615,10 +615,10 @@ impl MetricsRegistry {
         // --- cache ---
         writeln!(
             out,
-            "# HELP soroban_safeguard_cache_lookups Metadata-cache lookups by result."
+            "# HELP upgrade_sentinel_cache_lookups Metadata-cache lookups by result."
         )
         .unwrap();
-        writeln!(out, "# TYPE soroban_safeguard_cache_lookups counter").unwrap();
+        writeln!(out, "# TYPE upgrade_sentinel_cache_lookups counter").unwrap();
         for (result, count) in &[
             (CacheResultLabel::Hit, self.cache_hits.get()),
             (CacheResultLabel::Miss, self.cache_misses.get()),
@@ -629,7 +629,7 @@ impl MetricsRegistry {
         ] {
             writeln!(
                 out,
-                "soroban_safeguard_cache_lookups_total{{result=\"{}\"}} {}",
+                "upgrade_sentinel_cache_lookups_total{{result=\"{}\"}} {}",
                 result.as_str(),
                 count
             )
@@ -639,10 +639,10 @@ impl MetricsRegistry {
         // --- RPC ---
         writeln!(
             out,
-            "# HELP soroban_safeguard_rpc_attempts RPC baseline-fetch attempts by result."
+            "# HELP upgrade_sentinel_rpc_attempts RPC baseline-fetch attempts by result."
         )
         .unwrap();
-        writeln!(out, "# TYPE soroban_safeguard_rpc_attempts counter").unwrap();
+        writeln!(out, "# TYPE upgrade_sentinel_rpc_attempts counter").unwrap();
         for (result, count) in &[
             (RpcResultLabel::Success, self.rpc_attempts_success.get()),
             (
@@ -661,7 +661,7 @@ impl MetricsRegistry {
         ] {
             writeln!(
                 out,
-                "soroban_safeguard_rpc_attempts_total{{result=\"{}\"}} {}",
+                "upgrade_sentinel_rpc_attempts_total{{result=\"{}\"}} {}",
                 result.as_str(),
                 count
             )
@@ -672,13 +672,13 @@ impl MetricsRegistry {
         if self.watch_cycles_total.get() > 0 {
             writeln!(
                 out,
-                "# HELP soroban_safeguard_watch_cycles Number of watch-mode re-analysis cycles triggered by filesystem events."
+                "# HELP upgrade_sentinel_watch_cycles Number of watch-mode re-analysis cycles triggered by filesystem events."
             )
             .unwrap();
-            writeln!(out, "# TYPE soroban_safeguard_watch_cycles counter").unwrap();
+            writeln!(out, "# TYPE upgrade_sentinel_watch_cycles counter").unwrap();
             writeln!(
                 out,
-                "soroban_safeguard_watch_cycles_total {}",
+                "upgrade_sentinel_watch_cycles_total {}",
                 self.watch_cycles_total.get()
             )
             .unwrap();
@@ -686,13 +686,13 @@ impl MetricsRegistry {
         if self.resource_limit_hits.get() > 0 {
             writeln!(
                 out,
-                "# HELP soroban_safeguard_resource_limit_hits Number of times a configured resource limit (WASM size, complexity budget) was exceeded."
+                "# HELP upgrade_sentinel_resource_limit_hits Number of times a configured resource limit (WASM size, complexity budget) was exceeded."
             )
             .unwrap();
-            writeln!(out, "# TYPE soroban_safeguard_resource_limit_hits counter").unwrap();
+            writeln!(out, "# TYPE upgrade_sentinel_resource_limit_hits counter").unwrap();
             writeln!(
                 out,
-                "soroban_safeguard_resource_limit_hits_total {}",
+                "upgrade_sentinel_resource_limit_hits_total {}",
                 self.resource_limit_hits.get()
             )
             .unwrap();
@@ -702,19 +702,19 @@ impl MetricsRegistry {
         if self.wasm_bytes_old.get() > 0 || self.wasm_bytes_new.get() > 0 {
             writeln!(
                 out,
-                "# HELP soroban_safeguard_wasm_bytes WASM input size in bytes."
+                "# HELP upgrade_sentinel_wasm_bytes WASM input size in bytes."
             )
             .unwrap();
-            writeln!(out, "# TYPE soroban_safeguard_wasm_bytes gauge").unwrap();
+            writeln!(out, "# TYPE upgrade_sentinel_wasm_bytes gauge").unwrap();
             writeln!(
                 out,
-                "soroban_safeguard_wasm_bytes{{build=\"old\"}} {}",
+                "upgrade_sentinel_wasm_bytes{{build=\"old\"}} {}",
                 self.wasm_bytes_old.get()
             )
             .unwrap();
             writeln!(
                 out,
-                "soroban_safeguard_wasm_bytes{{build=\"new\"}} {}",
+                "upgrade_sentinel_wasm_bytes{{build=\"new\"}} {}",
                 self.wasm_bytes_new.get()
             )
             .unwrap();
@@ -725,10 +725,10 @@ impl MetricsRegistry {
             if let Some(mode) = *guard {
                 writeln!(
                     out,
-                    "# HELP soroban_safeguard_mode Analysis mode for this invocation (gauge, exactly one label value is 1)."
+                    "# HELP upgrade_sentinel_mode Analysis mode for this invocation (gauge, exactly one label value is 1)."
                 )
                 .unwrap();
-                writeln!(out, "# TYPE soroban_safeguard_mode gauge").unwrap();
+                writeln!(out, "# TYPE upgrade_sentinel_mode gauge").unwrap();
                 for m in &[
                     ModeLabel::Single,
                     ModeLabel::Batch,
@@ -738,7 +738,7 @@ impl MetricsRegistry {
                 ] {
                     writeln!(
                         out,
-                        "soroban_safeguard_mode{{mode=\"{}\"}} {}",
+                        "upgrade_sentinel_mode{{mode=\"{}\"}} {}",
                         m.as_str(),
                         if *m == mode { 1 } else { 0 }
                     )
@@ -858,7 +858,7 @@ mod tests {
         }
         let text = reg.to_openmetrics_text();
         for line in text.lines() {
-            if line.starts_with("soroban_safeguard_findings_total{") {
+            if line.starts_with("upgrade_sentinel_findings_total{") {
                 unique_lines.insert(line.to_string());
             }
         }
@@ -935,7 +935,7 @@ mod tests {
         reg.pairs_total.increment();
         write_metrics_file(&reg, &path).expect("write should succeed");
         let content = fs::read_to_string(&path).expect("file should be readable");
-        assert!(content.contains("soroban_safeguard_pairs_total"));
+        assert!(content.contains("upgrade_sentinel_pairs_total"));
         assert!(content.ends_with("# EOF\n"));
         fs::remove_file(&path).ok();
     }
