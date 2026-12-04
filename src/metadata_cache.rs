@@ -22,7 +22,7 @@
 //!
 //! **Never cached** (depend on a second input or current policy):
 //! - Compatibility `Finding` values — they depend on a pair of WASMs.
-//! - Suppression decisions — they depend on `.safeguard.toml`.
+//! - Suppression decisions — they depend on `.upgradesentinel.toml`.
 //! - Final safety verdicts.
 //!
 //! # Cache identity
@@ -52,8 +52,8 @@
 //! | `--metadata-cache-dir <path>` | Override the default cache directory |
 //! | `--metadata-cache-stats` | Print hit/miss/invalidation counts to stderr |
 //!
-//! The default cache directory is `$TMPDIR/soroban-upgrade-safeguard/metadata-cache/`
-//! or the path in `SOROBAN_SAFEGUARD_METADATA_CACHE` if set.
+//! The default cache directory is `$TMPDIR/upgrade-sentinel/metadata-cache/`
+//! or the path in `UPGRADE_SENTINEL_METADATA_CACHE` if set.
 
 use std::path::{Path, PathBuf};
 
@@ -75,7 +75,7 @@ pub const CACHE_SCHEMA_VERSION: u32 = 1;
 pub const TOOL_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Environment variable that overrides the default metadata cache directory.
-pub const CACHE_DIR_ENV_VAR: &str = "SOROBAN_SAFEGUARD_METADATA_CACHE";
+pub const CACHE_DIR_ENV_VAR: &str = "UPGRADE_SENTINEL_METADATA_CACHE";
 
 // ---------------------------------------------------------------------------
 // Cache identity
@@ -269,7 +269,7 @@ pub fn default_cache_dir() -> PathBuf {
         }
     }
     std::env::temp_dir()
-        .join("soroban-upgrade-safeguard")
+        .join("upgrade-sentinel")
         .join("metadata-cache")
 }
 
@@ -857,7 +857,7 @@ mod tests {
         let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         std::env::remove_var(CACHE_DIR_ENV_VAR);
         let dir = default_cache_dir();
-        assert!(dir.to_string_lossy().contains("soroban-upgrade-safeguard"));
+        assert!(dir.to_string_lossy().contains("upgrade-sentinel"));
         assert!(dir.to_string_lossy().contains("metadata-cache"));
     }
 

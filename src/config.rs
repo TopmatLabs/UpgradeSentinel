@@ -26,10 +26,10 @@ pub enum OutputFormat {
     version,
     about,
     long_about = None,
-    override_usage = "soroban-upgrade-safeguard <OLD_WASM> <NEW_WASM> [OPTIONS]\n       \
-                      soroban-upgrade-safeguard --contract-id <ID> --rpc-url <URL> <NEW_WASM> [OPTIONS]\n       \
-                      soroban-upgrade-safeguard --manifest <MANIFEST_PATH> [OPTIONS]\n       \
-                      soroban-upgrade-safeguard --old-dir <OLD_DIR> --new-dir <NEW_DIR> [OPTIONS]"
+    override_usage = "upgrade-sentinel <OLD_WASM> <NEW_WASM> [OPTIONS]\n       \
+                      upgrade-sentinel --contract-id <ID> --rpc-url <URL> <NEW_WASM> [OPTIONS]\n       \
+                      upgrade-sentinel --manifest <MANIFEST_PATH> [OPTIONS]\n       \
+                      upgrade-sentinel --old-dir <OLD_DIR> --new-dir <NEW_DIR> [OPTIONS]"
 )]
 pub struct Args {
     /// WASM paths: <OLD_WASM> <NEW_WASM> in local mode, or just <NEW_WASM> in RPC mode
@@ -49,7 +49,7 @@ pub struct Args {
     pub rpc_url: Option<String>,
 
     /// Path to a suppression config acknowledging known, intentional breaking
-    /// changes. When omitted, `.safeguard.toml` in the current directory is
+    /// changes. When omitted, `.upgradesentinel.toml` in the current directory is
     /// used if present; otherwise no suppressions are applied.
     #[arg(long, value_name = "CONFIG")]
     pub config: Option<PathBuf>,
@@ -182,7 +182,7 @@ pub struct FileConfig {
     /// Field-for-field with [`PolicyConfig`]; see [`crate::profile`].
     #[serde(default)]
     pub gating: PolicyOverrides,
-    /// Profile selected when `--profile` and `SAFEGUARD_PROFILE` are both
+    /// Profile selected when `--profile` and `UPGRADE_SENTINEL_PROFILE` are both
     /// absent.
     #[serde(default)]
     pub default_profile: Option<String>,
@@ -316,19 +316,19 @@ impl ResolvedConfig {
         let contract_id = args
             .contract_id
             .clone()
-            .or_else(|| env_string("SAFEGUARD_CONTRACT_ID"))
+            .or_else(|| env_string("UPGRADE_SENTINEL_CONTRACT_ID"))
             .or_else(|| file_config.as_ref().and_then(|fc| fc.contract_id.clone()));
 
         let rpc_url = args
             .rpc_url
             .clone()
-            .or_else(|| env_string("SAFEGUARD_RPC_URL"))
+            .or_else(|| env_string("UPGRADE_SENTINEL_RPC_URL"))
             .or_else(|| file_config.as_ref().and_then(|fc| fc.rpc_url.clone()));
 
         let manifest = args
             .manifest
             .clone()
-            .or_else(|| env_path("SAFEGUARD_MANIFEST"))
+            .or_else(|| env_path("UPGRADE_SENTINEL_MANIFEST"))
             .or_else(|| {
                 file_config
                     .as_ref()
@@ -339,7 +339,7 @@ impl ResolvedConfig {
         let old_dir = args
             .old_dir
             .clone()
-            .or_else(|| env_path("SAFEGUARD_OLD_DIR"))
+            .or_else(|| env_path("UPGRADE_SENTINEL_OLD_DIR"))
             .or_else(|| {
                 file_config
                     .as_ref()
@@ -350,7 +350,7 @@ impl ResolvedConfig {
         let new_dir = args
             .new_dir
             .clone()
-            .or_else(|| env_path("SAFEGUARD_NEW_DIR"))
+            .or_else(|| env_path("UPGRADE_SENTINEL_NEW_DIR"))
             .or_else(|| {
                 file_config
                     .as_ref()
@@ -360,7 +360,7 @@ impl ResolvedConfig {
 
         let wasm_paths = if !args.wasm_paths.is_empty() {
             args.wasm_paths.clone()
-        } else if let Some(paths) = env_path_list("SAFEGUARD_WASM_PATHS") {
+        } else if let Some(paths) = env_path_list("UPGRADE_SENTINEL_WASM_PATHS") {
             paths
         } else if let Some(fc) = &file_config {
             fc.wasm_paths
@@ -373,14 +373,14 @@ impl ResolvedConfig {
             Vec::new()
         };
 
-        // Profile selection: `--profile` > `SAFEGUARD_PROFILE` > `default_profile`
+        // Profile selection: `--profile` > `UPGRADE_SENTINEL_PROFILE` > `default_profile`
         // in the file. Selecting a name that isn't declared, an inheritance
         // cycle, or a chain deeper than `profile::MAX_PROFILE_DEPTH` is a
         // hard error (see `crate::profile`).
         let selected_profile = args
             .profile
             .clone()
-            .or_else(|| env_string("SAFEGUARD_PROFILE"))
+            .or_else(|| env_string("UPGRADE_SENTINEL_PROFILE"))
             .or_else(|| {
                 file_config
                     .as_ref()
@@ -406,25 +406,25 @@ impl ResolvedConfig {
         let cli_format = (args.format != OutputFormat::default()).then_some(args.format);
 
         let cli_overrides = profile::CliOverrides {
-            format: cli_format.or_else(|| env_format("SAFEGUARD_FORMAT")),
-            explain: args.explain || env_bool("SAFEGUARD_EXPLAIN").unwrap_or(false),
-            strict: args.strict || env_bool("SAFEGUARD_STRICT").unwrap_or(false),
+            format: cli_format.or_else(|| env_format("UPGRADE_SENTINEL_FORMAT")),
+            explain: args.explain || env_bool("UPGRADE_SENTINEL_EXPLAIN").unwrap_or(false),
+            strict: args.strict || env_bool("UPGRADE_SENTINEL_STRICT").unwrap_or(false),
             no_color: args.no_color
-                || env_bool("SAFEGUARD_NO_COLOR").unwrap_or(false)
+                || env_bool("UPGRADE_SENTINEL_NO_COLOR").unwrap_or(false)
                 || env_bool("NO_COLOR").unwrap_or(false),
-            max_suppressions: env_usize("SAFEGUARD_MAX_SUPPRESSIONS"),
+            max_suppressions: env_usize("UPGRADE_SENTINEL_MAX_SUPPRESSIONS"),
             max_xdr_depth: args
                 .max_xdr_depth
-                .or_else(|| env_u32("SAFEGUARD_MAX_XDR_DEPTH")),
+                .or_else(|| env_u32("UPGRADE_SENTINEL_MAX_XDR_DEPTH")),
             max_xdr_len: args
                 .max_xdr_len
-                .or_else(|| env_usize("SAFEGUARD_MAX_XDR_LEN")),
+                .or_else(|| env_usize("UPGRADE_SENTINEL_MAX_XDR_LEN")),
             max_entries: args
                 .max_entries
-                .or_else(|| env_usize("SAFEGUARD_MAX_ENTRIES")),
+                .or_else(|| env_usize("UPGRADE_SENTINEL_MAX_ENTRIES")),
             max_walk_depth: args
                 .max_walk_depth
-                .or_else(|| env_usize("SAFEGUARD_MAX_WALK_DEPTH")),
+                .or_else(|| env_usize("UPGRADE_SENTINEL_MAX_WALK_DEPTH")),
         };
 
         let empty_profiles = BTreeMap::new();
@@ -483,7 +483,7 @@ impl ResolvedConfig {
             }
         }
         suppressions.max_suppressions = resolved_profile.max_suppressions.value;
-        if let Some(v) = env_bool("SAFEGUARD_ALLOW_TARGETLESS") {
+        if let Some(v) = env_bool("UPGRADE_SENTINEL_ALLOW_TARGETLESS") {
             suppressions.allow_targetless = Some(v);
         }
 
@@ -499,7 +499,7 @@ impl ResolvedConfig {
         let lineage_store = args
             .lineage_store
             .clone()
-            .or_else(|| env_path("SAFEGUARD_LINEAGE_STORE"))
+            .or_else(|| env_path("UPGRADE_SENTINEL_LINEAGE_STORE"))
             .or_else(|| {
                 file_config
                     .as_ref()
@@ -510,7 +510,7 @@ impl ResolvedConfig {
         let record_version = args
             .record_version
             .clone()
-            .or_else(|| env_string("SAFEGUARD_RECORD_VERSION"))
+            .or_else(|| env_string("UPGRADE_SENTINEL_RECORD_VERSION"))
             .or_else(|| {
                 file_config
                     .as_ref()
@@ -520,7 +520,7 @@ impl ResolvedConfig {
         let retire_version = args
             .retire_version
             .clone()
-            .or_else(|| env_string("SAFEGUARD_RETIRE_VERSION"))
+            .or_else(|| env_string("UPGRADE_SENTINEL_RETIRE_VERSION"))
             .or_else(|| {
                 file_config
                     .as_ref()
@@ -529,7 +529,7 @@ impl ResolvedConfig {
 
         let max_live_versions = args
             .max_live_versions
-            .or_else(|| env_usize("SAFEGUARD_MAX_LIVE_VERSIONS"))
+            .or_else(|| env_usize("UPGRADE_SENTINEL_MAX_LIVE_VERSIONS"))
             .or_else(|| file_config.as_ref().and_then(|fc| fc.max_live_versions));
 
         // Complexity budgets: validate raw entries from the config file.
@@ -549,7 +549,7 @@ impl ResolvedConfig {
         let build_manifest = args
             .build_manifest
             .clone()
-            .or_else(|| env_path("SAFEGUARD_BUILD_MANIFEST"))
+            .or_else(|| env_path("UPGRADE_SENTINEL_BUILD_MANIFEST"))
             .or_else(|| {
                 file_config
                     .as_ref()
@@ -621,7 +621,7 @@ impl ResolvedConfig {
                 2 => anyhow::bail!("When using --contract-id, provide only the NEW_WASM path as a positional argument"),
                 _ => anyhow::bail!(
                     "Expected exactly 1 positional WASM path when using --contract-id.\n\n\
-                     Usage: soroban-upgrade-safeguard --contract-id <ID> --rpc-url <URL> <NEW_WASM>"
+                     Usage: upgrade-sentinel --contract-id <ID> --rpc-url <URL> <NEW_WASM>"
                 ),
             }
         } else {
@@ -631,16 +631,16 @@ impl ResolvedConfig {
                 1 => anyhow::bail!(
                     "Missing OLD_WASM path. Provide two WASM files, or use --contract-id and --rpc-url \
                      to fetch the old contract from chain.\n\n\
-                     Usage: soroban-upgrade-safeguard <OLD_WASM> <NEW_WASM>\n       \
-                     soroban-upgrade-safeguard --contract-id <ID> --rpc-url <URL> <NEW_WASM>"
+                     Usage: upgrade-sentinel <OLD_WASM> <NEW_WASM>\n       \
+                     upgrade-sentinel --contract-id <ID> --rpc-url <URL> <NEW_WASM>"
                 ),
                 _ => anyhow::bail!(
                     "Expected 2 WASM path arguments.\n\n\
-                     Usage: soroban-upgrade-safeguard <OLD_WASM> <NEW_WASM>\n       \
-                     soroban-upgrade-safeguard --contract-id <ID> --rpc-url <URL> <NEW_WASM>\n\n\
+                     Usage: upgrade-sentinel <OLD_WASM> <NEW_WASM>\n       \
+                     upgrade-sentinel --contract-id <ID> --rpc-url <URL> <NEW_WASM>\n\n\
                      Or use batch mode:\n       \
-                     soroban-upgrade-safeguard --manifest <MANIFEST_PATH>\n       \
-                     soroban-upgrade-safeguard --old-dir <OLD_DIR> --new-dir <NEW_DIR>"
+                     upgrade-sentinel --manifest <MANIFEST_PATH>\n       \
+                     upgrade-sentinel --old-dir <OLD_DIR> --new-dir <NEW_DIR>"
                 ),
             }
         }

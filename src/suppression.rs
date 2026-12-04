@@ -18,7 +18,7 @@
 //! interface break a caller must absorb, an environment change, a removal
 //! nothing stored — not as the routine response to a breaking change.
 //!
-//! ## File format (`.safeguard.toml`)
+//! ## File format (`.upgradesentinel.toml`)
 //!
 //! ```toml
 //! # Each [[suppress]] entry acknowledges exactly one reviewed finding.
@@ -84,7 +84,7 @@ use crate::diff::{classify_finding_axes, CompatibilityAxis, Finding};
 use crate::error::Error;
 
 /// The default config file name looked up in the current working directory.
-pub const DEFAULT_CONFIG_FILE: &str = ".safeguard.toml";
+pub const DEFAULT_CONFIG_FILE: &str = ".upgradesentinel.toml";
 
 /// Gating policy configuration for compatibility axes.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, schemars::JsonSchema)]
@@ -470,7 +470,7 @@ impl SuppressionConfig {
     ///
     /// Enforces the `[require_reason]` policy (if any) as a hard error here,
     /// rather than only in [`Self::validate`], so every loading path —
-    /// `--config`, `SOROBAN_SAFEGUARD_CONFIG`, the auto-discovered default,
+    /// `--config`, `UPGRADE_SENTINEL_CONFIG`, the auto-discovered default,
     /// and batch/manifest mode alike — rejects an unreasoned suppression on
     /// a normal run, not only under `--validate-config`.
     pub fn from_toml_str(contents: &str) -> Result<Self, Error> {
@@ -555,7 +555,7 @@ impl SuppressionConfig {
     /// [`Self::load_from_path`]); this second pass catches rules that parse but
     /// can never match anything — most usefully a rule naming a `category` the
     /// tool never emits, which would otherwise silently never fire. It needs no
-    /// WASM inputs, so a team can check a `.safeguard.toml` in isolation.
+    /// WASM inputs, so a team can check a `.upgradesentinel.toml` in isolation.
     pub fn validate(&self) -> ConfigValidation {
         let unknown_categories = self
             .rules

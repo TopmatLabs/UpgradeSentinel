@@ -17,7 +17,7 @@
 //! aborting.
 //!
 //! Limits are configurable in two coordinated ways (flags override file override
-//! defaults): a `[limits]` table in `.safeguard.toml` (see [`LimitsConfig`]) for
+//! defaults): a `[limits]` table in `.upgradesentinel.toml` (see [`LimitsConfig`]) for
 //! committed CI policy, and `--max-*` CLI flags for ad-hoc runs.
 
 use std::fmt;
@@ -187,7 +187,7 @@ impl LimitError {
     }
 }
 
-/// The `[limits]` table parsed from `.safeguard.toml`.
+/// The `[limits]` table parsed from `.upgradesentinel.toml`.
 ///
 /// Every field is optional; an omitted field keeps the compiled-in default. This
 /// mirrors [`crate::suppression::SuppressionConfig`] so a repo can commit both a
@@ -209,7 +209,7 @@ pub struct LimitsConfig {
     pub max_walk_depth: Option<usize>,
 }
 
-/// The top-level shape of `.safeguard.toml` as far as limits are concerned.
+/// The top-level shape of `.upgradesentinel.toml` as far as limits are concerned.
 ///
 /// The file also holds `[[suppress]]` rules (parsed independently by
 /// [`crate::suppression`]); this view only reads the optional `[limits]` table

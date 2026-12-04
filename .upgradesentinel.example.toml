@@ -1,6 +1,6 @@
-# Example suppression config for Soroban Upgrade Safeguard.
+# Example suppression config for UpgradeSentinel.
 #
-# Copy this to `.safeguard.toml` in your repo root (or pass it explicitly with
+# Copy this to `.upgradesentinel.toml` in your repo root (or pass it explicitly with
 # `--config`) to acknowledge known, intentional breaking changes so they no
 # longer fail the run. Suppressed findings are still shown in the report,
 # clearly marked, so the acknowledgement stays auditable.
@@ -48,7 +48,7 @@ reason   = "Re-init is intentional and gated behind the migration admin call."
 # one file instead of duplicating suppressions across three.
 #
 # Select one with `--profile <name>`, or set `default_profile` below so a
-# bare invocation picks one up. `--profile` and `SAFEGUARD_PROFILE` both win
+# bare invocation picks one up. `--profile` and `UPGRADE_SENTINEL_PROFILE` both win
 # over `default_profile`. See `docs/named_policy_profiles.md` for the full
 # precedence rules and provenance format.
 #

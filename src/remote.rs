@@ -83,7 +83,7 @@ pub const DEFAULT_MAX_REDIRECTS: u32 = 5;
 
 /// Environment variable that overrides the default remote-artifact cache
 /// directory when [`RemoteFetchConfig::cache_dir`] is not set explicitly.
-pub const CACHE_DIR_ENV_VAR: &str = "SOROBAN_SAFEGUARD_REMOTE_CACHE";
+pub const CACHE_DIR_ENV_VAR: &str = "UPGRADE_SENTINEL_REMOTE_CACHE";
 
 /// A parsed `https://…#sha256=<hex>` reference: a remote artifact together
 /// with the digest it must match after download.
@@ -308,7 +308,7 @@ impl RemoteFetchConfig {
 }
 
 /// The default remote-artifact cache directory: [`CACHE_DIR_ENV_VAR`] if set,
-/// otherwise a `soroban-upgrade-safeguard/remote-cache` directory under the
+/// otherwise a `upgrade-sentinel/remote-cache` directory under the
 /// OS temporary directory.
 #[must_use]
 pub fn default_cache_dir() -> PathBuf {
@@ -318,7 +318,7 @@ pub fn default_cache_dir() -> PathBuf {
         }
     }
     std::env::temp_dir()
-        .join("soroban-upgrade-safeguard")
+        .join("upgrade-sentinel")
         .join("remote-cache")
 }
 

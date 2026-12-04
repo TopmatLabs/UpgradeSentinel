@@ -1,10 +1,10 @@
-# Example named-policy-profiles config for Soroban Upgrade Safeguard.
+# Example named-policy-profiles config for UpgradeSentinel.
 #
 # Demonstrates `[profiles.<name>]`: named policy variants that share one
 # file's suppressions and classification data. See `docs/named_policy_profiles.md`
 # for the schema, precedence rules, and provenance format.
 #
-# Copy this alongside (or merge into) your `.safeguard.toml`, then select a
+# Copy this alongside (or merge into) your `.upgradesentinel.toml`, then select a
 # profile with `--profile <name>` or leave `default_profile` below to pick
 # one up automatically.
 

@@ -519,7 +519,7 @@ pub fn load_wasm_from_stdin(stdin: &mut impl Read) -> Result<WasmModule, Error> 
     if bytes.is_empty() {
         return Err(Error::InvalidInput {
             details: "No bytes were read from stdin ('-'). Expected a WASM binary on stdin; \
-                      pipe one in, e.g. `cat contract.wasm | soroban-upgrade-safeguard - other.wasm`."
+                      pipe one in, e.g. `cat contract.wasm | upgrade-sentinel - other.wasm`."
                 .to_string(),
         });
     }

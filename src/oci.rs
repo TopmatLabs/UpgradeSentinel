@@ -81,7 +81,7 @@ pub const DEFAULT_TIMEOUT_SECS: u64 = 30;
 
 /// Environment variable that overrides the default OCI artifact cache
 /// directory when [`OciFetchConfig::cache_dir`] is not set explicitly.
-pub const CACHE_DIR_ENV_VAR: &str = "SOROBAN_SAFEGUARD_OCI_CACHE";
+pub const CACHE_DIR_ENV_VAR: &str = "UPGRADE_SENTINEL_OCI_CACHE";
 
 /// Documented media type for a Soroban contract WASM layer.
 pub const MEDIA_TYPE_WASM: &str = "application/vnd.soroban.contract.wasm.v1";
@@ -283,7 +283,7 @@ impl OciFetchConfig {
 }
 
 /// The default OCI artifact cache directory: [`CACHE_DIR_ENV_VAR`] if set,
-/// otherwise a `soroban-upgrade-safeguard/oci-cache` directory under the OS
+/// otherwise a `upgrade-sentinel/oci-cache` directory under the OS
 /// temporary directory.
 #[must_use]
 pub fn default_cache_dir() -> PathBuf {
@@ -293,7 +293,7 @@ pub fn default_cache_dir() -> PathBuf {
         }
     }
     std::env::temp_dir()
-        .join("soroban-upgrade-safeguard")
+        .join("upgrade-sentinel")
         .join("oci-cache")
 }
 

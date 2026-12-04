@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! Named policy profiles for `.safeguard.toml`.
+//! Named policy profiles for `.upgradesentinel.toml`.
 //!
 //! One repository often needs different policies for local development, pull
 //! requests, release candidates, and emergency validation. Maintaining a
@@ -8,7 +8,7 @@
 //! records and classification data; editing one shared file in place makes a
 //! run hard to reproduce (which policy was actually in effect?).
 //!
-//! Named profiles solve this by letting `.safeguard.toml` declare several
+//! Named profiles solve this by letting `.upgradesentinel.toml` declare several
 //! named policy variants that share one file. A profile controls only the
 //! *policy* settings — gating, severity (`strict`), the suppression budget
 //! (`max_suppressions`), resource limits, and output formatting. Suppression
@@ -40,7 +40,7 @@
 //!
 //! Select a profile with `--profile <NAME>`, or set `default_profile` in the
 //! file so a bare invocation picks one up. `--profile` and the
-//! `SAFEGUARD_PROFILE` environment variable both win over `default_profile`.
+//! `UPGRADE_SENTINEL_PROFILE` environment variable both win over `default_profile`.
 //!
 //! # Precedence
 //!
@@ -203,7 +203,7 @@ pub struct ResolvedLimits {
 /// profile-controlled setting with the layer that produced it.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct ResolvedProfile {
-    /// The profile named on the CLI, via `SAFEGUARD_PROFILE`, or via
+    /// The profile named on the CLI, via `UPGRADE_SENTINEL_PROFILE`, or via
     /// `default_profile` in the file. `None` when nothing selected one.
     pub selected: Option<String>,
     /// The full inheritance chain, root ancestor first, selected profile
@@ -221,7 +221,7 @@ pub struct ResolvedProfile {
 // ── Inputs ───────────────────────────────────────────────────────────────────
 
 /// The profile-controlled settings read from the base configuration (the
-/// fields at the root of `.safeguard.toml`, outside any profile table).
+/// fields at the root of `.upgradesentinel.toml`, outside any profile table).
 #[derive(Debug, Clone, Default)]
 pub struct BaseValues {
     pub format: Option<OutputFormat>,

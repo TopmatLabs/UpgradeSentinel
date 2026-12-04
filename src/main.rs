@@ -42,7 +42,7 @@ mod watch;
 /// `--config` is not passed on the command line. See `--config`'s own help
 /// text. CI systems can set this once instead of repeating `--config` on
 /// every invocation; an explicit `--config` flag always takes precedence.
-const CONFIG_PATH_ENV_VAR: &str = "SOROBAN_SAFEGUARD_CONFIG";
+const CONFIG_PATH_ENV_VAR: &str = "UPGRADE_SENTINEL_CONFIG";
 
 /// Keep narration separate from reports, and diagnostics on stderr.
 #[derive(Clone, Copy)]
@@ -112,9 +112,9 @@ impl DiagnosticLog {
 enum ConfigSource {
     /// Explicit `--config <PATH>`.
     Cli,
-    /// The `SOROBAN_SAFEGUARD_CONFIG` environment variable.
+    /// The `UPGRADE_SENTINEL_CONFIG` environment variable.
     Env,
-    /// Auto-discovered `.safeguard.toml` in the current directory.
+    /// Auto-discovered `.upgradesentinel.toml` in the current directory.
     AutoDiscovered,
     /// Found in an ancestor directory via `--search-parent-config`.
     AncestorSearch,
@@ -143,7 +143,7 @@ fn is_workspace_boundary(dir: &Path) -> bool {
 }
 
 /// Search `start`'s ancestors — not `start` itself, which the plain
-/// auto-discovered-default tier already covers — for `.safeguard.toml`,
+/// auto-discovered-default tier already covers — for `.upgradesentinel.toml`,
 /// stopping at the workspace boundary ([`is_workspace_boundary`]) or the
 /// filesystem root, whichever comes first. Returns every candidate found,
 /// nearest to `start` first; purely lexical (`Path::parent`), so it cannot
@@ -209,8 +209,8 @@ fn resolve_ancestor_config(enabled: bool) -> Result<Option<PathBuf>> {
 }
 
 /// Resolve and load the suppression config: `--config` wins, then the
-/// `SOROBAN_SAFEGUARD_CONFIG` environment variable, then the auto-discovered
-/// `.safeguard.toml` in the current directory, then (with
+/// `UPGRADE_SENTINEL_CONFIG` environment variable, then the auto-discovered
+/// `.upgradesentinel.toml` in the current directory, then (with
 /// `search_parent_config`) an ancestor directory, else no suppressions are
 /// applied. `no_config` bypasses all of it.
 ///
@@ -468,24 +468,24 @@ enum RenderFormat {
     version,
     about,
     long_about = None,
-    override_usage = "soroban-upgrade-safeguard <OLD_WASM> <NEW_WASM> [OPTIONS]\n       \
-                      soroban-upgrade-safeguard --contract-id <ID> --rpc-url <URL> <NEW_WASM> [OPTIONS]\n       \
-                      soroban-upgrade-safeguard --manifest <MANIFEST_PATH> [OPTIONS]\n       \
-                      soroban-upgrade-safeguard --old-dir <OLD_DIR> --new-dir <NEW_DIR> [OPTIONS]\n       \
-                      soroban-upgrade-safeguard extract <WASM> [OPTIONS]\n       \
-                      soroban-upgrade-safeguard lockfile <WASM> --output <PATH> [OPTIONS]\n       \
-                      soroban-upgrade-safeguard render <REPORT_JSON> [OPTIONS]\n       \
-                      soroban-upgrade-safeguard upgrade-report <REPORT_JSON> [OPTIONS]\n       \
-                      soroban-upgrade-safeguard init [OPTIONS]\n       \
-                      soroban-upgrade-safeguard attest <REPORT_JSON> --old-wasm <WASM> --new-wasm <WASM> --private-key <PKCS8_KEY> --key-id <IDENTITY> --output <DSSE_JSON> [OPTIONS]\n       \
-                      soroban-upgrade-safeguard verify-attestation <DSSE_JSON> --trusted-key <ID=PATH> [OPTIONS]\n       \
-                      soroban-upgrade-safeguard stream [OPTIONS]\n       \
-                      soroban-upgrade-safeguard lint <WASM> [OPTIONS]\n       \
-                      soroban-upgrade-safeguard preflight --rpc-url <URL> [OPTIONS]\n       \
-                      soroban-upgrade-safeguard fuzz-minimize <INPUT> [OPTIONS]\n       \
-                      soroban-upgrade-safeguard print-schema [OPTIONS]\n       \
-                      soroban-upgrade-safeguard categories [OPTIONS]\n       \
-                      soroban-upgrade-safeguard doctor [OPTIONS]",
+    override_usage = "upgrade-sentinel <OLD_WASM> <NEW_WASM> [OPTIONS]\n       \
+                      upgrade-sentinel --contract-id <ID> --rpc-url <URL> <NEW_WASM> [OPTIONS]\n       \
+                      upgrade-sentinel --manifest <MANIFEST_PATH> [OPTIONS]\n       \
+                      upgrade-sentinel --old-dir <OLD_DIR> --new-dir <NEW_DIR> [OPTIONS]\n       \
+                      upgrade-sentinel extract <WASM> [OPTIONS]\n       \
+                      upgrade-sentinel lockfile <WASM> --output <PATH> [OPTIONS]\n       \
+                      upgrade-sentinel render <REPORT_JSON> [OPTIONS]\n       \
+                      upgrade-sentinel upgrade-report <REPORT_JSON> [OPTIONS]\n       \
+                      upgrade-sentinel init [OPTIONS]\n       \
+                      upgrade-sentinel attest <REPORT_JSON> --old-wasm <WASM> --new-wasm <WASM> --private-key <PKCS8_KEY> --key-id <IDENTITY> --output <DSSE_JSON> [OPTIONS]\n       \
+                      upgrade-sentinel verify-attestation <DSSE_JSON> --trusted-key <ID=PATH> [OPTIONS]\n       \
+                      upgrade-sentinel stream [OPTIONS]\n       \
+                      upgrade-sentinel lint <WASM> [OPTIONS]\n       \
+                      upgrade-sentinel preflight --rpc-url <URL> [OPTIONS]\n       \
+                      upgrade-sentinel fuzz-minimize <INPUT> [OPTIONS]\n       \
+                      upgrade-sentinel print-schema [OPTIONS]\n       \
+                      upgrade-sentinel categories [OPTIONS]\n       \
+                      upgrade-sentinel doctor [OPTIONS]",
     args_conflicts_with_subcommands = true,
     subcommand_negates_reqs = true,
 )]
@@ -531,21 +531,21 @@ struct Args {
     rpc_allow_id_mismatch: bool,
 
     /// Path to a suppression config acknowledging known, intentional breaking
-    /// changes. When omitted, falls back to the SOROBAN_SAFEGUARD_CONFIG
-    /// environment variable, then to `.safeguard.toml` in the current
+    /// changes. When omitted, falls back to the UPGRADE_SENTINEL_CONFIG
+    /// environment variable, then to `.upgradesentinel.toml` in the current
     /// directory if present, then (with --search-parent-config) an ancestor
     /// directory; otherwise no suppressions are applied.
     #[arg(long, value_name = "CONFIG")]
     config: Option<PathBuf>,
 
-    /// Do not load any suppression config, including SOROBAN_SAFEGUARD_CONFIG,
-    /// the default .safeguard.toml, and --search-parent-config.
+    /// Do not load any suppression config, including UPGRADE_SENTINEL_CONFIG,
+    /// the default .upgradesentinel.toml, and --search-parent-config.
     #[arg(long, conflicts_with = "config")]
     no_config: bool,
 
-    /// When no config resolved from --config, SOROBAN_SAFEGUARD_CONFIG, or
+    /// When no config resolved from --config, UPGRADE_SENTINEL_CONFIG, or
     /// the current directory, search ancestor directories for a
-    /// .safeguard.toml, stopping at the workspace boundary (a directory
+    /// .upgradesentinel.toml, stopping at the workspace boundary (a directory
     /// containing .git) or the filesystem root. Off by default: without
     /// this flag, only the current directory is checked. More than one
     /// candidate along the way is a hard error — pass --config to
@@ -796,7 +796,7 @@ struct Args {
 
     /// Directory used to cache verified `https://` input downloads by digest.
     /// Defaults to a directory under the OS temp dir; see
-    /// `SOROBAN_SAFEGUARD_REMOTE_CACHE`.
+    /// `UPGRADE_SENTINEL_REMOTE_CACHE`.
     #[arg(long, value_name = "DIR")]
     remote_cache_dir: Option<PathBuf>,
 
@@ -824,7 +824,7 @@ struct Args {
 
     /// Directory used to cache verified `oci://` input layers by digest.
     /// Defaults to a directory under the OS temp dir; see
-    /// `SOROBAN_SAFEGUARD_OCI_CACHE`.
+    /// `UPGRADE_SENTINEL_OCI_CACHE`.
     #[arg(long, value_name = "DIR")]
     oci_cache_dir: Option<PathBuf>,
 
@@ -845,8 +845,8 @@ struct Args {
     /// Directory used to cache parsed WASM metadata (decoded XDR, interface
     /// hashes, normalized specs) keyed by the WASM content hash.  Shared
     /// across all input sources (local file, HTTPS, OCI, RPC).
-    /// Defaults to `$TMPDIR/soroban-upgrade-safeguard/metadata-cache/` or the
-    /// `SOROBAN_SAFEGUARD_METADATA_CACHE` environment variable if set.
+    /// Defaults to `$TMPDIR/upgrade-sentinel/metadata-cache/` or the
+    /// `UPGRADE_SENTINEL_METADATA_CACHE` environment variable if set.
     #[arg(long, value_name = "DIR")]
     metadata_cache_dir: Option<PathBuf>,
 
@@ -1163,16 +1163,16 @@ struct StreamArgs {
     #[arg(long)]
     strict: bool,
     /// Do not load a suppression config automatically, including
-    /// SOROBAN_SAFEGUARD_CONFIG, the default .safeguard.toml, and
+    /// UPGRADE_SENTINEL_CONFIG, the default .upgradesentinel.toml, and
     /// --search-parent-config.
     #[arg(long)]
     no_config: bool,
-    /// Path to a suppression config. Falls back to SOROBAN_SAFEGUARD_CONFIG,
-    /// then to `.safeguard.toml` in the current directory if present, then
+    /// Path to a suppression config. Falls back to UPGRADE_SENTINEL_CONFIG,
+    /// then to `.upgradesentinel.toml` in the current directory if present, then
     /// (with --search-parent-config) an ancestor directory.
     #[arg(long, value_name = "CONFIG")]
     config: Option<PathBuf>,
-    /// Search ancestor directories for `.safeguard.toml` when nothing more
+    /// Search ancestor directories for `.upgradesentinel.toml` when nothing more
     /// specific resolved one. See the top-level flag of the same name.
     #[arg(long, conflicts_with = "no_config")]
     search_parent_config: bool,
@@ -1459,8 +1459,8 @@ struct DoctorArgs {
     #[arg(long, value_enum, ignore_case = true, default_value_t = DoctorFormat::Text)]
     format: DoctorFormat,
 
-    /// Path to a suppression config. Falls back to SOROBAN_SAFEGUARD_CONFIG,
-    /// then to `.safeguard.toml` in the current directory if present, then
+    /// Path to a suppression config. Falls back to UPGRADE_SENTINEL_CONFIG,
+    /// then to `.upgradesentinel.toml` in the current directory if present, then
     /// (with --search-parent-config) an ancestor directory.
     #[arg(long, value_name = "CONFIG")]
     config: Option<PathBuf>,
@@ -1469,7 +1469,7 @@ struct DoctorArgs {
     #[arg(long, conflicts_with = "config")]
     no_config: bool,
 
-    /// Search ancestor directories for `.safeguard.toml` when nothing more
+    /// Search ancestor directories for `.upgradesentinel.toml` when nothing more
     /// specific resolved one.
     #[arg(long, conflicts_with = "no_config")]
     search_parent_config: bool,
@@ -1604,13 +1604,13 @@ fn run_extract(args: &ExtractArgs) -> Result<()> {
         }
         (Some(_), Some(_)) => anyhow::bail!(
             "Provide either a WASM path or --contract-id, not both.\n\n\
-             Usage: soroban-upgrade-safeguard extract <WASM>\n       \
-             soroban-upgrade-safeguard extract --contract-id <ID> --rpc-url <URL>"
+             Usage: upgrade-sentinel extract <WASM>\n       \
+             upgrade-sentinel extract --contract-id <ID> --rpc-url <URL>"
         ),
         (None, None) => anyhow::bail!(
             "Missing WASM path.\n\n\
-             Usage: soroban-upgrade-safeguard extract <WASM>\n       \
-             soroban-upgrade-safeguard extract --contract-id <ID> --rpc-url <URL>"
+             Usage: upgrade-sentinel extract <WASM>\n       \
+             upgrade-sentinel extract --contract-id <ID> --rpc-url <URL>"
         ),
     };
 
@@ -1997,7 +1997,7 @@ fn render_doctor_text(
 
     out.push_str(&format!(
         "{}\n",
-        "Soroban Upgrade Safeguard - Environment Report".bold()
+        "UpgradeSentinel - Environment Report".bold()
     ));
     out.push('\n');
 
@@ -2507,13 +2507,13 @@ fn run_lint(args: &LintArgs) -> Result<()> {
         }
         (Some(_), Some(_)) => anyhow::bail!(
             "Provide either a WASM path or --contract-id, not both.\n\n\
-             Usage: soroban-upgrade-safeguard lint <WASM>\n       \
-             soroban-upgrade-safeguard lint --contract-id <ID> --rpc-url <URL>"
+             Usage: upgrade-sentinel lint <WASM>\n       \
+             upgrade-sentinel lint --contract-id <ID> --rpc-url <URL>"
         ),
         (None, None) => anyhow::bail!(
             "Missing WASM path.\n\n\
-             Usage: soroban-upgrade-safeguard lint <WASM>\n       \
-             soroban-upgrade-safeguard lint --contract-id <ID> --rpc-url <URL>"
+             Usage: upgrade-sentinel lint <WASM>\n       \
+             upgrade-sentinel lint --contract-id <ID> --rpc-url <URL>"
         ),
     };
 
@@ -3060,13 +3060,13 @@ fn run_init(args: &InitArgs) -> Result<()> {
         }
         (Some(_), Some(_), Some(_)) => anyhow::bail!(
             "Provide either WASM paths or --contract-id, not both.\n\n\
-             Usage: soroban-upgrade-safeguard init <OLD_WASM> <NEW_WASM>\n       \
-             soroban-upgrade-safeguard init --contract-id <ID> --rpc-url <URL> <NEW_WASM>"
+             Usage: upgrade-sentinel init <OLD_WASM> <NEW_WASM>\n       \
+             upgrade-sentinel init --contract-id <ID> --rpc-url <URL> <NEW_WASM>"
         ),
         _ => anyhow::bail!(
             "Missing WASM paths.\n\n\
-             Usage: soroban-upgrade-safeguard init <OLD_WASM> <NEW_WASM>\n       \
-             soroban-upgrade-safeguard init --contract-id <ID> --rpc-url <URL> <NEW_WASM>"
+             Usage: upgrade-sentinel init <OLD_WASM> <NEW_WASM>\n       \
+             upgrade-sentinel init --contract-id <ID> --rpc-url <URL> <NEW_WASM>"
         ),
     };
 
@@ -3138,7 +3138,7 @@ fn run_init(args: &InitArgs) -> Result<()> {
     // Generate config content
     let mut content = String::new();
     content.push_str("# Auto-generated suppression config\n");
-    content.push_str("# This file was generated by `soroban-upgrade-safeguard init`.\n");
+    content.push_str("# This file was generated by `upgrade-sentinel init`.\n");
     content.push_str("# Each suppression entry requires a reason to be filled in.\n");
     content.push_str("# Remove the '#' to uncomment and activate each suppression.\n\n");
 
@@ -3323,7 +3323,7 @@ fn main() -> Result<()> {
             clap_complete::generate(
                 *shell,
                 &mut command,
-                "soroban-upgrade-safeguard",
+                "upgrade-sentinel",
                 &mut std::io::stdout(),
             );
             return Ok(());
@@ -3695,7 +3695,7 @@ fn run_batch(args: &Args, outputs: &[OutputSpec], progress: &dyn Fn(String)) -> 
     let mut config_cache: std::collections::HashMap<PathBuf, SuppressionConfig> =
         std::collections::HashMap::new();
 
-    progress("🔍 Soroban Upgrade Safeguard (Batch Mode)".to_string());
+    progress("🔍 UpgradeSentinel (Batch Mode)".to_string());
     progress("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━".to_string());
     progress(format!(
         "Loaded {} pair(s) for comparison. {} old-only contract(s) will be flagged.\n",
@@ -4881,7 +4881,7 @@ fn render_batch_summary(
                     output.push_str("::endgroup::\n");
                 }
                 output.push_str(&format!(
-                    "Soroban Upgrade Safeguard: {}\n",
+                    "UpgradeSentinel: {}\n",
                     if overall_safe { "PASSED" } else { "FAILED" }
                 ));
                 output
@@ -4998,21 +4998,21 @@ fn run_single(
             anyhow::bail!(
                 "Missing OLD_WASM path. Provide two WASM files, or use --contract-id and --rpc-url \
                  to fetch the old contract from chain.\n\n\
-                 Usage: soroban-upgrade-safeguard <OLD_WASM> <NEW_WASM>\n       \
-                 soroban-upgrade-safeguard --contract-id <ID> --rpc-url <URL> <NEW_WASM>\n\n\
+                 Usage: upgrade-sentinel <OLD_WASM> <NEW_WASM>\n       \
+                 upgrade-sentinel --contract-id <ID> --rpc-url <URL> <NEW_WASM>\n\n\
                  Or use batch mode:\n       \
-                 soroban-upgrade-safeguard --manifest <MANIFEST_PATH>\n       \
-                 soroban-upgrade-safeguard --old-dir <OLD_DIR> --new-dir <NEW_DIR>"
+                 upgrade-sentinel --manifest <MANIFEST_PATH>\n       \
+                 upgrade-sentinel --old-dir <OLD_DIR> --new-dir <NEW_DIR>"
             );
         }
         _ => {
             anyhow::bail!(
                 "Expected 1 or 2 WASM path arguments.\n\n\
-                 Usage: soroban-upgrade-safeguard <OLD_WASM> <NEW_WASM>\n       \
-                 soroban-upgrade-safeguard --contract-id <ID> --rpc-url <URL> <NEW_WASM>\n\n\
+                 Usage: upgrade-sentinel <OLD_WASM> <NEW_WASM>\n       \
+                 upgrade-sentinel --contract-id <ID> --rpc-url <URL> <NEW_WASM>\n\n\
                  Or use batch mode:\n       \
-                 soroban-upgrade-safeguard --manifest <MANIFEST_PATH>\n       \
-                 soroban-upgrade-safeguard --old-dir <OLD_DIR> --new-dir <NEW_DIR>"
+                 upgrade-sentinel --manifest <MANIFEST_PATH>\n       \
+                 upgrade-sentinel --old-dir <OLD_DIR> --new-dir <NEW_DIR>"
             );
         }
     };
@@ -5073,7 +5073,7 @@ fn run_single(
         let log = DiagnosticLog::new(args, true);
         let cycle_start = std::time::Instant::now();
         let load_start = std::time::Instant::now();
-        progress("🔍 Soroban Upgrade Safeguard".to_string());
+        progress("🔍 UpgradeSentinel".to_string());
         progress("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━".to_string());
 
         if !suppressions.migrations.is_empty() {
@@ -6683,7 +6683,7 @@ fn run_show_config(args: &Args) -> Result<()> {
             None => setting(
                 remote::default_cache_dir().display().to_string(),
                 if remote_cache_env.is_some() {
-                    "env (SOROBAN_SAFEGUARD_REMOTE_CACHE)"
+                    "env (UPGRADE_SENTINEL_REMOTE_CACHE)"
                 } else {
                     "default"
                 },
@@ -6729,7 +6729,7 @@ fn run_show_config(args: &Args) -> Result<()> {
             None => setting(
                 oci::default_cache_dir().display().to_string(),
                 if oci_cache_env.is_some() {
-                    "env (SOROBAN_SAFEGUARD_OCI_CACHE)"
+                    "env (UPGRADE_SENTINEL_OCI_CACHE)"
                 } else {
                     "default"
                 },
@@ -6899,7 +6899,7 @@ fn render_resolved_config_text(value: &serde_json::Value, prefix: &str) -> Strin
 
 /// The command-line layer of the manifest precedence chain.
 ///
-/// The implicit `.safeguard.toml` lookup is passed as `default_config` rather
+/// The implicit `.upgradesentinel.toml` lookup is passed as `default_config` rather
 /// than resolved here, so it lands at the built-in level of the chain and any
 /// manifest naming a config outranks it.
 fn cli_settings(args: &Args) -> Result<manifest::CliSettings> {
@@ -7692,7 +7692,7 @@ mod ancestor_config_tests {
 
     #[test]
     fn find_ancestor_configs_stops_at_the_git_boundary() {
-        // A .safeguard.toml ABOVE the workspace boundary must never surface.
+        // A .upgradesentinel.toml ABOVE the workspace boundary must never surface.
         let outer = scratch("stops-at-boundary");
         let root = outer.join("repo");
         std::fs::create_dir_all(root.join(".git")).unwrap();

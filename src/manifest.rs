@@ -23,7 +23,7 @@
 //! [defaults]
 //! base_dir = "artifacts"
 //! strict   = false
-//! config   = ".safeguard.toml"
+//! config   = ".upgradesentinel.toml"
 //!
 //! [defaults.policy]
 //! gate_event_indexer = false
@@ -48,11 +48,11 @@
 //! **Valued settings** — `config`, `policy.*`, `limits.*` — last writer wins:
 //!
 //! ```text
-//! built-in default  <  SOROBAN_SAFEGUARD_CONFIG  <  CLI flag  <  included defaults  <  root [defaults]  <  pair field
+//! built-in default  <  UPGRADE_SENTINEL_CONFIG  <  CLI flag  <  included defaults  <  root [defaults]  <  pair field
 //! ```
 //!
 //! `config` is the one valued setting with an environment-variable layer:
-//! `SOROBAN_SAFEGUARD_CONFIG` lets a CI system set a config path once instead
+//! `UPGRADE_SENTINEL_CONFIG` lets a CI system set a config path once instead
 //! of repeating `--config` on every invocation, but sits below `--config`
 //! itself so an explicit flag always wins. The CLI (env var included) sits
 //! *below* the manifest deliberately: it is the run-level fallback, and a
@@ -507,7 +507,7 @@ pub enum Origin {
     BuiltIn,
     /// A command-line flag.
     Cli,
-    /// An environment variable (e.g. `SOROBAN_SAFEGUARD_CONFIG`), read
+    /// An environment variable (e.g. `UPGRADE_SENTINEL_CONFIG`), read
     /// because no more specific layer set the value.
     Env,
     /// A manifest file, by path.
@@ -676,13 +676,13 @@ pub struct ResolvedManifest {
 pub struct CliSettings {
     /// `--config`.
     pub config: Option<PathBuf>,
-    /// The `SOROBAN_SAFEGUARD_CONFIG` environment variable, read only when
+    /// The `UPGRADE_SENTINEL_CONFIG` environment variable, read only when
     /// `--config` was not given. Sits above [`Self::default_config`] and
     /// below `--config` and every manifest layer: CI systems can set it once
     /// instead of repeating `--config` on every invocation, but an explicit
     /// flag or a manifest naming its own `config` still wins.
     pub env_config: Option<PathBuf>,
-    /// The implicitly discovered `.safeguard.toml`, when one exists and
+    /// The implicitly discovered `.upgradesentinel.toml`, when one exists and
     /// neither `--config` nor the environment variable named one.
     ///
     /// This sits at the [`Origin::BuiltIn`] level — below `--config`, below
@@ -693,7 +693,7 @@ pub struct CliSettings {
     /// overrides it, which is what a reader of the precedence table would
     /// expect.
     pub default_config: Option<PathBuf>,
-    /// A `.safeguard.toml` found by `--search-parent-config` in an ancestor
+    /// A `.upgradesentinel.toml` found by `--search-parent-config` in an ancestor
     /// of the current directory, when nothing more specific (`--config`, the
     /// environment variable, or [`Self::default_config`]) named one.
     ///
@@ -1791,7 +1791,7 @@ mod tests {
             "root.toml",
             r#"
             [defaults]
-            config = "team.safeguard.toml"
+            config = "team.upgradesentinel.toml"
 
             [[pairs]]
             old = "a_v1.wasm"
@@ -1800,26 +1800,26 @@ mod tests {
             [[pairs]]
             old = "b_v1.wasm"
             new = "b_v2.wasm"
-            config = "b.safeguard.toml"
+            config = "b.upgradesentinel.toml"
             "#,
         );
 
         let cli = CliSettings {
-            config: Some(PathBuf::from("/cli/.safeguard.toml")),
+            config: Some(PathBuf::from("/cli/.upgradesentinel.toml")),
             ..CliSettings::default()
         };
         let resolved = resolve(&root, &cli).unwrap();
         assert_eq!(
             resolved.pairs[0].settings.config.value,
-            Some(dir.join("team.safeguard.toml"))
+            Some(dir.join("team.upgradesentinel.toml"))
         );
         assert_eq!(
             resolved.pairs[1].settings.config.value,
-            Some(dir.join("b.safeguard.toml"))
+            Some(dir.join("b.upgradesentinel.toml"))
         );
 
         let cli = CliSettings {
-            config: Some(PathBuf::from("/cli/.safeguard.toml")),
+            config: Some(PathBuf::from("/cli/.upgradesentinel.toml")),
             no_config: true,
             ..CliSettings::default()
         };
@@ -1841,13 +1841,13 @@ mod tests {
             "#,
         );
         let cli = CliSettings {
-            config: Some(PathBuf::from("/cli/.safeguard.toml")),
+            config: Some(PathBuf::from("/cli/.upgradesentinel.toml")),
             ..CliSettings::default()
         };
         let resolved = resolve(&root, &cli).unwrap();
         assert_eq!(
             resolved.pairs[0].settings.config.value,
-            Some(PathBuf::from("/cli/.safeguard.toml"))
+            Some(PathBuf::from("/cli/.upgradesentinel.toml"))
         );
         assert_eq!(resolved.pairs[0].settings.config.origin, Origin::Cli);
     }
@@ -1866,11 +1866,11 @@ mod tests {
             [[pairs]]
             old = "b_v1.wasm"
             new = "b_v2.wasm"
-            config = "b.safeguard.toml"
+            config = "b.upgradesentinel.toml"
             "#,
         );
         let cli = CliSettings {
-            default_config: Some(PathBuf::from(".safeguard.toml")),
+            default_config: Some(PathBuf::from(".upgradesentinel.toml")),
             ..CliSettings::default()
         };
         let resolved = resolve(&root, &cli).unwrap();
@@ -1878,14 +1878,14 @@ mod tests {
         // Nothing else names a config: the discovered default applies, and says so.
         assert_eq!(
             resolved.pairs[0].settings.config.value,
-            Some(PathBuf::from(".safeguard.toml"))
+            Some(PathBuf::from(".upgradesentinel.toml"))
         );
         assert_eq!(resolved.pairs[0].settings.config.origin, Origin::BuiltIn);
 
         // A pair naming its own config outranks the discovered default.
         assert_eq!(
             resolved.pairs[1].settings.config.value,
-            Some(dir.join("b.safeguard.toml"))
+            Some(dir.join("b.upgradesentinel.toml"))
         );
         assert_eq!(resolved.pairs[1].settings.config.origin, Origin::File(root));
     }
@@ -1903,13 +1903,13 @@ mod tests {
             "#,
         );
         let cli = CliSettings {
-            env_config: Some(PathBuf::from("/env/.safeguard.toml")),
+            env_config: Some(PathBuf::from("/env/.upgradesentinel.toml")),
             ..CliSettings::default()
         };
         let resolved = resolve(&root, &cli).unwrap();
         assert_eq!(
             resolved.pairs[0].settings.config.value,
-            Some(PathBuf::from("/env/.safeguard.toml"))
+            Some(PathBuf::from("/env/.upgradesentinel.toml"))
         );
         assert_eq!(resolved.pairs[0].settings.config.origin, Origin::Env);
     }
@@ -1927,14 +1927,14 @@ mod tests {
             "#,
         );
         let cli = CliSettings {
-            config: Some(PathBuf::from("/cli/.safeguard.toml")),
-            env_config: Some(PathBuf::from("/env/.safeguard.toml")),
+            config: Some(PathBuf::from("/cli/.upgradesentinel.toml")),
+            env_config: Some(PathBuf::from("/env/.upgradesentinel.toml")),
             ..CliSettings::default()
         };
         let resolved = resolve(&root, &cli).unwrap();
         assert_eq!(
             resolved.pairs[0].settings.config.value,
-            Some(PathBuf::from("/cli/.safeguard.toml"))
+            Some(PathBuf::from("/cli/.upgradesentinel.toml"))
         );
         assert_eq!(resolved.pairs[0].settings.config.origin, Origin::Cli);
     }
@@ -1952,14 +1952,14 @@ mod tests {
             "#,
         );
         let cli = CliSettings {
-            env_config: Some(PathBuf::from("/env/.safeguard.toml")),
-            default_config: Some(PathBuf::from(".safeguard.toml")),
+            env_config: Some(PathBuf::from("/env/.upgradesentinel.toml")),
+            default_config: Some(PathBuf::from(".upgradesentinel.toml")),
             ..CliSettings::default()
         };
         let resolved = resolve(&root, &cli).unwrap();
         assert_eq!(
             resolved.pairs[0].settings.config.value,
-            Some(PathBuf::from("/env/.safeguard.toml"))
+            Some(PathBuf::from("/env/.upgradesentinel.toml"))
         );
         assert_eq!(resolved.pairs[0].settings.config.origin, Origin::Env);
     }
@@ -1977,7 +1977,7 @@ mod tests {
             "#,
         );
         let cli = CliSettings {
-            env_config: Some(PathBuf::from("/env/.safeguard.toml")),
+            env_config: Some(PathBuf::from("/env/.upgradesentinel.toml")),
             no_config: true,
             ..CliSettings::default()
         };
@@ -2001,13 +2001,13 @@ mod tests {
             "#,
         );
         let cli = CliSettings {
-            ancestor_config: Some(PathBuf::from("/repo/.safeguard.toml")),
+            ancestor_config: Some(PathBuf::from("/repo/.upgradesentinel.toml")),
             ..CliSettings::default()
         };
         let resolved = resolve(&root, &cli).unwrap();
         assert_eq!(
             resolved.pairs[0].settings.config.value,
-            Some(PathBuf::from("/repo/.safeguard.toml"))
+            Some(PathBuf::from("/repo/.upgradesentinel.toml"))
         );
         assert_eq!(resolved.pairs[0].settings.config.origin, Origin::BuiltIn);
     }
@@ -2025,14 +2025,14 @@ mod tests {
             "#,
         );
         let cli = CliSettings {
-            default_config: Some(PathBuf::from(".safeguard.toml")),
-            ancestor_config: Some(PathBuf::from("/repo/.safeguard.toml")),
+            default_config: Some(PathBuf::from(".upgradesentinel.toml")),
+            ancestor_config: Some(PathBuf::from("/repo/.upgradesentinel.toml")),
             ..CliSettings::default()
         };
         let resolved = resolve(&root, &cli).unwrap();
         assert_eq!(
             resolved.pairs[0].settings.config.value,
-            Some(PathBuf::from(".safeguard.toml")),
+            Some(PathBuf::from(".upgradesentinel.toml")),
             "the current-directory default must win over an ancestor match"
         );
     }
@@ -2050,14 +2050,14 @@ mod tests {
             "#,
         );
         let cli = CliSettings {
-            env_config: Some(PathBuf::from("/env/.safeguard.toml")),
-            ancestor_config: Some(PathBuf::from("/repo/.safeguard.toml")),
+            env_config: Some(PathBuf::from("/env/.upgradesentinel.toml")),
+            ancestor_config: Some(PathBuf::from("/repo/.upgradesentinel.toml")),
             ..CliSettings::default()
         };
         let resolved = resolve(&root, &cli).unwrap();
         assert_eq!(
             resolved.pairs[0].settings.config.value,
-            Some(PathBuf::from("/env/.safeguard.toml"))
+            Some(PathBuf::from("/env/.upgradesentinel.toml"))
         );
         assert_eq!(resolved.pairs[0].settings.config.origin, Origin::Env);
     }
@@ -2075,14 +2075,14 @@ mod tests {
             "#,
         );
         let cli = CliSettings {
-            config: Some(PathBuf::from("/cli/.safeguard.toml")),
-            ancestor_config: Some(PathBuf::from("/repo/.safeguard.toml")),
+            config: Some(PathBuf::from("/cli/.upgradesentinel.toml")),
+            ancestor_config: Some(PathBuf::from("/repo/.upgradesentinel.toml")),
             ..CliSettings::default()
         };
         let resolved = resolve(&root, &cli).unwrap();
         assert_eq!(
             resolved.pairs[0].settings.config.value,
-            Some(PathBuf::from("/cli/.safeguard.toml"))
+            Some(PathBuf::from("/cli/.upgradesentinel.toml"))
         );
         assert_eq!(resolved.pairs[0].settings.config.origin, Origin::Cli);
     }
@@ -2100,7 +2100,7 @@ mod tests {
             "#,
         );
         let cli = CliSettings {
-            ancestor_config: Some(PathBuf::from("/repo/.safeguard.toml")),
+            ancestor_config: Some(PathBuf::from("/repo/.upgradesentinel.toml")),
             no_config: true,
             ..CliSettings::default()
         };
@@ -2118,17 +2118,17 @@ mod tests {
             [[pairs]]
             old    = "a_v1.wasm"
             new    = "a_v2.wasm"
-            config = "team.safeguard.toml"
+            config = "team.upgradesentinel.toml"
             "#,
         );
         let cli = CliSettings {
-            ancestor_config: Some(PathBuf::from("/repo/.safeguard.toml")),
+            ancestor_config: Some(PathBuf::from("/repo/.upgradesentinel.toml")),
             ..CliSettings::default()
         };
         let resolved = resolve(&root, &cli).unwrap();
         assert_eq!(
             resolved.pairs[0].settings.config.value,
-            Some(dir.join("team.safeguard.toml")),
+            Some(dir.join("team.upgradesentinel.toml")),
             "a pair naming its own config is more specific than any CLI-level fallback"
         );
         assert_eq!(resolved.pairs[0].settings.config.origin, Origin::File(root));

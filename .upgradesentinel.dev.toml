@@ -1,10 +1,10 @@
-# Local development profile for Soroban Upgrade Safeguard contributors.
+# Local development profile for UpgradeSentinel contributors.
 #
-# This file is OPT-IN: it is named `.safeguard.dev.toml` (not `.safeguard.toml`)
+# This file is OPT-IN: it is named `.upgradesentinel.dev.toml` (not `.upgradesentinel.toml`)
 # on purpose, so a clean checkout never auto-loads it and CI behavior is never
 # affected by contributor-local choices. Use it by passing
-# `--config .safeguard.dev.toml` explicitly, or by copying it to `.safeguard.toml`
-# on your machine only (`.safeguard.toml` is already gitignore'd).
+# `--config .upgradesentinel.dev.toml` explicitly, or by copying it to `.upgradesentinel.toml`
+# on your machine only (`.upgradesentinel.toml` is already gitignore'd).
 #
 # Goals of this profile:
 #   * Deterministic output suitable for `diff` against golden fixtures.
@@ -16,16 +16,16 @@
 # Examples (run from the repository root):
 #
 #   # Compare the two in-repo v1/v2 test fixtures (the smoke-test pair).
-#   cargo run -- --config .safeguard.dev.toml \
+#   cargo run -- --config .upgradesentinel.dev.toml \
 #       tests/fixtures/v1.wasm tests/fixtures/v2.wasm
 #
 #   # Render the same pair as JSON (e.g. to diff against a stored golden).
-#   cargo run -- --config .safeguard.dev.toml \
+#   cargo run -- --config .upgradesentinel.dev.toml \
 #       --profile pr --format json \
 #       tests/fixtures/v1.wasm tests/fixtures/v2.wasm
 #
 #   # Run the batch manifest declared below (iterates the three fixture pairs).
-#   cargo run -- --config .safeguard.dev.toml --manifest .safeguard.dev.toml
+#   cargo run -- --config .upgradesentinel.dev.toml --manifest .upgradesentinel.dev.toml
 
 strict        = false
 explain       = true
@@ -36,7 +36,7 @@ default_profile = "dev"
 # ─── Batch manifest (contract pairs) ────────────────────────────────────────
 #
 # The config loader also accepts manifest fields at the root of the config
-# file, so `--manifest .safeguard.dev.toml` iterates the three checked-in
+# file, so `--manifest .upgradesentinel.dev.toml` iterates the three checked-in
 # fixture pairs. Each path is resolved against the directory that contains
 # this file (the repo root).
 
