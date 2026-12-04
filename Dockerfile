@@ -22,9 +22,9 @@ RUN mkdir src \
     && touch src/lib.rs
 RUN cargo build --release
 # Remove stub root-crate artifacts so the real binary is always relinked.
-RUN rm -f target/release/soroban-upgrade-safeguard \
-         target/release/deps/soroban_upgrade_safeguard* \
-         target/release/deps/soroban-upgrade-safeguard*
+RUN rm -f target/release/upgrade-sentinel \
+         target/release/deps/upgrade_sentinel* \
+         target/release/deps/upgrade_sentinel*
 
 # ── Application build layer ───────────────────────────────────────────────────
 # Only this layer rebuilds when src/ changes; all dependencies are already
@@ -46,11 +46,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 RUN useradd --no-create-home --shell /bin/false appuser
 
-COPY --from=builder /app/target/release/soroban-upgrade-safeguard /usr/local/bin/soroban-upgrade-safeguard
+COPY --from=builder /app/target/release/upgrade-sentinel /usr/local/bin/upgrade-sentinel
 
-LABEL org.opencontainers.image.title="soroban-upgrade-safeguard" \
+LABEL org.opencontainers.image.title="upgrade-sentinel" \
       org.opencontainers.image.description="Detect breaking changes in Soroban smart contract upgrades"
 
 USER appuser
 
-ENTRYPOINT ["soroban-upgrade-safeguard"]
+ENTRYPOINT ["upgrade-sentinel"]
