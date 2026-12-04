@@ -27,7 +27,7 @@ re-parsed.
 **Never cached** (depend on a second input or current policy):
 
 - Compatibility `Finding` values — they depend on a pair of WASMs.
-- Suppression decisions — they depend on `.safeguard.toml`.
+- Suppression decisions — they depend on `.upgradesentinel.toml`.
 - Final safety verdicts.
 
 ## Cache Identity
@@ -49,8 +49,8 @@ A mismatch on **any** field is treated as a miss, never as an incorrect hit.
 The default cache directory is resolved in this order:
 
 1. `--metadata-cache-dir <DIR>` (explicit CLI override).
-2. `$SOROBAN_SAFEGUARD_METADATA_CACHE` environment variable.
-3. `$TMPDIR/soroban-upgrade-safeguard/metadata-cache/` (OS temp dir default).
+2. `$UPGRADE_SENTINEL_METADATA_CACHE` environment variable.
+3. `$TMPDIR/upgrade-sentinel/metadata-cache/` (OS temp dir default).
 
 All input sources share the same cache directory: local files, `https://`,
 `oci://`, Soroban RPC, batch manifests, and watch mode all read from and
@@ -75,23 +75,23 @@ write to the same location, maximizing hit rates across workflows.
 
 ```sh
 # Run with cache bypassed (always re-decode from scratch)
-soroban-upgrade-safeguard old.wasm new.wasm --no-metadata-cache
+upgrade-sentinel old.wasm new.wasm --no-metadata-cache
 
 # Use a project-local cache directory
-soroban-upgrade-safeguard old.wasm new.wasm --metadata-cache-dir .cache/safeguard
+upgrade-sentinel old.wasm new.wasm --metadata-cache-dir .cache/UpgradeSentinel
 
 # Print cache size and entry list after the run
-soroban-upgrade-safeguard old.wasm new.wasm --metadata-cache-stats
+upgrade-sentinel old.wasm new.wasm --metadata-cache-stats
 
 # Inspect the cache without running an analysis
-soroban-upgrade-safeguard --inspect-metadata-cache
+upgrade-sentinel --inspect-metadata-cache
 
 # Use a custom directory and inspect it
-soroban-upgrade-safeguard --inspect-metadata-cache \
-  --metadata-cache-dir .cache/safeguard
+upgrade-sentinel --inspect-metadata-cache \
+  --metadata-cache-dir .cache/UpgradeSentinel
 
 # Delete the entire cache
-soroban-upgrade-safeguard --clear-metadata-cache
+upgrade-sentinel --clear-metadata-cache
 ```
 
 ## Correctness Guarantees
@@ -113,7 +113,7 @@ soroban-upgrade-safeguard --clear-metadata-cache
 `--metadata-cache-stats` prints a one-line summary to stderr after every run:
 
 ```
-metadata-cache: 3 entries in '/tmp/soroban-upgrade-safeguard/metadata-cache' (18432 bytes total)
+metadata-cache: 3 entries in '/tmp/upgrade-sentinel/metadata-cache' (18432 bytes total)
   [schema=1  tool=0.1.0]  content=a1b2c3d4…  hash=cafebabe…  4096 bytes
   ...
 ```
@@ -136,7 +136,7 @@ useful for auditing the cache before a batch run.
 ## Rust API
 
 ```rust
-use soroban_upgrade_safeguard::metadata_cache::{
+use upgrade_sentinel::metadata_cache::{
     build_entry, clear_cache, default_cache_dir, inspect_entries, lookup, store,
     CacheIdentity, CacheKey, CacheStats, MetadataCacheConfig,
 };
@@ -180,7 +180,7 @@ cargo test --test metadata_cache_tests
 A `CachedMetadata` entry must never contain:
 
 - `Finding` values (depend on a pair of WASMs and comparison policy).
-- Suppression decisions (depend on `.safeguard.toml`).
+- Suppression decisions (depend on `.upgradesentinel.toml`).
 - Final `is_safe` verdicts (depend on all of the above).
 
 These are the properties verified by

@@ -42,20 +42,20 @@ to proceed without one.
 
 ```bash
 # Single comparison: new side is a published artifact.
-soroban-upgrade-safeguard old.wasm \
+upgrade-sentinel old.wasm \
   "https://releases.example.com/v2/contract.wasm#sha256=3b1a2c9e..."
 
 # Both sides from object storage.
-soroban-upgrade-safeguard \
+upgrade-sentinel \
   "https://releases.example.com/v1/contract.wasm#sha256=aabbccdd..." \
   "https://releases.example.com/v2/contract.wasm#sha256=3b1a2c9e..."
 
 # Storage-schema spec from a URL (same syntax).
-soroban-upgrade-safeguard old.wasm new.wasm \
+upgrade-sentinel old.wasm new.wasm \
   --old-storage-schema "https://cdn.example.com/v1/schema.json#sha256=11223344..."
 
 # In a batch manifest, pairs.old / pairs.new accept the same syntax.
-soroban-upgrade-safeguard --manifest pairs.toml
+upgrade-sentinel --manifest pairs.toml
 ```
 
 A manifest entry looks like:
@@ -144,17 +144,17 @@ itself changes when the artifact changes.
 
 **Cache location**, resolved in this order:
 1. `--remote-cache-dir <DIR>` (CLI flag)
-2. `SOROBAN_SAFEGUARD_REMOTE_CACHE` environment variable
-3. `<OS_TEMP_DIR>/soroban-upgrade-safeguard/remote-cache` (default)
+2. `UPGRADE_SENTINEL_REMOTE_CACHE` environment variable
+3. `<OS_TEMP_DIR>/upgrade-sentinel/remote-cache` (default)
 
 **Cache bypass and clearing:**
 
 ```bash
 # Skip reading and writing the cache for one run (download anyway).
-soroban-upgrade-safeguard --no-remote-cache old.wasm "https://...#sha256=..."
+upgrade-sentinel --no-remote-cache old.wasm "https://...#sha256=..."
 
 # Delete the entire cache directory and exit.
-soroban-upgrade-safeguard --clear-remote-cache
+upgrade-sentinel --clear-remote-cache
 ```
 
 `--no-remote-cache` does not delete anything already cached; it only

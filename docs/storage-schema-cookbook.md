@@ -73,7 +73,7 @@ The simplest contract: one instance key holding an `Address`.
 ```
 
 ```bash
-soroban-upgrade-safeguard lint ./contract.wasm --storage-schema ./schema.json
+upgrade-sentinel lint ./contract.wasm --storage-schema ./schema.json
 ```
 
 If the compiled contract's `set_admin` function performs exactly one
@@ -271,7 +271,7 @@ reported as a `Storage Schema Mismatch` Critical finding. By default this
 fails the run the same way any other Critical finding does
 (`policy.gate_storage_layout` defaults to `true`); pass `--strict` to force
 the gate on regardless of policy, or acknowledge a specific mismatch in
-`.safeguard.toml` the same way you would any other finding — see
+`.upgradesentinel.toml` the same way you would any other finding — see
 [Suppressing Known Breaking Changes](documentation.md#suppressing-known-breaking-changes).
 
 ## Recipe 6 — durability and namespace changes across versions
@@ -310,7 +310,7 @@ the old durability are no longer reached, and the new contract starts reading
 ```
 
 ```bash
-soroban-upgrade-safeguard old.wasm new.wasm \
+upgrade-sentinel old.wasm new.wasm \
   --old-storage-schema old.json \
   --new-storage-schema new.json \
   --strict
@@ -328,7 +328,7 @@ The consequence message explains the operational impact:
 To acknowledge the change intentionally:
 
 ```toml
-# .safeguard.toml
+# .upgradesentinel.toml
 [[suppress]]
 category = "Storage Durability Changed"
 target   = "counter (persistent → temporary)"

@@ -4,7 +4,7 @@ Give a watch run a status file and it publishes a small, machine-readable JSON
 document that tells an external supervisor what the watcher is doing right now:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --watch --watch-status-file /var/run/safeguard-status.json
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --watch --watch-status-file /var/run/UpgradeSentinel-status.json
 ```
 
 The flag is available with every form of watch mode — a single pair, a
@@ -273,7 +273,7 @@ while true; do
             echo "completed/errored cycle observed — healthy"
         else
             echo "status unchanged since $LAST_CHANGE — restarting watcher"
-            # kill and relaunch soroban-upgrade-safeguard ... --watch ...
+            # kill and relaunch upgrade-sentinel ... --watch ...
         fi
         LAST_CHANGE=$MOD_TIME
     else

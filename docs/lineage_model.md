@@ -116,7 +116,7 @@ environment-variable equivalents.
 To inspect a store without loading a WASM build:
 
 ```bash
-soroban-upgrade-safeguard --lineage-store lineage.json --list-versions
+upgrade-sentinel --lineage-store lineage.json --list-versions
 ```
 
 See the [Lineage Tracking Walkthrough](lineage-walkthrough.md) for an

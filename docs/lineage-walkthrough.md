@@ -61,7 +61,7 @@ predecessor, so compare it with itself. The run is a clean no-op, and it
 creates the store:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v1.wasm \
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v1.wasm \
   --lineage-store ./lineage.json \
   --record-version v1.0.0
 ```
@@ -77,11 +77,11 @@ against the stored spec, so you don't need to keep `v1.wasm`.
 Compare each release with the one before it and record it:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm \
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm \
   --lineage-store ./lineage.json \
   --record-version v2.0.0
 
-soroban-upgrade-safeguard ./wasm/v2.wasm ./wasm/v3.wasm \
+upgrade-sentinel ./wasm/v2.wasm ./wasm/v3.wasm \
   --lineage-store ./lineage.json \
   --record-version v3.0.0
 ```
@@ -105,7 +105,7 @@ Before you ship `v4`, check it without recording it. Leave out
 `--record-version`, so the store is not changed:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v3.wasm ./wasm/v4.wasm \
+upgrade-sentinel ./wasm/v3.wasm ./wasm/v4.wasm \
   --lineage-store ./lineage.json
 ```
 
@@ -121,7 +121,7 @@ Historical Lineage Break (v1.0.0)
 
 Historical findings count toward the verdict in the same way as direct
 findings. A Critical break fails the run, and so does any Warning under
-`--strict`. `.safeguard.toml` suppression rules match them by the original
+`--strict`. `.upgradesentinel.toml` suppression rules match them by the original
 finding, so you can acknowledge a known historical break in the same way as
 any other break.
 
@@ -138,7 +138,7 @@ without saving anything:
 
 ```bash
 # Preview: v1.0.0 is excluded from this run only; lineage.json is unchanged
-soroban-upgrade-safeguard ./wasm/v3.wasm ./wasm/v4.wasm \
+upgrade-sentinel ./wasm/v3.wasm ./wasm/v4.wasm \
   --lineage-store ./lineage.json \
   --retire-version v1.0.0
 ```
@@ -148,7 +148,7 @@ To make the retirement permanent, ship `v4` in the same invocation. Adding
 and the new entry are saved:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v3.wasm ./wasm/v4.wasm \
+upgrade-sentinel ./wasm/v3.wasm ./wasm/v4.wasm \
   --lineage-store ./lineage.json \
   --retire-version v1.0.0 \
   --record-version v4.0.0
@@ -173,7 +173,7 @@ first and do not count toward `N`:
 
 ```bash
 # Validate v5 against v3.0.0 and v4.0.0 only (v2.0.0 is live but outside the cap)
-soroban-upgrade-safeguard ./wasm/v4.wasm ./wasm/v5.wasm \
+upgrade-sentinel ./wasm/v4.wasm ./wasm/v5.wasm \
   --lineage-store ./lineage.json \
   --max-live-versions 2
 ```
@@ -207,11 +207,11 @@ A typical pipeline validates on every pull request and records on release:
 
 ```bash
 # On every pull request: validate the candidate, never write the store
-soroban-upgrade-safeguard ./baseline.wasm ./target/contract.wasm \
+upgrade-sentinel ./baseline.wasm ./target/contract.wasm \
   --lineage-store ./lineage.json
 
 # On a release tag: validate, record, then commit the updated store
-soroban-upgrade-safeguard ./baseline.wasm ./target/contract.wasm \
+upgrade-sentinel ./baseline.wasm ./target/contract.wasm \
   --lineage-store ./lineage.json \
   --record-version "$RELEASE_TAG"
 git add lineage.json && git commit -m "lineage: record $RELEASE_TAG"

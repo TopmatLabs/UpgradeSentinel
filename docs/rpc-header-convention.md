@@ -29,7 +29,7 @@ surfaces:
 # Export the secret in the shell (or let CI inject it).
 export SOROBAN_RPC_TOKEN="your-api-key-here"
 
-soroban-upgrade-safeguard \
+upgrade-sentinel \
   --contract-id CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4 \
   --rpc-url https://soroban-testnet.stellar.org \
   --rpc-header Authorization=SOROBAN_RPC_TOKEN \
@@ -50,7 +50,7 @@ Repeat `--rpc-header` for each additional header a provider requires:
 export SOROBAN_RPC_TOKEN="..."
 export SOROBAN_RPC_PROJECT="my-project-id"
 
-soroban-upgrade-safeguard \
+upgrade-sentinel \
   --contract-id C... \
   --rpc-url https://rpc.provider.example \
   --rpc-header Authorization=SOROBAN_RPC_TOKEN \
@@ -75,7 +75,7 @@ appear in logs.
   env:
     SOROBAN_RPC_TOKEN: ${{ secrets.SOROBAN_RPC_TOKEN }}
   run: |
-    soroban-upgrade-safeguard \
+    upgrade-sentinel \
       --contract-id $CONTRACT_ID \
       --rpc-url https://soroban-testnet.stellar.org \
       --rpc-header Authorization=SOROBAN_RPC_TOKEN \

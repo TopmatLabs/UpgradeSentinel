@@ -76,7 +76,7 @@ rest of the module is still profiled.
 
 ## Configuring budgets
 
-Add `[[complexity_budget]]` tables to `.safeguard.toml`. Each entry constrains
+Add `[[complexity_budget]]` tables to `.upgradesentinel.toml`. Each entry constrains
 one metric and requires at least one of `limit` (absolute ceiling on the new
 build's value) or `pct_limit` (maximum allowed percentage increase).
 

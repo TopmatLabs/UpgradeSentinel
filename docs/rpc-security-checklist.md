@@ -1,6 +1,6 @@
 # RPC Security Checklist
 
-A concise, operational checklist for running Soroban Upgrade Safeguard against
+A concise, operational checklist for running UpgradeSentinel against
 a live RPC endpoint (`--contract-id` / `--rpc-url`). It is organized around
 one distinction: what the tool **guarantees** on every RPC run, and what
 remains the **operator's responsibility** to configure or assume.
@@ -56,7 +56,7 @@ things *you* are responsible for, not things the tool enforces for you.
 - [ ] For anything gating a production deploy, prefer an endpoint you
       control or that comes from a well known provider over an arbitrary
       third-party URL pasted into a one-off command.
-- [ ] Run `soroban-upgrade-safeguard preflight --rpc-url <URL>` before
+- [ ] Run `upgrade-sentinel preflight --rpc-url <URL>` before
       wiring a new endpoint into CI. It validates transport and JSON-RPC
       protocol shape without fetching any contract code, so you can smoke
       test connectivity and auth without pulling bytecode over a link you
@@ -88,7 +88,7 @@ things *you* are responsible for, not things the tool enforces for you.
 ### 4. Credentials
 
 - [ ] Never put a token or API key directly on the command line, in
-      `.safeguard.toml`, or in a manifest file. Use
+      `.upgradesentinel.toml`, or in a manifest file. Use
       `--rpc-header NAME=ENV_VAR` and export the secret as an environment
       variable at run time.
 - [ ] In CI, source the secret from the runner's secret store into the

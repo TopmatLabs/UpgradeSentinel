@@ -10,7 +10,7 @@ loading/decoding from the two-build comparison and prints exactly what the
 tool managed to pull out of the file:
 
 ```bash
-soroban-upgrade-safeguard extract ./the-file-in-question.wasm
+upgrade-sentinel extract ./the-file-in-question.wasm
 ```
 
 If `extract` fails, the problem is in loading — read on. If `extract`
@@ -128,7 +128,7 @@ Error: ScSpecEntry XDR decode failed at entry index 3 (byte offset 890)
   section case above, and a real error rather than an empty result.
 - **An XDR shape newer than this build understands.** Occasionally a newer
   Soroban SDK introduces a spec entry variant that an older
-  `soroban-upgrade-safeguard` build's pinned `stellar-xdr` version doesn't
+  `upgrade-sentinel` build's pinned `stellar-xdr` version doesn't
   know how to decode.
 
 **Next action:**
@@ -141,7 +141,7 @@ Error: ScSpecEntry XDR decode failed at entry index 3 (byte offset 890)
    points at a genuinely malformed build artifact, not a transient issue.
 3. If the contract was built with a Soroban SDK release newer than this
    tool has been tested against, check for a newer
-   `soroban-upgrade-safeguard` release before assuming the contract itself
+   `upgrade-sentinel` release before assuming the contract itself
    is broken.
 
 ## 4. Resource limits
@@ -176,13 +176,13 @@ for the full policy and defaults.
    producing pathological nesting, a corrupted artifact) before reaching
    for the override flags.
 2. **RPC mode, a contract ID you don't control:** treat the rejection as
-   the safeguard working as intended. Don't raise the limits just to get
+   the UpgradeSentinel working as intended. Don't raise the limits just to get
    past it unless you have an independent reason to trust that specific
    contract is legitimately large.
 3. **A known-large legitimate contract:** raise only the specific limit
    named in the message, either per-run (`--max-xdr-depth`,
    `--max-xdr-len`, `--max-entries`, `--max-walk-depth`) or via a
-   `[limits]` table in `.safeguard.toml`.
+   `[limits]` table in `.upgradesentinel.toml`.
 4. Note that a resource-limit rejection currently exits with the same
    status code as any other run-ending error from this command (`1`) —
    don't rely on a distinct exit code to detect this case in a script;
