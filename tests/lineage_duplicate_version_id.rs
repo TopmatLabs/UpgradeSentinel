@@ -50,16 +50,16 @@ fn duplicate_version_id_in_lineage_store_is_rejected() {
     let mut store: serde_json::Value =
         serde_json::from_str(&store_content).expect("store must be valid JSON");
 
-    // Duplicate the first version entry with order=1 (original has order=0)
-    if let Some(versions) = store["versions"].as_array_mut() {
-        if let Some(first_version) = versions.first().cloned() {
-            let mut duplicated = first_version;
-            if let Some(order_field) = duplicated.get_mut("order") {
-                *order_field = serde_json::json!(1);
-            }
-            versions.push(duplicated);
-        }
-    }
+    // Duplicate the first version entry with order=2 (original has order=1)
+    let records = store["records"]
+        .as_array_mut()
+        .expect("store must contain a 'records' array");
+    let mut duplicated = records
+        .first()
+        .cloned()
+        .expect("store must contain at least one record");
+    duplicated["order"] = serde_json::json!(2);
+    records.push(duplicated);
 
     // Write the corrupted store back
     fs::write(&lineage_path, serde_json::to_string_pretty(&store).unwrap())

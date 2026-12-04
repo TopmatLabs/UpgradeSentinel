@@ -51,13 +51,13 @@ fn lineage_record_with_empty_wasm_hash_is_rejected() {
         serde_json::from_str(&store_content).expect("store must be valid JSON");
 
     // Blank the wasm_hash field
-    if let Some(versions) = store["versions"].as_array_mut() {
-        if let Some(first_version) = versions.first_mut() {
-            if let Some(hash_field) = first_version.get_mut("wasm_hash") {
-                *hash_field = serde_json::json!("");
-            }
-        }
-    }
+    let records = store["records"]
+        .as_array_mut()
+        .expect("store must contain a 'records' array");
+    let first_version = records
+        .first_mut()
+        .expect("store must contain at least one record");
+    first_version["wasm_hash"] = serde_json::json!("");
 
     // Write the corrupted store back
     fs::write(&lineage_path, serde_json::to_string_pretty(&store).unwrap())
