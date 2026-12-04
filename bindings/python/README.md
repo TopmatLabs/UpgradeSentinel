@@ -1,6 +1,6 @@
-# soroban-upgrade-safeguard (Python bindings)
+# upgrade-sentinel (Python bindings)
 
-Native Python bindings for the `soroban-upgrade-safeguard` Soroban
+Native Python bindings for the `upgrade-sentinel` Soroban
 contract-upgrade safety analyzer, built on [PyO3](https://pyo3.rs) and
 [pythonize](https://docs.rs/pythonize). No subprocess, no CLI, no
 network access — comparisons run in-process against a compiled Rust
@@ -23,7 +23,7 @@ cd bindings/python
 maturin develop            # builds the extension and installs it into your active venv
 # or, for a wheel you can distribute:
 maturin build --release
-pip install target/wheels/soroban_upgrade_safeguard-*.whl
+pip install target/wheels/upgrade_sentinel-*.whl
 ```
 
 Requires a Rust toolchain (stable) to build from source — there are no
@@ -32,7 +32,7 @@ prebuilt wheels yet.
 ## Usage
 
 ```python
-import soroban_upgrade_safeguard as safeguard
+import upgrade_sentinel as sentinel
 
 with open("old.wasm", "rb") as f:
     old_wasm = f.read()
@@ -40,8 +40,8 @@ with open("new.wasm", "rb") as f:
     new_wasm = f.read()
 
 try:
-    report = safeguard.compare_bytes(old_wasm, new_wasm, explain=True)
-except safeguard.SafeguardError as exc:
+    report = sentinel.compare_bytes(old_wasm, new_wasm, explain=True)
+except sentinel.UpgradeSentinelError as exc:
     print(f"comparison failed ({exc.kind}): {exc.details}")
     raise
 
@@ -52,17 +52,17 @@ print(report["is_safe"], report["critical_count"])
 the Rust side:
 
 ```python
-report = safeguard.compare_files("old.wasm", "new.wasm")
+report = sentinel.compare_files("old.wasm", "new.wasm")
 ```
 
 ### Storage schemas and suppression policy
 
 ```python
-report = safeguard.compare_bytes(
+report = sentinel.compare_bytes(
     old_wasm,
     new_wasm,
     strict=True,
-    suppressions_toml=open(".safeguard.toml").read(),
+    suppressions_toml=open(".upgradesentinel.toml").read(),
     old_storage_schema=open("old_schema.toml").read(),
     new_storage_schema=open("new_schema.toml").read(),
     # old_storage_schema_format / new_storage_schema_format default to "toml";
@@ -72,7 +72,7 @@ report = safeguard.compare_bytes(
 
 ### Errors
 
-Every failure raises `soroban_upgrade_safeguard.SafeguardError`, never a
+Every failure raises `upgrade_sentinel.UpgradeSentinelError`, never a
 bare string — `exc.kind` is the stable identifier (matching the Rust
 library's `ErrorKind`, e.g. `"WasmValidation"`, `"InvalidInput"`) and
 `exc.details` is a free-text explanation for humans. Match on `.kind`,
@@ -93,5 +93,5 @@ model is walked directly into Python `dict`/`list`/`str`/`int`/`float`/
 
 See `docs/bindings.md` in the main repository for the version-compatibility
 policy between this package's version and the underlying Rust engine
-(`soroban_upgrade_safeguard.engine_version()` reports the engine build this
+(`upgrade_sentinel.engine_version()` reports the engine build this
 extension was compiled against).

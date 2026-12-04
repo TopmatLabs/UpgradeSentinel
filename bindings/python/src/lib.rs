@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 
-//! Python bindings for the `soroban-upgrade-safeguard` comparison engine,
+//! Python bindings for the `upgrade-sentinel` comparison engine,
 //! built on PyO3.
 //!
 //! Every comparison function returns a plain Python `dict`/`list` object
 //! graph built directly from the Rust report's `serde` data model via
 //! [`pythonize`] — never a JSON *string* the caller has to `json.loads()`
-//! itself — and every failure raises [`SafeguardError`], a typed exception
+//! itself — and every failure raises [`UpgradeSentinelError`], a typed exception
 //! carrying `.kind` (a stable string matching
 //! `upgrade_sentinel::error::ErrorKind`) and `.details`, rather
 //! than only a formatted message string.
@@ -19,7 +19,7 @@ use pyo3::exceptions::PyException;
 use pyo3::prelude::*;
 
 use upgrade_sentinel::binding_api::{self, CompareRequest, SchemaSource};
-use upgrade_sentinel::error::Error as SafeguardCoreError;
+use upgrade_sentinel::error::Error as UpgradeSentinelCoreError;
 use upgrade_sentinel::storage_schema::SchemaFormat;
 
 /// Typed exception raised for every failure from this module.
@@ -30,7 +30,7 @@ use upgrade_sentinel::storage_schema::SchemaFormat;
 /// `str(exc)`, since `details` is free-text intended for humans and may
 /// change wording between releases.
 #[pyclass(extends = PyException)]
-struct SafeguardError {
+struct UpgradeSentinelError {
     #[pyo3(get)]
     kind: String,
     #[pyo3(get)]
@@ -38,10 +38,10 @@ struct SafeguardError {
 }
 
 #[pymethods]
-impl SafeguardError {
+impl UpgradeSentinelError {
     #[new]
     fn new(kind: String, details: String) -> Self {
-        SafeguardError { kind, details }
+        UpgradeSentinelError { kind, details }
     }
 
     fn __str__(&self) -> String {
@@ -49,17 +49,17 @@ impl SafeguardError {
     }
 }
 
-fn error_to_pyerr(err: SafeguardCoreError) -> PyErr {
+fn error_to_pyerr(err: UpgradeSentinelCoreError) -> PyErr {
     let kind = format!("{:?}", err.kind());
     let details = err.to_string();
-    PyErr::new::<SafeguardError, _>((kind, details))
+    PyErr::new::<UpgradeSentinelError, _>((kind, details))
 }
 
 fn parse_schema_format(value: &str) -> PyResult<SchemaFormat> {
     match value.to_ascii_lowercase().as_str() {
         "toml" => Ok(SchemaFormat::Toml),
         "json" => Ok(SchemaFormat::Json),
-        other => Err(error_to_pyerr(SafeguardCoreError::invalid_input(format!(
+        other => Err(error_to_pyerr(UpgradeSentinelCoreError::invalid_input(format!(
             "Unknown storage schema format '{other}'; expected 'toml' or 'json'"
         )))),
     }
@@ -94,7 +94,7 @@ fn build_request(
             )
         }
         (None, None) => (None, None),
-        _ => return Err(error_to_pyerr(SafeguardCoreError::invalid_input(
+        _ => return Err(error_to_pyerr(UpgradeSentinelCoreError::invalid_input(
             "old_storage_schema and new_storage_schema must be supplied together, or not at all",
         ))),
     };
@@ -117,7 +117,7 @@ fn report_to_py(
     pythonize::pythonize(py, &renderable)
         .map(|bound| bound.unbind())
         .map_err(|e| {
-            error_to_pyerr(SafeguardCoreError::integrity(format!(
+            error_to_pyerr(UpgradeSentinelCoreError::integrity(format!(
                 "Failed to convert report to a Python object: {e}"
             )))
         })
@@ -127,7 +127,7 @@ fn report_to_py(
 ///
 /// Returns a plain `dict` matching the CLI's `--format json` report shape
 /// (see `upgrade_sentinel::render::RenderableReport`). Raises
-/// `SafeguardError` on any failure.
+/// `UpgradeSentinelError` on any failure.
 #[pyfunction]
 #[pyo3(signature = (
     old_wasm,
@@ -218,7 +218,7 @@ fn compare_files(
     report_to_py(py, &report)
 }
 
-/// The version of `soroban-upgrade-safeguard` (the Rust engine) that this
+/// The version of `upgrade-sentinel` (the Rust engine) that this
 /// extension was built against. See `docs/bindings.md` for the
 /// version-compatibility policy between this number and the Python
 /// package's own version.
@@ -229,7 +229,7 @@ fn engine_version() -> &'static str {
 
 #[pymodule]
 fn _native(py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<()> {
-    m.add("SafeguardError", py.get_type::<SafeguardError>())?;
+    m.add("UpgradeSentinelError", py.get_type::<UpgradeSentinelError>())?;
     m.add_function(wrap_pyfunction!(compare_bytes, m)?)?;
     m.add_function(wrap_pyfunction!(compare_files, m)?)?;
     m.add_function(wrap_pyfunction!(engine_version, m)?)?;

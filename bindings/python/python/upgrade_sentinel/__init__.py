@@ -1,27 +1,27 @@
-"""Native Python bindings for soroban-upgrade-safeguard.
+"""Native Python bindings for upgrade-sentinel.
 
 Example
 -------
->>> import soroban_upgrade_safeguard as safeguard
+>>> import upgrade_sentinel as sentinel
 >>> with open("old.wasm", "rb") as f:
 ...     old_wasm = f.read()
 >>> with open("new.wasm", "rb") as f:
 ...     new_wasm = f.read()
->>> report = safeguard.compare_bytes(old_wasm, new_wasm)
+>>> report = sentinel.compare_bytes(old_wasm, new_wasm)
 >>> report["is_safe"]
 True
 
 Every comparison returns a plain ``dict`` matching the CLI's
 ``--format json`` report shape (see ``docs/`` in the main repository for
-the full schema, or call ``soroban_upgrade_safeguard.report_schema()``
-once that's wired up in a later pass). Failures raise `SafeguardError`,
+the full schema, or call ``upgrade_sentinel.report_schema()``
+once that's wired up in a later pass). Failures raise `UpgradeSentinelError`,
 never a bare string.
 """
 
-from ._native import SafeguardError, compare_bytes, compare_files, engine_version
+from ._native import UpgradeSentinelError, compare_bytes, compare_files, engine_version
 
 __all__ = [
-    "SafeguardError",
+    "UpgradeSentinelError",
     "compare_bytes",
     "compare_files",
     "engine_version",

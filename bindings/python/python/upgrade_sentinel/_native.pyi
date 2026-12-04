@@ -1,6 +1,6 @@
 from typing import Any, Optional
 
-class SafeguardError(Exception):
+class UpgradeSentinelError(Exception):
     kind: str
     details: str
 

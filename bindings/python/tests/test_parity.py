@@ -8,7 +8,7 @@ part of this change — it requires the extension to be built first
 
     cd bindings/python
     maturin develop
-    cargo build --manifest-path ../../Cargo.toml --bin soroban-upgrade-safeguard
+    cargo build --manifest-path ../../Cargo.toml --bin upgrade-sentinel
     python -m pytest tests/test_parity.py
 """
 
@@ -21,7 +21,7 @@ import pytest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 WASM_DIR = REPO_ROOT / "tests" / "wasm"
-CLI_BIN = REPO_ROOT / "target" / "debug" / "soroban-upgrade-safeguard"
+CLI_BIN = REPO_ROOT / "target" / "debug" / "upgrade-sentinel"
 
 
 def _run_cli(old: pathlib.Path, new: pathlib.Path) -> dict:
@@ -36,8 +36,8 @@ def _run_cli(old: pathlib.Path, new: pathlib.Path) -> dict:
 
 @pytest.mark.skipif(not CLI_BIN.exists(), reason="CLI binary not built; run `cargo build` first")
 def test_compare_bytes_matches_cli_json():
-    safeguard = pytest.importorskip(
-        "soroban_upgrade_safeguard",
+    sentinel = pytest.importorskip(
+        "upgrade_sentinel",
         reason="extension not built; run `maturin develop` in bindings/python first",
     )
 
@@ -45,7 +45,7 @@ def test_compare_bytes_matches_cli_json():
     new_path = WASM_DIR / "v2.wasm"
 
     cli_report = _run_cli(old_path, new_path)
-    py_report = safeguard.compare_bytes(old_path.read_bytes(), new_path.read_bytes())
+    py_report = sentinel.compare_bytes(old_path.read_bytes(), new_path.read_bytes())
 
     # The binding's request model doesn't enable env-metadata/host-import/
     # storage-schema policy the CLI's plain two-positional-arg invocation
