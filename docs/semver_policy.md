@@ -1,6 +1,6 @@
 # Semantic Versioning & Public API Policy
 
-This document outlines the Semantic Versioning (SemVer) policy for `soroban-upgrade-safeguard`. It defines what constitutes a breaking change, how the public API surface is verified, and the policy for retiring deprecated items.
+This document outlines the Semantic Versioning (SemVer) policy for `upgrade-sentinel`. It defines what constitutes a breaking change, how the public API surface is verified, and the policy for retiring deprecated items.
 
 ---
 
@@ -50,7 +50,7 @@ Examples:
 
 ## Storage Layout Changes & Crate Versioning
 
-Because `soroban-upgrade-safeguard` validates smart-contract storage schemas, changes in the validation rules themselves can shift what findings are emitted:
+Because `upgrade-sentinel` validates smart-contract storage schemas, changes in the validation rules themselves can shift what findings are emitted:
 
 ### Storage Durability Semantics
 *   **Persistent Storage Layout Shift**: Changing the type or layout of a field serialized inside a `Persistent` storage entry is structurally a breaking change. The validator reports this as a **Critical** finding.

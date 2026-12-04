@@ -1,6 +1,6 @@
-# Upgrade Safeguard Suppression Security Policy
+# UpgradeSentinel Suppression Security Policy
 
-This document defines the security model, operational best practices, and verification constraints for the suppression configuration in `soroban-upgrade-safeguard`.
+This document defines the security model, operational best practices, and verification constraints for the suppression configuration in `upgrade-sentinel`.
 
 ---
 
@@ -8,11 +8,11 @@ This document defines the security model, operational best practices, and verifi
 
 Static validation of smart contract upgrades enforces strict API and storage schema compatibility. However, intentional breaks (such as structural migrations or renaming legacy parameters) are sometimes unavoidable. 
 
-The **Suppression Engine** provides an opt-in mechanism to whitelist specific findings via a local `.safeguard.toml` configuration. Because suppressions override default compiler safeguards, this policy defines constraints to prevent the misuse, decay, or bypass of safety verdicts.
+The **Suppression Engine** provides an opt-in mechanism to whitelist specific findings via a local `.upgradesentinel.toml` configuration. Because suppressions override default compiler upgrade_sentinels, this policy defines constraints to prevent the misuse, decay, or bypass of safety verdicts.
 
 ---
 
-## 2. Threat Model & Safeguards
+## 2. Threat Model & UpgradeSentinels
 
 Suppression rules represent deliberate overrides of safety violations. To maintain audit accountability, the engine supports multiple security validation layers.
 
@@ -32,7 +32,7 @@ Suppression rules represent deliberate overrides of safety violations. To mainta
 
 ## 3. Configuration Format Example
 
-The configuration structure enforces accountability. Here is a fully compliant example of `.safeguard.toml`:
+The configuration structure enforces accountability. Here is a fully compliant example of `.upgradesentinel.toml`:
 
 ```toml
 # Max permitted suppressions in the codebase (enforces strict limits)
@@ -63,4 +63,4 @@ echo -n "Finding message + target content" | shasum -a 256
 ```
 
 ### Regular Audits
-We recommend running a regular quarterly audit of active `.safeguard.toml` files to remove obsolete rules and rotate expiring authorizations.
+We recommend running a regular quarterly audit of active `.upgradesentinel.toml` files to remove obsolete rules and rotate expiring authorizations.

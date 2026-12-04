@@ -1,7 +1,7 @@
 # Configuration & Manifest Schema Compatibility
 
-Soroban Upgrade Safeguard publishes canonical, machine-readable [JSON Schema](http://json-schema.org/draft-07/schema#) documents (Draft-07) and editor completion catalogs covering the full configuration and batch manifest surface:
-- **Safeguard Configuration**: `.safeguard.toml` and `.safeguard.json`
+UpgradeSentinel publishes canonical, machine-readable [JSON Schema](http://json-schema.org/draft-07/schema#) documents (Draft-07) and editor completion catalogs covering the full configuration and batch manifest surface:
+- **UpgradeSentinel Configuration**: `.upgradesentinel.toml` and `.upgradesentinel.json`
 - **Batch Manifest**: `.manifest.toml` and `manifest.json`
 - **Editor Completion & Hovers**: VS Code, Taplo (Neovim/Helix/Zed/IntelliJ), and Language Server Protocol tools.
 
@@ -13,9 +13,9 @@ The canonical schemas are committed in the repository and hosted on GitHub:
 
 | Schema Target | Canonical Path | Canonical Schema URI |
 |---|---|---|
-| **Safeguard Config** | `schemas/v1/safeguard-config.schema.json` | `https://raw.githubusercontent.com/ShippedLabs/soroban-upgrade-safeguard/main/schemas/v1/safeguard-config.schema.json` |
-| **Batch Manifest** | `schemas/v1/batch-manifest.schema.json` | `https://raw.githubusercontent.com/ShippedLabs/soroban-upgrade-safeguard/main/schemas/v1/batch-manifest.schema.json` |
-| **Editor Completion Catalog** | `schemas/v1/safeguard-completion.json` | `https://raw.githubusercontent.com/ShippedLabs/soroban-upgrade-safeguard/main/schemas/v1/safeguard-completion.json` |
+| **UpgradeSentinel Config** | `schemas/v1/upgrade-sentinel-config.schema.json` | `https://raw.githubusercontent.com/TopmatLabs/UpgradeSentinel/main/schemas/v1/upgrade-sentinel-config.schema.json` |
+| **Batch Manifest** | `schemas/v1/batch-manifest.schema.json` | `https://raw.githubusercontent.com/TopmatLabs/UpgradeSentinel/main/schemas/v1/batch-manifest.schema.json` |
+| **Editor Completion Catalog** | `schemas/v1/upgrade-sentinel-completion.json` | `https://raw.githubusercontent.com/TopmatLabs/UpgradeSentinel/main/schemas/v1/upgrade-sentinel-completion.json` |
 
 ---
 
@@ -44,9 +44,9 @@ The canonical schemas are committed in the repository and hosted on GitHub:
 
 You can associate the schema directly in your configuration file using the top-level `$schema` field:
 
-#### TOML (`.safeguard.toml`):
+#### TOML (`.upgradesentinel.toml`):
 ```toml
-"$schema" = "https://raw.githubusercontent.com/ShippedLabs/soroban-upgrade-safeguard/main/schemas/v1/safeguard-config.schema.json"
+"$schema" = "https://raw.githubusercontent.com/TopmatLabs/UpgradeSentinel/main/schemas/v1/upgrade-sentinel-config.schema.json"
 
 strict = false
 explain = true
@@ -56,10 +56,10 @@ format = "text"
 max_xdr_depth = 32
 ```
 
-#### JSON (`.safeguard.json`):
+#### JSON (`.upgradesentinel.json`):
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/ShippedLabs/soroban-upgrade-safeguard/main/schemas/v1/safeguard-config.schema.json",
+  "$schema": "https://raw.githubusercontent.com/TopmatLabs/UpgradeSentinel/main/schemas/v1/upgrade-sentinel-config.schema.json",
   "strict": false,
   "explain": true,
   "format": "text"
@@ -76,8 +76,8 @@ Add schema mappings to your workspace `.vscode/settings.json`:
 {
   "json.schemas": [
     {
-      "fileMatch": ["*.safeguard.json", "safeguard.json"],
-      "url": "./schemas/v1/safeguard-config.schema.json"
+      "fileMatch": ["*.upgradesentinel.json", "UpgradeSentinel.json"],
+      "url": "./schemas/v1/upgrade-sentinel-config.schema.json"
     },
     {
       "fileMatch": ["*manifest*.json"],
@@ -85,7 +85,7 @@ Add schema mappings to your workspace `.vscode/settings.json`:
     }
   ],
   "evenBetterToml.schema.associations": {
-    "(.*\\.)?safeguard\\.toml": "./schemas/v1/safeguard-config.schema.json",
+    "(.*\\.)?UpgradeSentinel\\.toml": "./schemas/v1/upgrade-sentinel-config.schema.json",
     "(.*\\.)?manifest\\.toml": "./schemas/v1/batch-manifest.schema.json"
   }
 }
@@ -99,8 +99,8 @@ Create `taplo.toml` in your repository root:
 
 ```toml
 [[rule]]
-include = ["**/.safeguard.toml", "**/safeguard*.toml"]
-schema = "schemas/v1/safeguard-config.schema.json"
+include = ["**/.upgradesentinel.toml", "**/UpgradeSentinel*.toml"]
+schema = "schemas/v1/upgrade-sentinel-config.schema.json"
 
 [[rule]]
 include = ["**/*manifest*.toml"]
@@ -113,36 +113,36 @@ schema = "schemas/v1/batch-manifest.schema.json"
 
 The `print-schema` subcommand emits machine-readable schemas, editor catalogs, and documentation directly from the running binary:
 
-### 1. Print Safeguard Configuration Schema
+### 1. Print UpgradeSentinel Configuration Schema
 ```bash
-soroban-upgrade-safeguard print-schema --config
+upgrade-sentinel print-schema --config
 ```
 
 ### 2. Print Batch Manifest Schema
 ```bash
-soroban-upgrade-safeguard print-schema --manifest
+upgrade-sentinel print-schema --manifest
 ```
 
 ### 3. Print Report Schema (Default, for backward compatibility)
 ```bash
-soroban-upgrade-safeguard print-schema
+upgrade-sentinel print-schema
 ```
 
 ### 4. Print Editor Completion & Hover Catalog
 ```bash
-soroban-upgrade-safeguard print-schema --config --completion
-soroban-upgrade-safeguard print-schema --manifest --completion
+upgrade-sentinel print-schema --config --completion
+upgrade-sentinel print-schema --manifest --completion
 ```
 
 ### 5. Print Markdown Documentation
 ```bash
-soroban-upgrade-safeguard print-schema --config --markdown
-soroban-upgrade-safeguard print-schema --manifest --markdown
+upgrade-sentinel print-schema --config --markdown
+upgrade-sentinel print-schema --manifest --markdown
 ```
 
 ### 6. Single-line Output for Piping
 ```bash
-soroban-upgrade-safeguard print-schema --config --compact | jq '.definitions'
+upgrade-sentinel print-schema --config --compact | jq '.definitions'
 ```
 
 ---
@@ -151,11 +151,11 @@ soroban-upgrade-safeguard print-schema --config --compact | jq '.definitions'
 
 To validate any configuration file in isolation without WASM inputs:
 ```bash
-soroban-upgrade-safeguard --validate-config .safeguard.toml
+upgrade-sentinel --validate-config .upgradesentinel.toml
 ```
 
 If validation fails, schema-aware diagnostics pinpoint the issue:
 ```text
-Validating suppression config: .safeguard.toml
-❌ .safeguard.toml:3:1: error at `strct_typo`: unknown field `strct_typo`, expected one of `format`, `strict`, `explain`, `no_color`, `max_suppressions`, ...
+Validating suppression config: .upgradesentinel.toml
+❌ .upgradesentinel.toml:3:1: error at `strct_typo`: unknown field `strct_typo`, expected one of `format`, `strict`, `explain`, `no_color`, `max_suppressions`, ...
 ```

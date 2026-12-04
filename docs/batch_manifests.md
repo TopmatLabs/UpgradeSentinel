@@ -3,7 +3,7 @@
 A batch manifest lists the contract pairs one run compares:
 
 ```bash
-soroban-upgrade-safeguard --manifest release.toml
+upgrade-sentinel --manifest release.toml
 ```
 
 The minimal form is a flat list of pairs, and it is still valid:
@@ -43,7 +43,7 @@ include = ["common/policy.toml", "teams/pool.toml"]   # depth-first, in order
 
 [defaults]
 base_dir = "artifacts"        # relative old/new resolve against this
-config   = ".safeguard.toml"  # suppression config applied to each pair
+config   = ".upgradesentinel.toml"  # suppression config applied to each pair
 strict   = false
 explain  = false
 ascii    = false
@@ -71,7 +71,7 @@ labels = ["prod", "payments"] # optional; free-form, for filtering and review
 old_storage_schema = "schemas/token_v1.json"
 new-storage-schema = "schemas/token_v2.json"
 strict = true                 # per-pair override
-config = "token.safeguard.toml"
+config = "token.upgradesentinel.toml"
 
 [pairs.policy]                # per-pair gating
 gate_event_indexer = true
@@ -89,7 +89,7 @@ Every field a pair accepts, `[defaults]` accepts too, and vice versa — except
 | :--- | :--- | :--- |
 | `include` | top level | Other manifests to compose in, depth-first, in order. |
 | `base_dir` | `[defaults]`, pair | Directory that relative `old`/`new` resolve against. **File-scoped** — see [Path resolution](#path-resolution). |
-| `config` | `[defaults]`, pair | Suppression config (`.safeguard.toml`) applied to the pair. |
+| `config` | `[defaults]`, pair | Suppression config (`.upgradesentinel.toml`) applied to the pair. |
 | `strict` | `[defaults]`, pair | Fail on warnings as well as criticals. |
 | `explain` | `[defaults]`, pair | Include remediation text in the report. |
 | `ascii` | `[defaults]`, pair | ASCII markers instead of emoji. |
@@ -199,7 +199,7 @@ checked immediately after the manifest is parsed, **before** any WASM is
 loaded for any pair:
 
 ```bash
-soroban-upgrade-safeguard --manifest release.toml --max-pairs 50
+upgrade-sentinel --manifest release.toml --max-pairs 50
 ```
 
 The default is **500**, generous enough for any manifest a human would
@@ -262,7 +262,7 @@ Two rules, because one does not fit both kinds of setting.
 `config`, `policy.*`, and `limits.*`:
 
 ```
-built-in default  <  SOROBAN_SAFEGUARD_CONFIG  <  CLI flag  <  included defaults  <  root [defaults]  <  pair field
+built-in default  <  UPGRADE_SENTINEL_CONFIG  <  CLI flag  <  included defaults  <  root [defaults]  <  pair field
 ```
 
 The CLI sits *below* the manifest deliberately. `--config` is the run-level
@@ -270,20 +270,20 @@ fallback; a manifest naming a config is the more specific statement, and a pair
 naming one is more specific still.
 
 `config` is the one valued setting with an environment-variable layer: the
-`SOROBAN_SAFEGUARD_CONFIG` environment variable lets a CI system set a
+`UPGRADE_SENTINEL_CONFIG` environment variable lets a CI system set a
 suppression config path once instead of repeating `--config` on every
 invocation. It sits below `--config` itself — an explicit flag always wins —
-but above the built-in `.safeguard.toml` auto-discovery. `--explain-manifest`
+but above the built-in `.upgradesentinel.toml` auto-discovery. `--explain-manifest`
 reports it with origin `env` so it's clear at a glance which layer supplied
 the path.
 
 `--no-config` is the single exception: an explicit escape hatch that outranks
 every layer and applies no suppression config to any pair.
 
-The implicit `.safeguard.toml` lookup — the file the tool has always picked up
+The implicit `.upgradesentinel.toml` lookup — the file the tool has always picked up
 from the working directory when nothing named a config — sits at the *built-in*
 level, so any manifest that names its own `config` overrides it, and so does
-`SOROBAN_SAFEGUARD_CONFIG`.
+`UPGRADE_SENTINEL_CONFIG`.
 
 ### Escalation booleans — OR-chain
 
@@ -292,7 +292,7 @@ no layer may turn them **off**.
 
 ```bash
 # Fails on warnings even though the manifest says strict = false.
-soroban-upgrade-safeguard --manifest release.toml --strict
+upgrade-sentinel --manifest release.toml --strict
 ```
 
 This mirrors how `no_color` already resolves in `src/config.rs`, and it keeps a
@@ -338,7 +338,7 @@ included from anywhere and still find its own artifacts:
 ```bash
 # Works identically from any directory.
 cd /somewhere/else
-soroban-upgrade-safeguard --manifest ~/repo/release.toml
+upgrade-sentinel --manifest ~/repo/release.toml
 ```
 
 > **Behavior change.** Before composition, a pair's `old`/`new` resolved against
@@ -442,7 +442,7 @@ comparing anything. It needs no WASM files, so a manifest can be reviewed on its
 own:
 
 ```bash
-soroban-upgrade-safeguard --manifest release.toml --explain-manifest
+upgrade-sentinel --manifest release.toml --explain-manifest
 ```
 
 ```
@@ -513,7 +513,7 @@ before the detailed results in text and Markdown output:
 }
 ```
 
-`origin` is `built-in`, `cli`, `env` (the `SOROBAN_SAFEGUARD_CONFIG` variable),
+`origin` is `built-in`, `cli`, `env` (the `UPGRADE_SENTINEL_CONFIG` variable),
 or the path of the manifest file that set the value. Directory-scan runs
 (`--old-dir`/`--new-dir`) have no composition to describe and omit the
 `manifest` key entirely rather than emitting an empty one.

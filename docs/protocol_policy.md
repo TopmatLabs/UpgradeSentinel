@@ -4,7 +4,7 @@
 
 Stellar Soroban contracts encode environment metadata (including protocol interface version and pre-release numbers) into the `contractenvmetav0` custom WASM section.
 
-Because deploying a smart contract compiled against an older protocol interface than the active live target poses severe compatibility risks on-chain (such as unhandled host functions or missing system capabilities), `soroban-upgrade-safeguard` distinguishes directional movement (downgrades vs. upgrades) when comparing environment metadata between contract builds.
+Because deploying a smart contract compiled against an older protocol interface than the active live target poses severe compatibility risks on-chain (such as unhandled host functions or missing system capabilities), `upgrade-sentinel` distinguishes directional movement (downgrades vs. upgrades) when comparing environment metadata between contract builds.
 
 ---
 
@@ -23,7 +23,7 @@ Because deploying a smart contract compiled against an older protocol interface 
 
 ## Precise Target Suppressions
 
-Each environment finding is assigned a target name (`protocol_version`, `pre_release_version`, or `env_metadata`). This allows targeted suppression rules in `.safeguard.toml` without silencing the entire `Environment` category:
+Each environment finding is assigned a target name (`protocol_version`, `pre_release_version`, or `env_metadata`). This allows targeted suppression rules in `.upgradesentinel.toml` without silencing the entire `Environment` category:
 
 ```toml
 # Suppress a reviewed protocol version upgrade

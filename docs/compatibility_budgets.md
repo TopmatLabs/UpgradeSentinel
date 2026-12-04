@@ -1,6 +1,6 @@
 # Compatibility Budgets
 
-Axis gating (`[policy]` in `.safeguard.toml`) and `--strict` decide **which
+Axis gating (`[policy]` in `.upgradesentinel.toml`) and `--strict` decide **which
 kinds** of findings can fail a run, but they are boolean: an axis either
 gates the run or it doesn't. A budget expresses a bounded **count** instead
 -- "at most 2 new events this release", "zero warnings in this specific
@@ -9,7 +9,7 @@ finding is classified, suppressed, or gated.
 
 ## Config shape
 
-Add one or more `[[budget]]` tables to `.safeguard.toml`, alongside any
+Add one or more `[[budget]]` tables to `.upgradesentinel.toml`, alongside any
 `[[suppress]]` rules:
 
 ```toml
@@ -65,7 +65,7 @@ config ordering rather than a deterministic rule.
 
 ## Validation
 
-A `.safeguard.toml` with an invalid `[[budget]]` section fails to load (the
+A `.upgradesentinel.toml` with an invalid `[[budget]]` section fails to load (the
 same way a malformed `[[suppress]]` rule does) with a specific error naming
 the problem:
 
@@ -95,7 +95,7 @@ default.
 
 ## Batch and manifest workflows
 
-Budgets are validated as part of the same `.safeguard.toml` load that
+Budgets are validated as part of the same `.upgradesentinel.toml` load that
 already resolves `[[suppress]]` rules and `[policy]` gating, so single-run,
 batch (`--old-dir`/`--new-dir`), and manifest (`--manifest`) modes all pick
 up `[[budget]]` automatically through the config file each pair already

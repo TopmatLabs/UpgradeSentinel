@@ -2,7 +2,7 @@
 
 One repository often needs different policies for local development, pull
 requests, release candidates, and emergency validation. Maintaining a
-separate `.safeguard.toml` per situation duplicates the `[[suppress]]`
+separate `.upgradesentinel.toml` per situation duplicates the `[[suppress]]`
 records and classification data every profile shares; editing one file in
 place makes a run hard to reproduce — which policy was actually in effect?
 
@@ -27,7 +27,7 @@ strict   = true
 gate_event_indexer = true
 ```
 
-See `.safeguard.profiles.example.toml` for a complete, runnable example with a
+See `.upgradesentinel.profiles.example.toml` for a complete, runnable example with a
 four-level `dev → pr → release → emergency` chain.
 
 - [What a profile controls](#what-a-profile-controls)
@@ -58,18 +58,18 @@ omitted field simply does not contribute a layer to the fold — see
 ## Selecting a profile
 
 ```bash
-soroban-upgrade-safeguard old.wasm new.wasm --profile pr
+upgrade-sentinel old.wasm new.wasm --profile pr
 ```
 
 Precedence for _which_ profile runs, highest first:
 
 1. `--profile <name>`
-2. `SAFEGUARD_PROFILE` environment variable
+2. `UPGRADE_SENTINEL_PROFILE` environment variable
 3. `default_profile` in the config file
 
 A bare invocation with none of these runs against the base configuration
 alone — unchanged from before profiles existed. This is deliberate:
-**existing `.safeguard.toml` files without a `[profiles.*]` table or
+**existing `.upgradesentinel.toml` files without a `[profiles.*]` table or
 `--profile` flag behave exactly as they did before this feature.**
 
 ## Inheritance
@@ -113,7 +113,7 @@ simply applied last, after every ancestor.
 ```bash
 # Emits JSON even though `release` sets `format = "json"` — the CLI is the
 # most specific layer.
-soroban-upgrade-safeguard old.wasm new.wasm --profile release --format markdown
+upgrade-sentinel old.wasm new.wasm --profile release --format markdown
 ```
 
 `[gating].*` are booleans but are **valued**, not escalation: a profile must

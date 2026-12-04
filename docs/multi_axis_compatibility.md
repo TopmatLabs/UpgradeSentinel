@@ -1,6 +1,6 @@
 # Multi-Axis Compatibility Classification
 
-This document details the multi-dimensional compatibility classification framework used by `soroban-upgrade-safeguard`.
+This document details the multi-dimensional compatibility classification framework used by `upgrade-sentinel`.
 
 Unlike simple severity scales that collapse all findings onto a single pass/fail scale, the tool evaluates compatibility across four distinct named compatibility axes. This allows teams to gate deployments precisely on the safety criteria they care about, while ignoring or warning on issues that only affect unrelated departments (such as off-chain indexers or client codebases).
 
@@ -47,7 +47,7 @@ Unlike simple severity scales that collapse all findings onto a single pass/fail
 
 ---
 
-## 2. Policy Configuration (`.safeguard.toml`)
+## 2. Policy Configuration (`.upgradesentinel.toml`)
 
 By default, the tool enforces gating on `storage_layout` and `call_abi`, while treating `event_indexer` and `source_level` as warnings. This behavior can be customized by adding a `[policy]` section to your suppression config file:
 

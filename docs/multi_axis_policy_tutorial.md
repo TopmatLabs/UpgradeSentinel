@@ -21,7 +21,7 @@ The first step is identifying who cares about which compatibility breaks in your
 
 By default, the tool enforces a gating policy where `storage_layout` and `call_abi` changes cause the check to fail, while event changes and source-level renames are reported as warnings.
 
-If your team wants to start gating event schemas to prevent analytics pipelines from breaking, add this to your `.safeguard.toml`:
+If your team wants to start gating event schemas to prevent analytics pipelines from breaking, add this to your `.upgradesentinel.toml`:
 
 ```toml
 [policy]
@@ -38,8 +38,8 @@ gate_source_level    = false
 Integrate the check in your GitHub Actions workflow or deployment scripts:
 
 ```bash
-# Run compatibility safeguard analysis
-soroban-upgrade-safeguard --old old_contract.wasm --new new_contract.wasm --suppress .safeguard.toml
+# Run compatibility UpgradeSentinel analysis
+upgrade-sentinel --old old_contract.wasm --new new_contract.wasm --suppress .upgradesentinel.toml
 ```
 
 If the run encounters any unsuppressed findings on gated axes (e.g. a struct layout change or a call ABI signature change), the command will exit with a non-zero exit code, stopping the deployment pipeline.
@@ -50,7 +50,7 @@ If there are warnings on ungated axes (e.g. documentation changes or parameter r
 
 ## Step 4: Handle Intentional Breaks
 
-When a breaking change is intended (e.g., a scheduled storage migration), you must explicitly acknowledge it in `.safeguard.toml` to prevent pipeline failures:
+When a breaking change is intended (e.g., a scheduled storage migration), you must explicitly acknowledge it in `.upgradesentinel.toml` to prevent pipeline failures:
 
 ```toml
 [[suppress]]
