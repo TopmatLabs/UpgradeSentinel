@@ -2,7 +2,7 @@ name: Oracle Differential Tests (Extended)
 
 # This workflow runs the network-gated differential oracle suite.
 # The hermetic subset runs automatically in ci.yml (cargo test); this job
-# adds the extended checks that require SAFEGUARD_ORACLE_NETWORK=1.
+# adds the extended checks that require UPGRADE_SENTINEL_ORACLE_NETWORK=1.
 #
 # Schedule: nightly on main so regressions are caught promptly without
 # blocking every PR.  Developers can also trigger it manually via
@@ -47,7 +47,7 @@ jobs:
 
       - name: Run oracle differential tests (extended, network-gated)
         env:
-          SAFEGUARD_ORACLE_NETWORK: "1"
+          UPGRADE_SENTINEL_ORACLE_NETWORK: "1"
         run: cargo test oracle_differential -- --nocapture
 
       - name: Run full test suite

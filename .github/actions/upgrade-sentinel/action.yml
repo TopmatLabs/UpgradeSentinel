@@ -1,6 +1,6 @@
-name: 'Soroban Upgrade Safeguard'
+name: 'UpgradeSentinel'
 description: >-
-  Run soroban-upgrade-safeguard on a pair of WASM files and post the
+  Run upgrade-sentinel on a pair of WASM files and post the
   Markdown report as a PR comment, updating it in-place on subsequent
   pushes. Optionally creates or updates a GitHub Checks API check run
   with a structured summary and per-finding annotations.
@@ -23,7 +23,7 @@ inputs:
   args:
     description: >-
       Additional CLI arguments passed through to
-      soroban-upgrade-safeguard (e.g. --strict, --explain,
+      upgrade-sentinel (e.g. --strict, --explain,
       --config <PATH>). Use an empty string for none.
     required: false
     default: ''
@@ -40,7 +40,7 @@ inputs:
       Display name for the check run created in the Checks tab.
       Ignored when publish-check-run is not 'true'.
     required: false
-    default: 'Soroban Upgrade Safeguard'
+    default: 'UpgradeSentinel'
   check-run-id:
     description: >-
       ID of an existing check run to update instead of creating a new
@@ -68,7 +68,7 @@ outputs:
 runs:
   using: 'composite'
   steps:
-    - name: Run soroban-upgrade-safeguard and post report
+    - name: Run upgrade-sentinel and post report
       id: script
       shell: bash
       env:
@@ -123,14 +123,14 @@ runs:
           PR_NUMBER=""
         fi
 
-        # ── Run the safeguard tool ───────────────────────────────────────
+        # ── Run UpgradeSentinel ───────────────────────────────────────
         TEMP_REPORT_MD="$(mktemp --suffix=.md)"
         TEMP_REPORT_JSON="$(mktemp --suffix=.json)"
         TEMP_STDERR="$(mktemp)"
 
         EXIT_CODE=0
         # Run once for the Markdown comment and once for JSON annotations.
-        soroban-upgrade-safeguard \
+        upgrade-sentinel \
           "${{ inputs.old-wasm }}" \
           "${{ inputs.new-wasm }}" \
           --format markdown \
@@ -139,7 +139,7 @@ runs:
 
         # Capture JSON report for structured annotation extraction.
         # Run separately so a format flag in args doesn't collide.
-        soroban-upgrade-safeguard \
+        upgrade-sentinel \
           "${{ inputs.old-wasm }}" \
           "${{ inputs.new-wasm }}" \
           --format json \
@@ -191,7 +191,7 @@ runs:
           elif [[ "$conclusion" == "cancelled" ]]; then
             title="⏹ Check run cancelled"
           elif [[ "$conclusion" == "action_required" ]]; then
-            title="⚠️ Safeguard tool error — review CI configuration"
+            title="⚠️ UpgradeSentinel tool error — review CI configuration"
           else
             title="❌ Upgrade has breaking changes"
           fi
@@ -349,15 +349,15 @@ Cannot post a PR comment."
         fi
 
         COMMENT_BODY=$(cat <<-EOF
-        ## 🔍 Soroban Upgrade Safeguard Report
+        ## 🔍 UpgradeSentinel Report
 
         ${REPORT_MD}
 
-        <!-- soroban-upgrade-safeguard-report -->
+        <!-- upgrade-sentinel-report -->
         EOF
         )
 
-        SEARCH_MARKER="soroban-upgrade-safeguard-report"
+        SEARCH_MARKER="upgrade-sentinel-report"
         EXISTING_COMMENT_ID=""
 
         COMMENTS_JSON="$(gh api \

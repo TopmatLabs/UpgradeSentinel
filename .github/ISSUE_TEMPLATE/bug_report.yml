@@ -11,8 +11,8 @@ body:
     id: version
     attributes:
       label: Tool version
-      description: Output of `soroban-upgrade-safeguard --version`.
-      placeholder: soroban-upgrade-safeguard 0.1.0
+      description: Output of `upgrade-sentinel --version`.
+      placeholder: upgrade-sentinel 0.1.0
     validations:
       required: true
   - type: textarea
@@ -41,7 +41,7 @@ body:
     id: doctor
     attributes:
       label: Doctor output
-      description: Output of `soroban-upgrade-safeguard doctor`.
+      description: Output of `upgrade-sentinel doctor`.
       render: shell
     validations:
       required: true

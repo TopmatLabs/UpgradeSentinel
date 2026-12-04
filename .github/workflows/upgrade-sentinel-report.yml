@@ -1,4 +1,4 @@
-name: Soroban Upgrade Safety Report
+name: UpgradeSentinel Safety Report
 
 on:
   pull_request:
@@ -7,7 +7,7 @@ on:
       - 'contracts/**/target/wasm32-unknown-unknown/**/*.wasm'
 
 jobs:
-  safeguard-report:
+  upgrade-sentinel-report:
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
@@ -17,14 +17,14 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Build soroban-upgrade-safeguard
+      - name: Build upgrade-sentinel
         run: cargo build --release
 
-      - name: Add safeguard to PATH
+      - name: Add upgrade-sentinel to PATH
         run: echo "${{ github.workspace }}/target/release" >> "$GITHUB_PATH"
 
-      - name: Run Soroban Upgrade Safeguard
-        uses: ./.github/actions/soroban-upgrade-safeguard
+      - name: Run UpgradeSentinel
+        uses: ./.github/actions/upgrade-sentinel
         with:
           old-wasm: ./wasm/v1.wasm
           new-wasm: ./wasm/v2.wasm
