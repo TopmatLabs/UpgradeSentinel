@@ -32,7 +32,7 @@ on:
       - 'contracts/**'
 
 jobs:
-  upgrade-safeguard:
+  upgrade-UpgradeSentinel:
     name: Check upgrade safety
     runs-on: ubuntu-latest
 
@@ -57,7 +57,7 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: ${{ runner.os }}-cargo-
 
-      - name: Build soroban-upgrade-safeguard
+      - name: Build upgrade-sentinel
         run: cargo build --release
 
       - name: Add tool to PATH
@@ -68,8 +68,8 @@ jobs:
       # if you want only critical findings to gate the merge.
       # --explain appends remediation guidance to each finding.
       - name: Run upgrade safety check
-        id: safeguard
-        uses: ./.github/actions/soroban-upgrade-safeguard
+        id: UpgradeSentinel
+        uses: ./.github/actions/upgrade-sentinel
         with:
           old-wasm: ./wasm/v1.wasm
           new-wasm: ./wasm/v2.wasm
@@ -80,7 +80,7 @@ jobs:
       # The action already exits non-zero on critical findings, but this
       # step makes the failure reason visible in the job summary.
       - name: Gate on safety verdict
-        if: steps.safeguard.outputs.is_safe != 'true'
+        if: steps.UpgradeSentinel.outputs.is_safe != 'true'
         run: |
           echo "::error::Upgrade safety check failed. Review the report comment on this PR."
           exit 1

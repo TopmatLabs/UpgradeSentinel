@@ -51,7 +51,7 @@ on:
       - 'contracts/**'
 
 jobs:
-  upgrade-safeguard:
+  upgrade-UpgradeSentinel:
     name: Safety check (fork-safe)
     runs-on: ubuntu-latest
 
@@ -75,7 +75,7 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: ${{ runner.os }}-cargo-
 
-      - name: Build soroban-upgrade-safeguard
+      - name: Build upgrade-sentinel
         run: cargo build --release
 
       - name: Add tool to PATH
@@ -85,12 +85,12 @@ jobs:
       # The exit code still gates the job (0 = safe, 1 = breaking changes).
       - name: Run upgrade safety check
         run: |
-          soroban-upgrade-safeguard \
+          upgrade-sentinel \
             ./wasm/v1.wasm \
             ./wasm/v2.wasm \
             --format markdown \
             --explain \
-            > safeguard-report.md
+            > UpgradeSentinel-report.md
         # set -e is active in Actions; a non-zero exit stops the job here
         # and marks it failed before the upload step, so a broken upgrade
         # still blocks the PR even without a comment.
@@ -104,9 +104,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: safeguard-report-pr-${{ github.event.number }}
+          name: UpgradeSentinel-report-pr-${{ github.event.number }}
           path: |
-            safeguard-report.md
+            UpgradeSentinel-report.md
             pr-number.txt
           retention-days: 7
 
@@ -138,7 +138,7 @@ jobs:
 #       - name: Download report artifact
 #         uses: actions/download-artifact@v4
 #         with:
-#           name: safeguard-report-pr-${{ github.event.workflow_run.id }}
+#           name: UpgradeSentinel-report-pr-${{ github.event.workflow_run.id }}
 #           github-token: ${{ secrets.GITHUB_TOKEN }}
 #           run-id: ${{ github.event.workflow_run.id }}
 #
@@ -153,14 +153,14 @@ jobs:
 #           script: |
 #             const fs = require('fs');
 #             const body = [
-#               '## Soroban Upgrade Safeguard Report',
+#               '## UpgradeSentinel Report',
 #               '',
-#               fs.readFileSync('safeguard-report.md', 'utf8'),
+#               fs.readFileSync('UpgradeSentinel-report.md', 'utf8'),
 #               '',
-#               '<!-- soroban-upgrade-safeguard-report -->',
+#               '<!-- upgrade-sentinel-report -->',
 #             ].join('\n');
 #
-#             const marker = 'soroban-upgrade-safeguard-report';
+#             const marker = 'upgrade-sentinel-report';
 #             const prNumber = parseInt('${{ steps.pr.outputs.number }}', 10);
 #             const { data: comments } = await github.rest.issues.listComments({
 #               owner: context.repo.owner,

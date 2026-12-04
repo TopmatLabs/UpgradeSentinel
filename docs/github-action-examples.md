@@ -1,6 +1,6 @@
 # GitHub Action Examples
 
-The reusable action at `.github/actions/soroban-upgrade-safeguard/` wraps the
+The reusable action at `.github/actions/upgrade-sentinel/` wraps the
 CLI, posts a Markdown report as a PR comment, and — optionally — creates a
 first-class GitHub Checks API check run with a structured summary and
 per-finding annotations. This page documents the available inputs and outputs,
@@ -31,9 +31,9 @@ covering the most common usage modes.
 | `old-wasm` | yes | — | Path to the baseline (deployed) WASM file. |
 | `new-wasm` | yes | — | Path to the candidate (new) WASM file. |
 | `token` | no | `${{ github.token }}` | GitHub token used to post the PR comment and (when `publish-check-run` is `'true'`) to create/update the check run. Must have `pull-requests: write` for comments and `checks: write` for check-run publication. |
-| `args` | no | `''` | Additional CLI flags passed verbatim to `soroban-upgrade-safeguard` (e.g. `--strict --explain --config .safeguard.toml`). |
+| `args` | no | `''` | Additional CLI flags passed verbatim to `upgrade-sentinel` (e.g. `--strict --explain --config .upgradesentinel.toml`). |
 | `publish-check-run` | no | `'false'` | Set to `'true'` to create or update a GitHub Checks API check run for the current commit. Silently skipped on fork pull requests where the token does not carry `checks: write` for the base repository. |
-| `check-name` | no | `'Soroban Upgrade Safeguard'` | Display name shown in the Checks tab. Ignored when `publish-check-run` is not `'true'`. |
+| `check-name` | no | `'UpgradeSentinel'` | Display name shown in the Checks tab. Ignored when `publish-check-run` is not `'true'`. |
 | `check-run-id` | no | `''` | ID of an existing check run to update rather than creating a new one. Useful for re-runs and matrix jobs where the caller controls the check run lifecycle. |
 
 ### Outputs
@@ -80,7 +80,7 @@ on:
       - 'contracts/**'
 
 jobs:
-  upgrade-safeguard:
+  upgrade-UpgradeSentinel:
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
@@ -90,15 +90,15 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
 
-      - name: Build soroban-upgrade-safeguard
+      - name: Build upgrade-sentinel
         run: cargo build --release
 
       - name: Add tool to PATH
         run: echo "${{ github.workspace }}/target/release" >> "$GITHUB_PATH"
 
       - name: Run upgrade safety check
-        id: safeguard
-        uses: ./.github/actions/soroban-upgrade-safeguard
+        id: UpgradeSentinel
+        uses: ./.github/actions/upgrade-sentinel
         with:
           old-wasm: ./wasm/v1.wasm
           new-wasm: ./wasm/v2.wasm
@@ -106,7 +106,7 @@ jobs:
           args: --strict --explain
 
       - name: Gate on safety verdict
-        if: steps.safeguard.outputs.is_safe != 'true'
+        if: steps.UpgradeSentinel.outputs.is_safe != 'true'
         run: |
           echo "::error::Upgrade safety check failed."
           exit 1
@@ -138,7 +138,7 @@ on:
     tags: ['v*']
 
 jobs:
-  upgrade-safeguard:
+  upgrade-UpgradeSentinel:
     runs-on: ubuntu-latest
     permissions:
       contents: write   # only if you also create a GitHub release
@@ -146,7 +146,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
 
-      - name: Build soroban-upgrade-safeguard
+      - name: Build upgrade-sentinel
         run: cargo build --release
 
       - name: Add tool to PATH
@@ -154,20 +154,20 @@ jobs:
 
       - name: Run upgrade safety check (JSON)
         run: |
-          soroban-upgrade-safeguard \
+          upgrade-sentinel \
             ./wasm/released.wasm \
             ./wasm/candidate.wasm \
             --format json \
             --explain \
             --expect-bump minor \
-            > safeguard-report.json
+            > UpgradeSentinel-report.json
 
       - name: Upload report artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: safeguard-report-${{ github.ref_name }}
-          path: safeguard-report.json
+          name: UpgradeSentinel-report-${{ github.ref_name }}
+          path: UpgradeSentinel-report.json
           retention-days: 90
 ```
 
@@ -202,7 +202,7 @@ on:
     paths: ['wasm/**', 'contracts/**']
 
 jobs:
-  upgrade-safeguard:
+  upgrade-UpgradeSentinel:
     runs-on: ubuntu-latest
     permissions:
       contents: read   # no write access in fork context
@@ -214,10 +214,10 @@ jobs:
 
       - name: Run upgrade safety check
         run: |
-          soroban-upgrade-safeguard \
+          upgrade-sentinel \
             ./wasm/v1.wasm ./wasm/v2.wasm \
             --format markdown --explain \
-            > safeguard-report.md
+            > UpgradeSentinel-report.md
 
       - run: echo "${{ github.event.number }}" > pr-number.txt
         if: always()
@@ -225,9 +225,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: safeguard-report-pr-${{ github.event.number }}
+          name: UpgradeSentinel-report-pr-${{ github.event.number }}
           path: |
-            safeguard-report.md
+            UpgradeSentinel-report.md
             pr-number.txt
           retention-days: 7
 ```
@@ -251,7 +251,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: safeguard-report-pr-${{ github.event.workflow_run.id }}
+          name: UpgradeSentinel-report-pr-${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ github.event.workflow_run.id }}
 
@@ -263,16 +263,16 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const fs = require('fs');
-            const body = '## Soroban Upgrade Safeguard Report\n\n'
-              + fs.readFileSync('safeguard-report.md', 'utf8')
-              + '\n\n<!-- soroban-upgrade-safeguard-report -->';
+            const body = '## UpgradeSentinel Report\n\n'
+              + fs.readFileSync('UpgradeSentinel-report.md', 'utf8')
+              + '\n\n<!-- upgrade-sentinel-report -->';
             const prNumber = parseInt('${{ steps.pr.outputs.number }}', 10);
             const { data: comments } = await github.rest.issues.listComments({
               owner: context.repo.owner, repo: context.repo.repo,
               issue_number: prNumber,
             });
             const existing = comments.find(c =>
-              c.body.includes('soroban-upgrade-safeguard-report'));
+              c.body.includes('upgrade-sentinel-report'));
             if (existing) {
               await github.rest.issues.updateComment({
                 owner: context.repo.owner, repo: context.repo.repo,
@@ -313,7 +313,7 @@ on:
       - 'contracts/**'
 
 jobs:
-  upgrade-safeguard:
+  upgrade-UpgradeSentinel:
     runs-on: ubuntu-latest
     permissions:
       checks: write          # create / update the check run
@@ -327,18 +327,18 @@ jobs:
       - run: echo "${{ github.workspace }}/target/release" >> "$GITHUB_PATH"
 
       - name: Run upgrade safety check
-        id: safeguard
-        uses: ./.github/actions/soroban-upgrade-safeguard
+        id: UpgradeSentinel
+        uses: ./.github/actions/upgrade-sentinel
         with:
           old-wasm: ./wasm/v1.wasm
           new-wasm: ./wasm/v2.wasm
           token: ${{ secrets.GITHUB_TOKEN }}
           args: --strict --explain
           publish-check-run: 'true'
-          check-name: 'Soroban Upgrade Safeguard'
+          check-name: 'UpgradeSentinel'
 
       - name: Gate on safety verdict
-        if: steps.safeguard.outputs.is_safe != 'true'
+        if: steps.UpgradeSentinel.outputs.is_safe != 'true'
         run: |
           echo "::error::Upgrade safety check failed."
           exit 1
@@ -346,7 +346,7 @@ jobs:
 
 **What it does:**
 
-- Creates a check run named `Soroban Upgrade Safeguard` on the head commit.
+- Creates a check run named `UpgradeSentinel` on the head commit.
 - Populates the check run summary with the full Markdown report (truncated to
   the 65 535-character API limit).
 - Attaches per-finding annotations (`failure` for Critical, `warning` for
@@ -370,17 +370,17 @@ jobs:
 
 **Custom check-run name:**
 
-If your repository has multiple safeguard jobs (e.g. one per contract) you can
+If your repository has multiple UpgradeSentinel jobs (e.g. one per contract) you can
 give each a distinct name so they appear as separate entries in the Checks tab:
 
 ```yaml
-- uses: ./.github/actions/soroban-upgrade-safeguard
+- uses: ./.github/actions/upgrade-sentinel
   with:
     old-wasm: ./wasm/token_v1.wasm
     new-wasm: ./wasm/token_v2.wasm
     token: ${{ secrets.GITHUB_TOKEN }}
     publish-check-run: 'true'
-    check-name: 'Soroban Upgrade Safeguard (token)'
+    check-name: 'UpgradeSentinel (token)'
 ```
 
 **Updating an existing run explicitly:**
@@ -394,13 +394,13 @@ rather than searching by name:
   id: pending
   run: |
     id=$(gh api -X POST /repos/${{ github.repository }}/check-runs \
-      -f name="Soroban Upgrade Safeguard" \
+      -f name="UpgradeSentinel" \
       -f head_sha="${{ github.event.pull_request.head.sha }}" \
       -f status="in_progress" \
       --jq '.id')
     echo "id=${id}" >> "$GITHUB_OUTPUT"
 
-- uses: ./.github/actions/soroban-upgrade-safeguard
+- uses: ./.github/actions/upgrade-sentinel
   with:
     old-wasm: ./wasm/v1.wasm
     new-wasm: ./wasm/v2.wasm
@@ -419,9 +419,9 @@ Pass any of these via the `args` input (or directly on the CLI):
 | :--- | :--- |
 | Fail on warnings too | `--strict` |
 | Show remediation guidance | `--explain` |
-| Use a custom suppression config | `--config .safeguard.toml` |
+| Use a custom suppression config | `--config .upgradesentinel.toml` |
 | Enforce a minimum semver bump | `--expect-bump minor` |
-| Strict + explain + config | `--strict --explain --config .safeguard.toml` |
+| Strict + explain + config | `--strict --explain --config .upgradesentinel.toml` |
 | Storage schema analysis | `--old-storage-schema schemas/v1.toml --new-storage-schema schemas/v2.toml` |
 
 All flags are documented in `--help` and in [documentation.md](documentation.md).
@@ -490,11 +490,11 @@ overall workflow:
 | Job is cancelled before the action completes | The check run conclusion is set to `cancelled` when `GITHUB_JOB_STATUS=cancelled`. |
 
 To make the workflow fail when the token cannot write comments (rather than
-silently continuing), check `steps.safeguard.outputs.comment_id` explicitly:
+silently continuing), check `steps.UpgradeSentinel.outputs.comment_id` explicitly:
 
 ```yaml
 - name: Verify comment was posted
-  if: steps.safeguard.outputs.comment_id == ''
+  if: steps.UpgradeSentinel.outputs.comment_id == ''
   run: echo "::warning::PR comment could not be posted — check token permissions."
 ```
 
@@ -504,7 +504,7 @@ To verify the check run was published:
 - name: Verify check run was created
   if: >-
     inputs.publish-check-run == 'true' &&
-    steps.safeguard.outputs.check_run_id == ''
+    steps.UpgradeSentinel.outputs.check_run_id == ''
   run: |
     echo "::warning::Check run could not be published — \
     ensure the token has checks: write permission."

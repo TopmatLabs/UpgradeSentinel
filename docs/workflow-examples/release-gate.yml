@@ -32,7 +32,7 @@ on:
       - 'v*'
 
 jobs:
-  upgrade-safeguard:
+  upgrade-UpgradeSentinel:
     name: Release upgrade safety check
     runs-on: ubuntu-latest
 
@@ -57,7 +57,7 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: ${{ runner.os }}-cargo-
 
-      - name: Build soroban-upgrade-safeguard
+      - name: Build upgrade-sentinel
         run: cargo build --release
 
       - name: Add tool to PATH
@@ -70,13 +70,13 @@ jobs:
       #   minor version bump; change to 'major' or 'patch' as needed.
       - name: Run upgrade safety check (JSON output)
         run: |
-          soroban-upgrade-safeguard \
+          upgrade-sentinel \
             ./wasm/released.wasm \
             ./wasm/candidate.wasm \
             --format json \
             --explain \
             --expect-bump minor \
-            > safeguard-report.json
+            > UpgradeSentinel-report.json
         # Exit code 0 = safe, 1 = critical findings or bump mismatch.
         # The shell -e flag (set by Actions) surfaces these automatically.
 
@@ -84,8 +84,8 @@ jobs:
         if: always()   # upload even when the check fails, for diagnosis
         uses: actions/upload-artifact@v4
         with:
-          name: safeguard-report-${{ github.ref_name }}
-          path: safeguard-report.json
+          name: UpgradeSentinel-report-${{ github.ref_name }}
+          path: UpgradeSentinel-report.json
           retention-days: 90
 
       - name: Print report summary to job summary
@@ -93,5 +93,5 @@ jobs:
         run: |
           echo "## Soroban Upgrade Safety Report" >> "$GITHUB_STEP_SUMMARY"
           echo '```json' >> "$GITHUB_STEP_SUMMARY"
-          cat safeguard-report.json >> "$GITHUB_STEP_SUMMARY"
+          cat UpgradeSentinel-report.json >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
