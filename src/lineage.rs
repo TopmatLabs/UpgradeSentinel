@@ -18,6 +18,7 @@ use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::io::Write;
 use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -187,14 +188,17 @@ impl LineageStore {
         fs::create_dir_all(parent)
             .with_context(|| format!("Failed to create directory '{}'", parent.display()))?;
 
+        static TMP_COUNTER: AtomicU64 = AtomicU64::new(0);
+        let seq = TMP_COUNTER.fetch_add(1, Ordering::Relaxed);
         let nano_suffix = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_nanos())
             .unwrap_or(0);
         let temp_path = parent.join(format!(
-            ".tmp_lineage_{}_{}.json",
+            ".tmp_lineage_{}_{}_{}.json",
             std::process::id(),
-            nano_suffix
+            nano_suffix,
+            seq
         ));
 
         let mut file = fs::File::create(&temp_path).with_context(|| {
