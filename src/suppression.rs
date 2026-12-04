@@ -498,17 +498,7 @@ impl SuppressionConfig {
             });
         }
 
-        let invalid_expiries = config
-            .rules
-            .iter()
-            .enumerate()
-            .filter_map(|(index, rule)| {
-                rule.expiry
-                    .as_deref()
-                    .and_then(|expiry| expiry_is_past(expiry).err())
-                    .map(|error| format!("rule #{}: {error}", index + 1))
-            })
-            .collect::<Vec<_>>();
+        let invalid_expiries = expired_rule_errors(&config.rules);
         if !invalid_expiries.is_empty() {
             return Err(Error::SuppressionConfig {
                 path: None,
