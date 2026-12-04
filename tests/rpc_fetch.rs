@@ -616,14 +616,14 @@ fn authenticated_header_is_applied_to_every_rpc_request() {
         }
     });
 
-    std::env::set_var("SAFEGUARD_RPC_AUTH_TEST", "Bearer test-secret");
+    std::env::set_var("UPGRADE_SENTINEL_RPC_AUTH_TEST", "Bearer test-secret");
     let config = RpcClientConfig::new(format!("http://{addr}"))
         .unwrap()
-        .with_env_header("Authorization", "SAFEGUARD_RPC_AUTH_TEST")
+        .with_env_header("Authorization", "UPGRADE_SENTINEL_RPC_AUTH_TEST")
         .unwrap();
     fetch_wasm_from_rpc_with_config(TEST_CONTRACT_ID, &config).unwrap();
     server.join().unwrap();
-    std::env::remove_var("SAFEGUARD_RPC_AUTH_TEST");
+    std::env::remove_var("UPGRADE_SENTINEL_RPC_AUTH_TEST");
 
     let requests = requests.lock().unwrap();
     assert_eq!(requests.len(), 2);
@@ -649,14 +649,14 @@ fn authenticated_request_does_not_follow_cross_origin_redirect() {
         finish_http_response(&mut stream, response.as_bytes());
     });
 
-    std::env::set_var("SAFEGUARD_RPC_REDIRECT_TEST", "redirect-secret");
+    std::env::set_var("UPGRADE_SENTINEL_RPC_REDIRECT_TEST", "redirect-secret");
     let config = RpcClientConfig::new(format!("http://{redirect_addr}"))
         .unwrap()
-        .with_env_header("X-Api-Key", "SAFEGUARD_RPC_REDIRECT_TEST")
+        .with_env_header("X-Api-Key", "UPGRADE_SENTINEL_RPC_REDIRECT_TEST")
         .unwrap();
     let error = fetch_wasm_from_rpc_with_config(TEST_CONTRACT_ID, &config).unwrap_err();
     server.join().unwrap();
-    std::env::remove_var("SAFEGUARD_RPC_REDIRECT_TEST");
+    std::env::remove_var("UPGRADE_SENTINEL_RPC_REDIRECT_TEST");
 
     assert_eq!(error.kind(), ErrorKind::RpcTransport);
     thread::sleep(Duration::from_millis(50));

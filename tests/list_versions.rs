@@ -27,7 +27,7 @@ fn lists_live_and_retired_versions_without_wasm_inputs() {
     }
 
     let path = std::env::temp_dir().join(format!(
-        "safeguard-list-versions-{}-{}.json",
+        "upgrade-sentinel-list-versions-{}-{}.json",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

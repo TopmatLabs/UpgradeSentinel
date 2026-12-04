@@ -17,7 +17,7 @@ fn wasm(name: &str) -> PathBuf {
 
 fn isolated_workdir() -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "safeguard-stream-duplicate-job-id-{}",
+        "upgrade-sentinel-stream-duplicate-job-id-{}",
         std::process::id()
     ));
     let _ = fs::remove_dir_all(&dir);
@@ -51,7 +51,7 @@ fn stream_reports_repeated_job_id_as_duplicate() {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .expect("spawn soroban-upgrade-safeguard stream");
+        .expect("spawn upgrade-sentinel stream");
 
     child
         .stdin

@@ -9,12 +9,12 @@ use std::process::{Command, Stdio};
 #[test]
 fn stream_concurrency_one_processes_every_job_without_config() {
     let working_dir = std::env::temp_dir().join(format!(
-        "soroban-upgrade-safeguard-stream-concurrency-one-{}",
+        "upgrade-sentinel-stream-concurrency-one-{}",
         std::process::id()
     ));
     let _ = std::fs::remove_dir_all(&working_dir);
     std::fs::create_dir_all(&working_dir).expect("failed to create temporary working directory");
-    assert!(!working_dir.join(".safeguard.toml").exists());
+    assert!(!working_dir.join(".upgradesentinel.toml").exists());
 
     let wasm_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/wasm");
     let jobs = ["job-one", "job-two", "job-three"];
@@ -33,7 +33,7 @@ fn stream_concurrency_one_processes_every_job_without_config() {
     let mut child = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args(["stream", "--concurrency", "1"])
         .current_dir(&working_dir)
-        .env_remove("SOROBAN_SAFEGUARD_CONFIG")
+        .env_remove("UPGRADE_SENTINEL_CONFIG")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

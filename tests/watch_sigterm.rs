@@ -26,7 +26,7 @@ fn wasm(name: &str) -> PathBuf {
 
 fn status_path(label: &str) -> PathBuf {
     std::env::temp_dir().join(format!(
-        "soroban-upgrade-safeguard-sigterm-{label}-{}.json",
+        "upgrade-sentinel-sigterm-{label}-{}.json",
         std::process::id()
     ))
 }

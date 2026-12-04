@@ -64,7 +64,7 @@ fn max_live_versions_without_lineage_store_is_rejected() {
 #[test]
 fn max_live_versions_with_lineage_store_is_still_accepted() {
     let store_path = std::env::temp_dir().join(format!(
-        "safeguard-lineage-requires-store-{}.json",
+        "upgrade-sentinel-lineage-requires-store-{}.json",
         std::process::id()
     ));
     let _ = std::fs::remove_file(&store_path);
@@ -91,7 +91,7 @@ fn max_live_versions_with_lineage_store_is_still_accepted() {
 #[test]
 fn record_version_with_lineage_store_is_still_accepted() {
     let store_path = std::env::temp_dir().join(format!(
-        "safeguard-lineage-requires-store-record-{}.json",
+        "upgrade-sentinel-lineage-requires-store-record-{}.json",
         std::process::id()
     ));
     let _ = std::fs::remove_file(&store_path);

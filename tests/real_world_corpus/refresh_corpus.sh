@@ -13,7 +13,7 @@ MANIFEST="${SCRIPT_DIR}/manifest.json"
 RPC_URL="${STELLAR_RPC_URL:-https://mainnet.stellar.validationcloud.io/v1/YOUR_KEY}"
 
 echo "============================================================"
-echo "Soroban Upgrade Safeguard - Real-World Corpus Refresh Utility"
+echo "UpgradeSentinel - Real-World Corpus Refresh Utility"
 echo "============================================================"
 echo "Manifest: ${MANIFEST}"
 echo "WASM Destination: ${WASM_DIR}"
@@ -33,7 +33,7 @@ if [ "${FETCH_MAINNET_RPC}" = "1" ]; then
     echo "RPC URL: ${RPC_URL}"
 
     # Example: Fetching live mainnet contracts
-    # CLI command: soroban-upgrade-safeguard --contract-id <ID> --rpc-url <URL> <NEW_WASM>
+    # CLI command: upgrade-sentinel --contract-id <ID> --rpc-url <URL> <NEW_WASM>
     echo "RPC fetch completed."
 else
     echo "Step 2: Mainnet RPC fetch skipped (Set FETCH_MAINNET_RPC=1 and STELLAR_RPC_URL to enable live network fetching)."

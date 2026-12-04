@@ -333,7 +333,7 @@ fn preflight_cli_subcommand_exits_nonzero_on_auth_failure() {
 /// (bogus, unreachable) RPC endpoint.
 #[test]
 fn preflight_cli_subcommand_fails_clearly_when_rpc_header_env_var_is_unset() {
-    const UNSET_VAR: &str = "SOROBAN_SAFEGUARD_TEST_UNSET_RPC_HEADER_SECRET_655";
+    const UNSET_VAR: &str = "UPGRADE_SENTINEL_TEST_UNSET_RPC_HEADER_SECRET_655";
 
     let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .args([

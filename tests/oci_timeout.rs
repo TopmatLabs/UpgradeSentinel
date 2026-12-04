@@ -38,7 +38,7 @@ fn oci_timeout_secs_zero_fails_fast_with_a_clear_message_instead_of_hanging() {
     let old = wasm("v1.wasm").display().to_string();
 
     let cache_dir = std::env::temp_dir().join(format!(
-        "safeguard-oci-timeout-zero-test-{}",
+        "upgrade-sentinel-oci-timeout-zero-test-{}",
         std::process::id()
     ));
     let _ = std::fs::remove_dir_all(&cache_dir);

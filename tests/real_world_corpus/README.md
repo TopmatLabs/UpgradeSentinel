@@ -4,7 +4,7 @@ This directory contains a reproducible validation corpus of real-world Soroban s
 
 ## Overview
 
-The corpus exercises `soroban-upgrade-safeguard` against real-world contract shapes, struct layouts, enum evolutions, and interface changes. It verifies that the analyzer correctly categorizes breaking changes vs non-breaking extensions.
+The corpus exercises `upgrade-sentinel` against real-world contract shapes, struct layouts, enum evolutions, and interface changes. It verifies that the analyzer correctly categorizes breaking changes vs non-breaking extensions.
 
 ### Corpus Upgrade Pairs
 

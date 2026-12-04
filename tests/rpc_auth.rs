@@ -10,11 +10,11 @@ static ENV_LOCK: Mutex<()> = Mutex::new(());
 #[test]
 fn resolves_named_secret_environment_variables_without_exposing_values() {
     let _guard = ENV_LOCK.lock().unwrap();
-    env::set_var("SAFEGUARD_TEST_RPC_SECRET", "super-secret-token");
+    env::set_var("UPGRADE_SENTINEL_TEST_RPC_SECRET", "super-secret-token");
 
     let config = RpcClientConfig::new("https://user:pass@example.test/rpc?token=secret")
         .unwrap()
-        .with_env_header("Authorization", "SAFEGUARD_TEST_RPC_SECRET")
+        .with_env_header("Authorization", "UPGRADE_SENTINEL_TEST_RPC_SECRET")
         .unwrap();
     let resolved = config.resolve_headers().unwrap();
 
@@ -24,21 +24,21 @@ fn resolves_named_secret_environment_variables_without_exposing_values() {
     assert!(!debug.contains("token=secret"));
     assert!(debug.contains("[REDACTED]"));
 
-    env::remove_var("SAFEGUARD_TEST_RPC_SECRET");
+    env::remove_var("UPGRADE_SENTINEL_TEST_RPC_SECRET");
 }
 
 #[test]
 fn missing_secret_is_a_typed_configuration_error() {
     let _guard = ENV_LOCK.lock().unwrap();
-    env::remove_var("SAFEGUARD_MISSING_RPC_SECRET");
+    env::remove_var("UPGRADE_SENTINEL_MISSING_RPC_SECRET");
 
     let config = RpcClientConfig::new("https://example.test/rpc")
         .unwrap()
-        .with_env_header("X-Api-Key", "SAFEGUARD_MISSING_RPC_SECRET")
+        .with_env_header("X-Api-Key", "UPGRADE_SENTINEL_MISSING_RPC_SECRET")
         .unwrap();
     let error = config.resolve_headers().unwrap_err();
     assert_eq!(error.kind(), ErrorKind::RpcAuthConfig);
-    assert!(error.to_string().contains("SAFEGUARD_MISSING_RPC_SECRET"));
+    assert!(error.to_string().contains("UPGRADE_SENTINEL_MISSING_RPC_SECRET"));
 }
 
 #[test]

@@ -94,7 +94,7 @@ static CACHE_DIR_COUNTER: AtomicU64 = AtomicU64::new(0);
 fn fresh_cache_dir(label: &str) -> PathBuf {
     let n = CACHE_DIR_COUNTER.fetch_add(1, Ordering::Relaxed);
     std::env::temp_dir().join(format!(
-        "safeguard-oci-fetch-test-{}-{label}-{n}",
+        "upgrade-sentinel-oci-fetch-test-{}-{label}-{n}",
         std::process::id()
     ))
 }

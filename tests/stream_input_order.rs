@@ -22,15 +22,15 @@ fn list_wasm_fixtures() -> Vec<PathBuf> {
 
 fn isolated_workdir(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "safeguard-stream-input-order-{}-{}",
+        "upgrade-sentinel-stream-input-order-{}-{}",
         name,
         std::process::id()
     ));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).expect("create temp workdir");
     assert!(
-        !dir.join(".safeguard.toml").exists(),
-        "workdir must not contain a .safeguard.toml"
+        !dir.join(".upgradesentinel.toml").exists(),
+        "workdir must not contain a .upgradesentinel.toml"
     );
     dir
 }
@@ -68,7 +68,7 @@ fn stream_input_order_preserves_job_order() {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .expect("spawn soroban-upgrade-safeguard stream --input-order");
+        .expect("spawn upgrade-sentinel stream --input-order");
 
     child
         .stdin

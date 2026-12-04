@@ -10,7 +10,7 @@ use std::process::{Command, Stdio};
 #[test]
 fn stream_reports_a_missing_old_input_file_as_a_failure() {
     let dir = std::env::temp_dir().join(format!(
-        "soroban-upgrade-safeguard-stream-missing-input-{}",
+        "upgrade-sentinel-stream-missing-input-{}",
         std::process::id()
     ));
     let _ = fs::remove_dir_all(&dir);

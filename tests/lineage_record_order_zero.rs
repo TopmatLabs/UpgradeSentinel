@@ -18,7 +18,7 @@ fn bin() -> Command {
 
 fn temp_lineage_store(name: &str) -> PathBuf {
     std::env::temp_dir().join(format!(
-        "safeguard-lineage-{}-{}.json",
+        "upgrade-sentinel-lineage-{}-{}.json",
         name,
         std::process::id()
     ))

@@ -100,12 +100,12 @@ fn truncated_response(declared_len: usize, actual_body: &[u8]) -> Vec<u8> {
 static CACHE_DIR_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 /// A fresh, uniquely-named cache directory for one test, so parallel tests
-/// (and the process-wide `SOROBAN_SAFEGUARD_REMOTE_CACHE` default) never
+/// (and the process-wide `UPGRADE_SENTINEL_REMOTE_CACHE` default) never
 /// collide.
 fn fresh_cache_dir(label: &str) -> PathBuf {
     let n = CACHE_DIR_COUNTER.fetch_add(1, Ordering::Relaxed);
     std::env::temp_dir().join(format!(
-        "safeguard-remote-fetch-test-{}-{label}-{n}",
+        "upgrade-sentinel-remote-fetch-test-{}-{label}-{n}",
         std::process::id()
     ))
 }

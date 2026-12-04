@@ -21,7 +21,7 @@ fn wasm(name: &str) -> PathBuf {
 #[test]
 fn stream_rejects_unsupported_schema_version() {
     let dir = std::env::temp_dir().join(format!(
-        "soroban-upgrade-safeguard-stream-unsupported-schema-{}",
+        "upgrade-sentinel-stream-unsupported-schema-{}",
         std::process::id()
     ));
     let _ = fs::remove_dir_all(&dir);

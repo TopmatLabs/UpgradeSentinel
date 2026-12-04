@@ -8,7 +8,7 @@ use std::process::{Command, Stdio};
 #[test]
 fn stream_exits_zero_with_no_output_for_empty_stdin() {
     let dir = std::env::temp_dir().join(format!(
-        "soroban-upgrade-safeguard-stream-empty-{}",
+        "upgrade-sentinel-stream-empty-{}",
         std::process::id()
     ));
     let _ = fs::remove_dir_all(&dir);

@@ -22,7 +22,7 @@ fn bin() -> Command {
 
 fn temp_store_path(name: &str) -> PathBuf {
     let path = std::env::temp_dir().join(format!(
-        "safeguard-record-version-empty-{name}-{}.json",
+        "upgrade-sentinel-record-version-empty-{name}-{}.json",
         std::process::id()
     ));
     let _ = std::fs::remove_file(&path);

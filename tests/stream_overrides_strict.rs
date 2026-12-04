@@ -17,7 +17,7 @@ fn wasm(name: &str) -> PathBuf {
 
 fn isolated_workdir(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "safeguard-stream-overrides-strict-{}-{}",
+        "upgrade-sentinel-stream-overrides-strict-{}-{}",
         name,
         std::process::id()
     ));
@@ -52,7 +52,7 @@ fn stream_job_with_strict_override_reports_strict_true() {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .expect("spawn soroban-upgrade-safeguard stream");
+        .expect("spawn upgrade-sentinel stream");
 
     child
         .stdin

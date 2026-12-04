@@ -24,7 +24,7 @@ fn bin() -> Command {
 /// the loader read the file as JSON rather than TOML.
 fn temp_store_path(name: &str) -> PathBuf {
     let path = std::env::temp_dir().join(format!(
-        "safeguard-lineage-corrupt-{name}-{}.json",
+        "upgrade-sentinel-lineage-corrupt-{name}-{}.json",
         std::process::id()
     ));
     let _ = std::fs::remove_file(&path);

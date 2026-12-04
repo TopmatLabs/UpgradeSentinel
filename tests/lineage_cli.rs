@@ -24,7 +24,7 @@ fn wasm(name: &str) -> PathBuf {
 
 fn temp_store_path(name: &str) -> PathBuf {
     let path = std::env::temp_dir().join(format!(
-        "safeguard-lineage-cli-{name}-{}.json",
+        "upgrade-sentinel-lineage-cli-{name}-{}.json",
         std::process::id()
     ));
     let _ = std::fs::remove_file(&path);

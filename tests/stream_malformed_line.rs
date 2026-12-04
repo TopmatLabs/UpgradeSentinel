@@ -10,7 +10,7 @@ use std::process::{Command, Stdio};
 #[test]
 fn stream_reports_a_malformed_json_line_as_a_malformed_result() {
     let dir = std::env::temp_dir().join(format!(
-        "soroban-upgrade-safeguard-stream-malformed-{}",
+        "upgrade-sentinel-stream-malformed-{}",
         std::process::id()
     ));
     let _ = fs::remove_dir_all(&dir);

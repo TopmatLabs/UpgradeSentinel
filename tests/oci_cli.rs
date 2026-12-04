@@ -77,7 +77,7 @@ fn oci_input_with_a_tag_is_rejected_by_default_without_allow_oci_tags() {
 #[test]
 fn clear_oci_cache_removes_the_directory_and_exits_zero() {
     let dir = std::env::temp_dir().join(format!(
-        "safeguard-oci-cli-clear-test-{}",
+        "upgrade-sentinel-oci-cli-clear-test-{}",
         std::process::id()
     ));
     std::fs::create_dir_all(dir.join("sha256_deadbeef")).expect("create fake cache entry dir");
@@ -96,7 +96,7 @@ fn clear_oci_cache_removes_the_directory_and_exits_zero() {
 #[test]
 fn clear_oci_cache_exits_without_a_comparison_or_any_wasm_inputs() {
     let dir = std::env::temp_dir().join(format!(
-        "safeguard-oci-cli-clear-no-comparison-test-{}",
+        "upgrade-sentinel-oci-cli-clear-no-comparison-test-{}",
         std::process::id()
     ));
     std::fs::create_dir_all(dir.join("sha256_cafef00d")).expect("create fake cache entry dir");
@@ -136,7 +136,7 @@ fn clear_oci_cache_exits_without_a_comparison_or_any_wasm_inputs() {
 #[test]
 fn clear_oci_cache_on_an_already_absent_directory_is_a_no_op_success() {
     let dir = std::env::temp_dir().join(format!(
-        "safeguard-oci-cli-clear-absent-test-{}",
+        "upgrade-sentinel-oci-cli-clear-absent-test-{}",
         std::process::id()
     ));
     let _ = std::fs::remove_dir_all(&dir);
