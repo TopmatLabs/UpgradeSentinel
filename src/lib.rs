@@ -273,7 +273,7 @@ mod wasm_complexity;
 // Stable public API exports at the root
 pub use crate::attestation::{
     sign_statement, verify_artifacts, verify_signatures, ArtifactDigest, AttestationSigner,
-    DsseEnvelope, Ed25519Signer, InTotoStatementV1, SafeguardPredicateV1, SignatureVerification,
+    DsseEnvelope, Ed25519Signer, InTotoStatementV1, UpgradeSentinelPredicateV1, SignatureVerification,
     VerificationFailure, VerificationFailureKind, VerificationPolicy,
 };
 pub use crate::call_abi::{

@@ -29,7 +29,7 @@ fn temp_dir() -> PathBuf {
     let tid = format!("{:?}", std::thread::current().id());
     let tid_clean: String = tid.chars().filter(|c| c.is_alphanumeric()).collect();
     let path = std::env::temp_dir().join(format!(
-        "safeguard-attestation-{pid}-{tid_clean}-{nonce}-{count}"
+        "upgrade-sentinel-attestation-{pid}-{tid_clean}-{nonce}-{count}"
     ));
     std::fs::create_dir_all(&path).unwrap();
     path

@@ -14,7 +14,7 @@ use upgrade_sentinel::{
     attestation::{
         canonical_json_bytes, sign_statement, verify_artifacts, verify_signatures, ArtifactDigest,
         AttestedArtifact, AttestedVerdict, DsseEnvelope, Ed25519Signer, InTotoStatementV1,
-        InTotoSubject, SafeguardPredicateV1, VerificationFailure, VerificationFailureKind,
+        InTotoSubject, UpgradeSentinelPredicateV1, VerificationFailure, VerificationFailureKind,
         VerificationPolicy,
     },
     category,
@@ -2647,7 +2647,7 @@ fn run_attest(args: &AttestArgs) -> Result<()> {
             "report_schema_version": report.report_schema_version,
         })
     };
-    let predicate = SafeguardPredicateV1::new(
+    let predicate = UpgradeSentinelPredicateV1::new(
         vec![
             AttestedArtifact {
                 name: args.old_wasm.to_string_lossy().to_string(),

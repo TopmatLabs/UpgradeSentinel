@@ -16,7 +16,7 @@ use sha2::{Digest as _, Sha256};
 /// In-toto statement constants
 pub const STATEMENT_TYPE: &str = "https://in-toto.io/Statement/v1";
 pub const PREDICATE_TYPE: &str =
-    "https://github.com/ShippedLabs/soroban-upgrade-safeguard/attestation/v1";
+    "https://github.com/TopmatLabs/UpgradeSentinel/attestation/v1";
 pub const DSSE_PAYLOAD_TYPE: &str = "application/vnd.in-toto+json";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -65,9 +65,9 @@ pub struct AttestedVerdict {
     pub new_client_to_old_contract: bool,
 }
 
-/// Version 1 safeguard analysis predicate.
+/// Version 1 UpgradeSentinel analysis predicate.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct SafeguardPredicateV1 {
+pub struct UpgradeSentinelPredicateV1 {
     pub version: u32,
     pub tool: AttestedTool,
     pub inputs: Vec<AttestedArtifact>,
@@ -78,7 +78,7 @@ pub struct SafeguardPredicateV1 {
     pub verdict: AttestedVerdict,
 }
 
-impl SafeguardPredicateV1 {
+impl UpgradeSentinelPredicateV1 {
     pub fn new(
         inputs: Vec<AttestedArtifact>,
         extracted_specs: Vec<AttestedArtifact>,
@@ -90,7 +90,7 @@ impl SafeguardPredicateV1 {
         Self {
             version: 1,
             tool: AttestedTool {
-                name: "soroban-upgrade-safeguard".to_string(),
+                name: "upgrade-sentinel".to_string(),
                 version: env!("CARGO_PKG_VERSION").to_string(),
             },
             inputs,
@@ -110,11 +110,11 @@ pub struct InTotoStatementV1 {
     pub subject: Vec<InTotoSubject>,
     #[serde(rename = "predicateType")]
     pub predicate_type: String,
-    pub predicate: SafeguardPredicateV1,
+    pub predicate: UpgradeSentinelPredicateV1,
 }
 
 impl InTotoStatementV1 {
-    pub fn new(mut subject: Vec<InTotoSubject>, predicate: SafeguardPredicateV1) -> Self {
+    pub fn new(mut subject: Vec<InTotoSubject>, predicate: UpgradeSentinelPredicateV1) -> Self {
         subject.sort_by(|a, b| a.name.cmp(&b.name));
         Self {
             statement_type: STATEMENT_TYPE.to_string(),
@@ -173,13 +173,13 @@ impl InTotoStatementV1 {
         }
         if self.predicate_type != PREDICATE_TYPE {
             return Err(AttestationError::InvalidStatementShape(format!(
-                "unsupported safeguard predicate type '{}'",
+                "unsupported UpgradeSentinel predicate type '{}'",
                 self.predicate_type
             )));
         }
         if self.predicate.version != 1 {
             return Err(AttestationError::InvalidStatementShape(format!(
-                "unsupported safeguard predicate version {}",
+                "unsupported UpgradeSentinel predicate version {}",
                 self.predicate.version
             )));
         }
@@ -345,7 +345,7 @@ pub fn verify_signatures(
             return verification_failure(
                 VerificationFailureKind::InvalidStatement,
                 None,
-                "DSSE payload is not a safeguard in-toto statement",
+                "DSSE payload is not a UpgradeSentinel in-toto statement",
             )
         }
     };
@@ -535,7 +535,7 @@ mod tests {
     use std::collections::BTreeMap;
 
     fn statement() -> InTotoStatementV1 {
-        let predicate = SafeguardPredicateV1::new(
+        let predicate = UpgradeSentinelPredicateV1::new(
             vec![AttestedArtifact {
                 name: "old.wasm".into(),
                 digest: ArtifactDigest::from_bytes(b"old"),
