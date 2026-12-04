@@ -936,11 +936,21 @@ impl SafetyReport {
             self.total_findings += 1;
             if suppressed {
                 self.suppressed_count += 1;
-            } else {
+            } else if finding.severity != crate::diff::Severity::Info {
                 for axis in &finding.axes {
-                    if self.gated_axes.contains(axis) || strict {
+                    let fails = match finding.severity {
+                        crate::diff::Severity::Critical => self.gated_axes.contains(axis) || strict,
+                        crate::diff::Severity::Warning => strict,
+                        crate::diff::Severity::Info => false,
+                    };
+                    if fails {
                         self.is_safe = false;
                         self.axis_verdicts.insert(*axis, AxisStatus::Failed);
+                    } else if matches!(
+                        self.axis_verdicts.get(axis),
+                        None | Some(AxisStatus::Passed)
+                    ) {
+                        self.axis_verdicts.insert(*axis, AxisStatus::Warning);
                     }
                 }
             }
