@@ -1888,7 +1888,11 @@ fn run_doctor(args: &DoctorArgs) -> Result<()> {
                     .flatten()
                     .map(|path| (path, ConfigSource::AncestorSearch))
             };
-            (SuppressionConfig::default(), source, Some(format!("{err:#}")))
+            (
+                SuppressionConfig::default(),
+                source,
+                Some(format!("{err:#}")),
+            )
         }
     };
 
@@ -5061,7 +5065,9 @@ fn run_single(
         merged
     });
     let suppressions: &SuppressionConfig = owned_suppressions.as_ref().unwrap_or(suppressions);
-    let policy_bundle_provenance = verified_bundle.as_ref().map(|verified| &verified.provenance);
+    let policy_bundle_provenance = verified_bundle
+        .as_ref()
+        .map(|verified| &verified.provenance);
 
     let run_comparison = |progress: &dyn Fn(String)| -> Result<bool> {
         let log = DiagnosticLog::new(args, true);
@@ -7937,8 +7943,12 @@ mod tests {
 
     #[test]
     fn output_name_template_without_output_dir_is_a_clap_error_naming_the_dir_flag() {
-        let err = Args::try_parse_from(["prog", "--per-contract-output-name-template", "{name}_x.{ext}"])
-            .expect_err("the template must require --per-contract-output-dir");
+        let err = Args::try_parse_from([
+            "prog",
+            "--per-contract-output-name-template",
+            "{name}_x.{ext}",
+        ])
+        .expect_err("the template must require --per-contract-output-dir");
         assert_eq!(err.exit_code(), 2);
         assert!(
             err.to_string().contains("--per-contract-output-dir"),
