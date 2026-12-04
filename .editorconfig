@@ -17,7 +17,7 @@ indent_size = 4
 trim_trailing_whitespace = false
 
 # Files committed before this config that lack a final newline or use CRLF.
-[{.safeguard.example.toml,.safeguard.profiles.example.toml}]
+[{.upgradesentinel.example.toml,.upgradesentinel.profiles.example.toml}]
 end_of_line = unset
 insert_final_newline = unset
 
