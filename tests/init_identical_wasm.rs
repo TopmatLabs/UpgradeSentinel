@@ -8,7 +8,7 @@ use std::process::Command;
 #[test]
 fn init_with_identical_wasm_reports_no_compatibility_issues() {
     let dir = std::env::temp_dir().join(format!(
-        "soroban-upgrade-safeguard-init-identical-{}",
+        "upgrade-sentinel-init-identical-{}",
         std::process::id()
     ));
     let _ = fs::remove_dir_all(&dir);
@@ -33,8 +33,8 @@ fn init_with_identical_wasm_reports_no_compatibility_issues() {
         "stdout should report no compatibility issues, got: {stdout}"
     );
     assert!(
-        dir.join(".safeguard.toml").is_file(),
-        "init should write .safeguard.toml in the working directory"
+        dir.join(".upgradesentinel.toml").is_file(),
+        "init should write .upgradesentinel.toml in the working directory"
     );
 
     fs::remove_dir_all(dir).expect("failed to remove temporary working directory");

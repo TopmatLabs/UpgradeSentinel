@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Integration tests for the suppression config (`.safeguard.toml`).
+//! Integration tests for the suppression config (`.upgradesentinel.toml`).
 //!
 //! These drive the compiled binary with `--config` against the checked-in
 //! `v1 -> v2` fixtures, which produce three Critical findings:
@@ -25,7 +25,7 @@ fn wasm(name: &str) -> PathBuf {
 /// Write `contents` to a uniquely named TOML file in the per-test temp dir and
 /// return its path. `CARGO_TARGET_TMPDIR` is provided to integration tests.
 fn write_config(name: &str, contents: &str) -> PathBuf {
-    let path = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("{name}.safeguard.toml"));
+    let path = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("{name}.upgradesentinel.toml"));
     std::fs::write(&path, contents).expect("failed to write temp config");
     path
 }
@@ -68,7 +68,7 @@ fn run_ext(config: Option<&PathBuf>, extra_args: &[&str], cwd: Option<&PathBuf>)
         .args(["--format", "json"])
         // Guard against the developer's/CI's own shell ambiently setting this,
         // which would make every "no config" test below flaky.
-        .env_remove("SOROBAN_SAFEGUARD_CONFIG");
+        .env_remove("UPGRADE_SENTINEL_CONFIG");
     if let Some(path) = config {
         cmd.args(["--config".as_ref(), path.as_os_str()]);
     }
@@ -85,7 +85,7 @@ fn run_ext(config: Option<&PathBuf>, extra_args: &[&str], cwd: Option<&PathBuf>)
     (json, code)
 }
 
-/// Like `run_ext`, but sets `SOROBAN_SAFEGUARD_CONFIG` for the child process
+/// Like `run_ext`, but sets `UPGRADE_SENTINEL_CONFIG` for the child process
 /// instead of (or alongside) `--config`.
 fn run_with_env_config(
     config: Option<&PathBuf>,
@@ -99,10 +99,10 @@ fn run_with_env_config(
         .args(["--format", "json"]);
     match env_config {
         Some(path) => {
-            cmd.env("SOROBAN_SAFEGUARD_CONFIG", path);
+            cmd.env("UPGRADE_SENTINEL_CONFIG", path);
         }
         None => {
-            cmd.env_remove("SOROBAN_SAFEGUARD_CONFIG");
+            cmd.env_remove("UPGRADE_SENTINEL_CONFIG");
         }
     }
     if let Some(path) = config {
@@ -198,12 +198,12 @@ fn suppressing_all_criticals_passes_but_still_lists_them() {
 #[test]
 fn default_config_is_auto_loaded_without_no_config() {
     let cwd = temp_dir("auto-load-default-config");
-    std::fs::write(cwd.join(".safeguard.toml"), all_critical_suppressions())
+    std::fs::write(cwd.join(".upgradesentinel.toml"), all_critical_suppressions())
         .expect("failed to write default config");
 
     let (json, code) = run_ext(None, &[], Some(&cwd));
 
-    assert_eq!(code, 0, "default .safeguard.toml should still load");
+    assert_eq!(code, 0, "default .upgradesentinel.toml should still load");
     assert_eq!(json["is_safe"], Value::Bool(true));
     assert_eq!(json["suppressed_count"].as_u64().unwrap(), 3);
 }
@@ -211,7 +211,7 @@ fn default_config_is_auto_loaded_without_no_config() {
 #[test]
 fn no_config_ignores_auto_loaded_default_config() {
     let cwd = temp_dir("no-config-ignores-default");
-    std::fs::write(cwd.join(".safeguard.toml"), all_critical_suppressions())
+    std::fs::write(cwd.join(".upgradesentinel.toml"), all_critical_suppressions())
         .expect("failed to write default config");
 
     let (json, code) = run_ext(None, &["--no-config"], Some(&cwd));
@@ -324,13 +324,13 @@ fn missing_explicit_config_is_an_error() {
 }
 
 // ---------------------------------------------------------------------------
-// SOROBAN_SAFEGUARD_CONFIG environment variable
+// UPGRADE_SENTINEL_CONFIG environment variable
 // ---------------------------------------------------------------------------
 
 #[test]
 fn env_var_missing_entirely_falls_back_to_current_default_behavior() {
-    // No --config, no SOROBAN_SAFEGUARD_CONFIG, and (via the temp cwd) no
-    // auto-discovered .safeguard.toml -> behaves exactly as before this
+    // No --config, no UPGRADE_SENTINEL_CONFIG, and (via the temp cwd) no
+    // auto-discovered .upgradesentinel.toml -> behaves exactly as before this
     // feature existed: criticals fail the run, nothing suppressed.
     let cwd = temp_dir("env-var-absent");
     let (json, code) = run_with_env_config(None, None, &[], Some(&cwd));
@@ -350,7 +350,7 @@ fn env_var_is_used_when_cli_flag_is_absent() {
 
     assert_eq!(
         code, 0,
-        "SOROBAN_SAFEGUARD_CONFIG should be read when --config is absent"
+        "UPGRADE_SENTINEL_CONFIG should be read when --config is absent"
     );
     assert_eq!(json["is_safe"], Value::Bool(true));
     assert_eq!(json["suppressed_count"].as_u64().unwrap(), 3);
@@ -375,7 +375,7 @@ fn explicit_cli_config_outranks_env_var() {
 
     assert_eq!(
         code, 1,
-        "--config must win over SOROBAN_SAFEGUARD_CONFIG, leaving criticals unsuppressed"
+        "--config must win over UPGRADE_SENTINEL_CONFIG, leaving criticals unsuppressed"
     );
     assert_eq!(json["is_safe"], Value::Bool(false));
     assert_eq!(json["suppressed_count"].as_u64().unwrap(), 0);
@@ -384,7 +384,7 @@ fn explicit_cli_config_outranks_env_var() {
 #[test]
 fn explicit_cli_config_overrides_discovery_and_env_and_keeps_loaded_rules() {
     let cwd = temp_dir("explicit-config-precedence");
-    let discovered = cwd.join(".safeguard.toml");
+    let discovered = cwd.join(".upgradesentinel.toml");
     std::fs::write(
         &discovered,
         r#"
@@ -421,7 +421,7 @@ fn explicit_cli_config_overrides_discovery_and_env_and_keeps_loaded_rules() {
         .arg(wasm("v2.wasm"))
         .args(["--format", "json"])
         .args(["--config", cli_config.to_str().unwrap()])
-        .env("SOROBAN_SAFEGUARD_CONFIG", env_config)
+        .env("UPGRADE_SENTINEL_CONFIG", env_config)
         .current_dir(&cwd);
 
     let output = cmd.output().expect("failed to run binary");
@@ -451,11 +451,11 @@ fn explicit_cli_config_overrides_discovery_and_env_and_keeps_loaded_rules() {
 
 #[test]
 fn env_var_outranks_auto_discovered_default_config() {
-    // The cwd has its own .safeguard.toml (would normally auto-load and
+    // The cwd has its own .upgradesentinel.toml (would normally auto-load and
     // suppress everything); the env var names a config that suppresses
     // nothing relevant. The env var must win over auto-discovery.
     let cwd = temp_dir("env-var-outranks-default");
-    std::fs::write(cwd.join(".safeguard.toml"), all_critical_suppressions())
+    std::fs::write(cwd.join(".upgradesentinel.toml"), all_critical_suppressions())
         .expect("failed to write default config");
     let env_config = write_config(
         "env-var-outranks-default-env",
@@ -470,7 +470,7 @@ fn env_var_outranks_auto_discovered_default_config() {
 
     assert_eq!(
         code, 1,
-        "SOROBAN_SAFEGUARD_CONFIG must outrank the auto-discovered .safeguard.toml"
+        "UPGRADE_SENTINEL_CONFIG must outrank the auto-discovered .upgradesentinel.toml"
     );
     assert_eq!(json["is_safe"], Value::Bool(false));
     assert_eq!(json["suppressed_count"].as_u64().unwrap(), 0);
@@ -485,7 +485,7 @@ fn no_config_flag_outranks_env_var() {
 
     assert_eq!(
         code, 1,
-        "--no-config must override SOROBAN_SAFEGUARD_CONFIG entirely"
+        "--no-config must override UPGRADE_SENTINEL_CONFIG entirely"
     );
     assert_eq!(json["is_safe"], Value::Bool(false));
     assert_eq!(json["suppressed_count"].as_u64().unwrap(), 0);
@@ -494,20 +494,20 @@ fn no_config_flag_outranks_env_var() {
 
 #[test]
 fn missing_env_var_config_is_an_error() {
-    // A path named by SOROBAN_SAFEGUARD_CONFIG that does not exist must be a
+    // A path named by UPGRADE_SENTINEL_CONFIG that does not exist must be a
     // hard error, exactly like a missing --config path: a typo in a CI
     // pipeline's env var must never be silently treated as "no suppressions".
     let missing = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("env-does-not-exist.toml");
     let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
-        .env("SOROBAN_SAFEGUARD_CONFIG", &missing)
+        .env("UPGRADE_SENTINEL_CONFIG", &missing)
         .output()
         .expect("failed to run binary");
 
     assert!(
         !output.status.success(),
-        "missing SOROBAN_SAFEGUARD_CONFIG-named config must fail"
+        "missing UPGRADE_SENTINEL_CONFIG-named config must fail"
     );
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
@@ -518,19 +518,19 @@ fn missing_env_var_config_is_an_error() {
 
 #[test]
 fn malformed_env_var_config_is_an_error() {
-    let malformed = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("env-malformed.safeguard.toml");
+    let malformed = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("env-malformed.upgradesentinel.toml");
     std::fs::write(&malformed, "this is not valid toml {{{").expect("failed to write file");
 
     let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
-        .env("SOROBAN_SAFEGUARD_CONFIG", &malformed)
+        .env("UPGRADE_SENTINEL_CONFIG", &malformed)
         .output()
         .expect("failed to run binary");
 
     assert!(
         !output.status.success(),
-        "malformed SOROBAN_SAFEGUARD_CONFIG-named config must fail"
+        "malformed UPGRADE_SENTINEL_CONFIG-named config must fail"
     );
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
@@ -547,7 +547,7 @@ fn env_var_source_is_reported_in_diagnostics() {
     let output = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"))
         .arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
-        .env("SOROBAN_SAFEGUARD_CONFIG", &config)
+        .env("UPGRADE_SENTINEL_CONFIG", &config)
         .current_dir(&cwd)
         .output()
         .expect("failed to run binary");
@@ -555,7 +555,7 @@ fn env_var_source_is_reported_in_diagnostics() {
     // Default text format keeps progress on stdout.
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
-        stdout.contains("SOROBAN_SAFEGUARD_CONFIG")
+        stdout.contains("UPGRADE_SENTINEL_CONFIG")
             && stdout.contains(&config.display().to_string()),
         "diagnostics should name both the env var and the resolved path: {stdout}"
     );
@@ -893,7 +893,7 @@ fn normal_run_rejects_malformed_suppression_expiries() {
             .arg(wasm("v1.wasm"))
             .arg(wasm("v2.wasm"))
             .args(["--config".as_ref(), config.as_os_str()])
-            .env_remove("SOROBAN_SAFEGUARD_CONFIG")
+            .env_remove("UPGRADE_SENTINEL_CONFIG")
             .output()
             .expect("failed to run binary");
         let combined = format!(

@@ -14,7 +14,7 @@ fn bin() -> Command {
 
 fn temp_config_path(name: &str) -> PathBuf {
     let path = std::env::temp_dir().join(format!(
-        "safeguard-budget-negative-{name}-{}.toml",
+        "upgrade-sentinel-budget-negative-{name}-{}.toml",
         std::process::id()
     ));
     let _ = std::fs::remove_file(&path);

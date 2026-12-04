@@ -18,7 +18,7 @@ fn bin() -> Command {
 
 fn temp_config(name: &str) -> PathBuf {
     std::env::temp_dir().join(format!(
-        "safeguard-budget-{}-{}.toml",
+        "upgrade-sentinel-budget-{}-{}.toml",
         name,
         std::process::id()
     ))

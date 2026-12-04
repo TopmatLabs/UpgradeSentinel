@@ -13,25 +13,25 @@ use upgrade_sentinel::limits::ResourcePolicy;
 static ENV_LOCK: Mutex<()> = Mutex::new(());
 
 // Helper to clear environment variables that might interfere with tests.
-fn clear_safeguard_env() {
+fn clear_upgrade_sentinel_env() {
     let vars = [
-        "SAFEGUARD_STRICT",
-        "SAFEGUARD_EXPLAIN",
-        "SAFEGUARD_NO_COLOR",
+        "UPGRADE_SENTINEL_STRICT",
+        "UPGRADE_SENTINEL_EXPLAIN",
+        "UPGRADE_SENTINEL_NO_COLOR",
         "NO_COLOR",
-        "SAFEGUARD_FORMAT",
-        "SAFEGUARD_CONTRACT_ID",
-        "SAFEGUARD_RPC_URL",
-        "SAFEGUARD_MANIFEST",
-        "SAFEGUARD_OLD_DIR",
-        "SAFEGUARD_NEW_DIR",
-        "SAFEGUARD_WASM_PATHS",
-        "SAFEGUARD_MAX_XDR_DEPTH",
-        "SAFEGUARD_MAX_XDR_LEN",
-        "SAFEGUARD_MAX_ENTRIES",
-        "SAFEGUARD_MAX_WALK_DEPTH",
-        "SAFEGUARD_MAX_SUPPRESSIONS",
-        "SAFEGUARD_ALLOW_TARGETLESS",
+        "UPGRADE_SENTINEL_FORMAT",
+        "UPGRADE_SENTINEL_CONTRACT_ID",
+        "UPGRADE_SENTINEL_RPC_URL",
+        "UPGRADE_SENTINEL_MANIFEST",
+        "UPGRADE_SENTINEL_OLD_DIR",
+        "UPGRADE_SENTINEL_NEW_DIR",
+        "UPGRADE_SENTINEL_WASM_PATHS",
+        "UPGRADE_SENTINEL_MAX_XDR_DEPTH",
+        "UPGRADE_SENTINEL_MAX_XDR_LEN",
+        "UPGRADE_SENTINEL_MAX_ENTRIES",
+        "UPGRADE_SENTINEL_MAX_WALK_DEPTH",
+        "UPGRADE_SENTINEL_MAX_SUPPRESSIONS",
+        "UPGRADE_SENTINEL_ALLOW_TARGETLESS",
     ];
     for var in &vars {
         env::remove_var(var);
@@ -41,7 +41,7 @@ fn clear_safeguard_env() {
 #[test]
 fn test_default_config_resolution() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     // Default arguments
     let args = Args {
@@ -81,7 +81,7 @@ fn test_default_config_resolution() {
 #[test]
 fn test_cli_overrides_env_and_file() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
     let temp_dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let config_path = temp_dir.join("config_cli_overrides.toml");
 
@@ -97,9 +97,9 @@ fn test_cli_overrides_env_and_file() {
     .unwrap();
 
     // Env vars set values to false/low limits
-    env::set_var("SAFEGUARD_STRICT", "false");
-    env::set_var("SAFEGUARD_EXPLAIN", "false");
-    env::set_var("SAFEGUARD_MAX_XDR_DEPTH", "20");
+    env::set_var("UPGRADE_SENTINEL_STRICT", "false");
+    env::set_var("UPGRADE_SENTINEL_EXPLAIN", "false");
+    env::set_var("UPGRADE_SENTINEL_MAX_XDR_DEPTH", "20");
 
     // CLI overrides everything to true / high limits
     let args = Args {
@@ -127,13 +127,13 @@ fn test_cli_overrides_env_and_file() {
     assert_eq!(resolved.no_color, true);
     assert_eq!(resolved.policy.max_xdr_depth, 30);
 
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 }
 
 #[test]
 fn test_env_overrides_file() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
     let temp_dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let config_path = temp_dir.join("config_env_overrides.toml");
 
@@ -149,9 +149,9 @@ fn test_env_overrides_file() {
     .unwrap();
 
     // Env vars set values
-    env::set_var("SAFEGUARD_STRICT", "true");
-    env::set_var("SAFEGUARD_EXPLAIN", "true");
-    env::set_var("SAFEGUARD_MAX_XDR_DEPTH", "20");
+    env::set_var("UPGRADE_SENTINEL_STRICT", "true");
+    env::set_var("UPGRADE_SENTINEL_EXPLAIN", "true");
+    env::set_var("UPGRADE_SENTINEL_MAX_XDR_DEPTH", "20");
 
     // CLI has None/false, so Env overrides File
     let args = Args {
@@ -178,13 +178,13 @@ fn test_env_overrides_file() {
     assert_eq!(resolved.explain, true);
     assert_eq!(resolved.policy.max_xdr_depth, 20);
 
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 }
 
 #[test]
 fn test_relative_path_resolution() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
     let temp_dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let config_path = temp_dir.join("config_relative_paths.toml");
 
@@ -255,7 +255,7 @@ fn test_relative_path_resolution() {
 #[test]
 fn test_mode_resolutions() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     // 1. Local Mode
     let config_local = ResolvedConfig {
@@ -349,7 +349,7 @@ fn test_mode_resolutions() {
 #[test]
 fn test_invalid_mode_combinations() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     // Manifest and DirScan specified together
     let config_conflict = ResolvedConfig {
@@ -412,7 +412,7 @@ fn test_invalid_mode_combinations() {
 #[test]
 fn test_unknown_fields_rejection() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
     let temp_dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let config_path = temp_dir.join("config_unknown_fields.toml");
 
@@ -451,16 +451,16 @@ fn test_unknown_fields_rejection() {
 #[test]
 fn test_env_parsing_edge_cases() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
-    // 1. SAFEGUARD_WASM_PATHS contains spaces and empty elements
-    env::set_var("SAFEGUARD_WASM_PATHS", "  a.wasm , ,  b.wasm ");
+    // 1. UPGRADE_SENTINEL_WASM_PATHS contains spaces and empty elements
+    env::set_var("UPGRADE_SENTINEL_WASM_PATHS", "  a.wasm , ,  b.wasm ");
     // 2. Limits env vars contain non-integers (should be ignored / fallback to defaults)
-    env::set_var("SAFEGUARD_MAX_XDR_DEPTH", "notaninteger");
+    env::set_var("UPGRADE_SENTINEL_MAX_XDR_DEPTH", "notaninteger");
     // 3. Boolean env vars contain garbage (should fallback to false)
-    env::set_var("SAFEGUARD_STRICT", "garbage");
-    // 4. SAFEGUARD_FORMAT contains garbage (should fallback to default)
-    env::set_var("SAFEGUARD_FORMAT", "yaml");
+    env::set_var("UPGRADE_SENTINEL_STRICT", "garbage");
+    // 4. UPGRADE_SENTINEL_FORMAT contains garbage (should fallback to default)
+    env::set_var("UPGRADE_SENTINEL_FORMAT", "yaml");
 
     let args = Args {
         wasm_paths: vec![],
@@ -493,13 +493,13 @@ fn test_env_parsing_edge_cases() {
     assert_eq!(resolved.strict, false);
     assert_eq!(resolved.format, OutputFormat::Text);
 
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 }
 
 #[test]
 fn test_file_config_partial_deserialization() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
     let temp_dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let config_path = temp_dir.join("config_partial_deserialization.toml");
 
@@ -545,7 +545,7 @@ fn test_file_config_partial_deserialization() {
 #[test]
 fn test_partial_file_config_uses_documented_defaults() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
     let temp_dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let config_path = temp_dir.join("config_partial_defaults.toml");
 
@@ -600,13 +600,13 @@ fn test_partial_file_config_uses_documented_defaults() {
         ResourcePolicy::default().max_walk_depth
     );
 
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 }
 
 #[test]
 fn test_verdict_settings_mapping() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
     let temp_dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let config_path = temp_dir.join("config_verdict_settings.toml");
 
@@ -661,18 +661,18 @@ fn test_verdict_settings_mapping() {
 #[test]
 fn test_env_vars_precedence_layering() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     // 1. Env vars overrides defaults and files config
-    env::set_var("SAFEGUARD_STRICT", "true");
-    env::set_var("SAFEGUARD_EXPLAIN", "true");
-    env::set_var("SAFEGUARD_NO_COLOR", "true");
-    env::set_var("SAFEGUARD_MAX_XDR_DEPTH", "150");
-    env::set_var("SAFEGUARD_MAX_XDR_LEN", "50000");
-    env::set_var("SAFEGUARD_MAX_ENTRIES", "2000");
-    env::set_var("SAFEGUARD_MAX_WALK_DEPTH", "250");
-    env::set_var("SAFEGUARD_MAX_SUPPRESSIONS", "35");
-    env::set_var("SAFEGUARD_ALLOW_TARGETLESS", "true");
+    env::set_var("UPGRADE_SENTINEL_STRICT", "true");
+    env::set_var("UPGRADE_SENTINEL_EXPLAIN", "true");
+    env::set_var("UPGRADE_SENTINEL_NO_COLOR", "true");
+    env::set_var("UPGRADE_SENTINEL_MAX_XDR_DEPTH", "150");
+    env::set_var("UPGRADE_SENTINEL_MAX_XDR_LEN", "50000");
+    env::set_var("UPGRADE_SENTINEL_MAX_ENTRIES", "2000");
+    env::set_var("UPGRADE_SENTINEL_MAX_WALK_DEPTH", "250");
+    env::set_var("UPGRADE_SENTINEL_MAX_SUPPRESSIONS", "35");
+    env::set_var("UPGRADE_SENTINEL_ALLOW_TARGETLESS", "true");
 
     let args = Args {
         wasm_paths: vec![],
@@ -691,10 +691,10 @@ fn test_env_vars_precedence_layering() {
     assert_eq!(resolved.suppressions.allow_targetless, Some(true));
 
     // 2. CLI flags override environment variables
-    env::set_var("SAFEGUARD_STRICT", "false");
-    env::set_var("SAFEGUARD_EXPLAIN", "false");
-    env::set_var("SAFEGUARD_NO_COLOR", "false");
-    env::set_var("SAFEGUARD_MAX_XDR_DEPTH", "100");
+    env::set_var("UPGRADE_SENTINEL_STRICT", "false");
+    env::set_var("UPGRADE_SENTINEL_EXPLAIN", "false");
+    env::set_var("UPGRADE_SENTINEL_NO_COLOR", "false");
+    env::set_var("UPGRADE_SENTINEL_MAX_XDR_DEPTH", "100");
 
     let args_override = Args {
         wasm_paths: vec![],
@@ -717,13 +717,13 @@ fn test_env_vars_precedence_layering() {
     assert_eq!(resolved_override.policy.max_entries, 3000); // CLI overrides env
     assert_eq!(resolved_override.policy.max_walk_depth, 350); // CLI overrides env
 
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 }
 
 #[test]
 fn test_suppressions_expired_rule_validation() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
     let temp_dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let config_path = temp_dir.join("config_expired_rule.toml");
 
@@ -763,7 +763,7 @@ fn test_suppressions_expired_rule_validation() {
 #[test]
 fn test_suppressions_fingerprint_mismatch_validation() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
     let temp_dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let config_path = temp_dir.join("config_fingerprint.toml");
 
@@ -812,7 +812,7 @@ fn test_suppressions_fingerprint_mismatch_validation() {
 #[test]
 fn test_rpc_expected_hash_validation() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let args = Args {
         wasm_paths: vec![],
@@ -830,7 +830,7 @@ fn test_rpc_expected_hash_validation() {
 #[test]
 fn test_manifest_relative_paths() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
     let temp_dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let config_path = temp_dir.join("config_manifest_paths.toml");
 
@@ -865,18 +865,18 @@ fn test_manifest_relative_paths() {
 #[test]
 fn test_env_vars_mapping_exhaustive() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
-    env::set_var("SAFEGUARD_FORMAT", "markdown");
-    env::set_var("SAFEGUARD_EXPLAIN", "1");
-    env::set_var("SAFEGUARD_STRICT", "1");
-    env::set_var("SAFEGUARD_NO_COLOR", "1");
-    env::set_var("SAFEGUARD_MANIFEST", "manifest_env.toml");
-    env::set_var("SAFEGUARD_OLD_DIR", "old_dir_env");
-    env::set_var("SAFEGUARD_NEW_DIR", "new_dir_env");
-    env::set_var("SAFEGUARD_WASM_PATHS", "env_a.wasm,env_b.wasm");
-    env::set_var("SAFEGUARD_CONTRACT_ID", "C_ENV");
-    env::set_var("SAFEGUARD_RPC_URL", "http://env_rpc");
+    env::set_var("UPGRADE_SENTINEL_FORMAT", "markdown");
+    env::set_var("UPGRADE_SENTINEL_EXPLAIN", "1");
+    env::set_var("UPGRADE_SENTINEL_STRICT", "1");
+    env::set_var("UPGRADE_SENTINEL_NO_COLOR", "1");
+    env::set_var("UPGRADE_SENTINEL_MANIFEST", "manifest_env.toml");
+    env::set_var("UPGRADE_SENTINEL_OLD_DIR", "old_dir_env");
+    env::set_var("UPGRADE_SENTINEL_NEW_DIR", "new_dir_env");
+    env::set_var("UPGRADE_SENTINEL_WASM_PATHS", "env_a.wasm,env_b.wasm");
+    env::set_var("UPGRADE_SENTINEL_CONTRACT_ID", "C_ENV");
+    env::set_var("UPGRADE_SENTINEL_RPC_URL", "http://env_rpc");
 
     let args = Args {
         wasm_paths: vec![],
@@ -898,13 +898,13 @@ fn test_env_vars_mapping_exhaustive() {
     assert_eq!(resolved.contract_id, Some("C_ENV".to_string()));
     assert_eq!(resolved.rpc_url, Some("http://env_rpc".to_string()));
 
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 }
 
 #[test]
 fn test_resolved_config_debug_serialize() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let resolved = ResolvedConfig::default();
 
@@ -922,7 +922,7 @@ fn test_resolved_config_debug_serialize() {
 #[test]
 fn test_config_file_resolution_missing_file() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let args = Args {
         wasm_paths: vec![],
@@ -940,7 +940,7 @@ fn test_config_file_resolution_missing_file() {
 #[test]
 fn test_args_validation_clashing_options() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     // 1. Contract ID and Manifest specified together
     let config_clash_1 = ResolvedConfig {
@@ -962,7 +962,7 @@ fn test_args_validation_clashing_options() {
 #[test]
 fn test_suppressions_expiry_date_bounds() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
     let temp_dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let config_path = temp_dir.join("config_date_bounds.toml");
 

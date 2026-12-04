@@ -8,12 +8,12 @@ use std::process::Command;
 
 fn temp_config() -> (PathBuf, PathBuf) {
     let dir = std::env::temp_dir().join(format!(
-        "safeguard-validate-unknown-category-{}",
+        "upgrade-sentinel-validate-unknown-category-{}",
         std::process::id()
     ));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).expect("create temp config directory");
-    (dir.join(".safeguard.toml"), dir)
+    (dir.join(".upgradesentinel.toml"), dir)
 }
 
 #[test]

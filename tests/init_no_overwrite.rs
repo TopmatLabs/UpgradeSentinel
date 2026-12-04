@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Test that `init` refuses to overwrite an existing `.safeguard.toml` configuration.
+//! Test that `init` refuses to overwrite an existing `.upgradesentinel.toml` configuration.
 
 use std::fs;
 use std::path::PathBuf;
@@ -19,12 +19,12 @@ fn bin() -> Command {
 #[test]
 fn init_refuses_to_overwrite_existing_config() {
     let temp_dir = std::env::temp_dir().join(format!(
-        "safeguard-init-no-overwrite-{}",
+        "upgrade-sentinel-init-no-overwrite-{}",
         std::process::id()
     ));
     fs::create_dir_all(&temp_dir).expect("failed to create temp directory");
 
-    let config_path = temp_dir.join(".safeguard.toml");
+    let config_path = temp_dir.join(".upgradesentinel.toml");
     let original_content =
         "# Original suppression configuration\n[[suppress]]\ncategory = \"test\"\n";
     fs::write(&config_path, original_content).expect("failed to write original config");
@@ -44,7 +44,7 @@ fn init_refuses_to_overwrite_existing_config() {
     assert_eq!(
         output.status.code(),
         Some(1),
-        "expected exit code 1 when .safeguard.toml already exists without --force"
+        "expected exit code 1 when .upgradesentinel.toml already exists without --force"
     );
 
     // Asserts stderr contains "already exists" and "--force"

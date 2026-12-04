@@ -300,7 +300,7 @@ fn cli_validate_config_rejects_invalid_file_with_diagnostics() {
 
 #[test]
 fn cli_validate_config_accepts_valid_config() {
-    let temp_dir = std::env::temp_dir().join(format!("safeguard-valid-{}", std::process::id()));
+    let temp_dir = std::env::temp_dir().join(format!("upgrade-sentinel-valid-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&temp_dir);
     let valid_path = temp_dir.join(".upgradesentinel.toml");
     let valid_toml = r#"

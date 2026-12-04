@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Test that `init --force` overwrites an existing `.safeguard.toml` configuration.
+//! Test that `init --force` overwrites an existing `.upgradesentinel.toml` configuration.
 
 use std::fs;
 use std::path::PathBuf;
@@ -19,10 +19,10 @@ fn bin() -> Command {
 #[test]
 fn init_force_overwrites_existing_config() {
     let temp_dir =
-        std::env::temp_dir().join(format!("safeguard-init-force-{}", std::process::id()));
+        std::env::temp_dir().join(format!("upgrade-sentinel-init-force-{}", std::process::id()));
     fs::create_dir_all(&temp_dir).expect("failed to create temp directory");
 
-    let config_path = temp_dir.join(".safeguard.toml");
+    let config_path = temp_dir.join(".upgradesentinel.toml");
     let placeholder = "# Placeholder config content that should be overwritten";
     fs::write(&config_path, placeholder).expect("failed to write placeholder config");
 

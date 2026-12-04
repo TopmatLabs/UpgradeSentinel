@@ -14,19 +14,19 @@ use upgrade_sentinel::config::{Args, OutputFormat, ResolvedConfig};
 // still be serialized within *this* file).
 static ENV_LOCK: Mutex<()> = Mutex::new(());
 
-fn clear_safeguard_env() {
+fn clear_upgrade_sentinel_env() {
     for var in [
-        "SAFEGUARD_PROFILE",
-        "SAFEGUARD_STRICT",
-        "SAFEGUARD_EXPLAIN",
-        "SAFEGUARD_NO_COLOR",
+        "UPGRADE_SENTINEL_PROFILE",
+        "UPGRADE_SENTINEL_STRICT",
+        "UPGRADE_SENTINEL_EXPLAIN",
+        "UPGRADE_SENTINEL_NO_COLOR",
         "NO_COLOR",
-        "SAFEGUARD_FORMAT",
-        "SAFEGUARD_MAX_XDR_DEPTH",
-        "SAFEGUARD_MAX_XDR_LEN",
-        "SAFEGUARD_MAX_ENTRIES",
-        "SAFEGUARD_MAX_WALK_DEPTH",
-        "SAFEGUARD_MAX_SUPPRESSIONS",
+        "UPGRADE_SENTINEL_FORMAT",
+        "UPGRADE_SENTINEL_MAX_XDR_DEPTH",
+        "UPGRADE_SENTINEL_MAX_XDR_LEN",
+        "UPGRADE_SENTINEL_MAX_ENTRIES",
+        "UPGRADE_SENTINEL_MAX_WALK_DEPTH",
+        "UPGRADE_SENTINEL_MAX_SUPPRESSIONS",
     ] {
         env::remove_var(var);
     }
@@ -52,7 +52,7 @@ fn write_config(name: &str, contents: &str) -> PathBuf {
 #[test]
 fn compatibility_no_profiles_table_behaves_as_before() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let config_path = write_config(
         "profile_compat_no_table.toml",
@@ -72,7 +72,7 @@ fn compatibility_no_profiles_table_behaves_as_before() {
 #[test]
 fn compatibility_profiles_table_present_but_unselected_is_inert() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let config_path = write_config(
         "profile_compat_unselected.toml",
@@ -85,7 +85,7 @@ fn compatibility_profiles_table_present_but_unselected_is_inert() {
         "#,
     );
 
-    // No `--profile`, no `SAFEGUARD_PROFILE`, no `default_profile`: the
+    // No `--profile`, no `UPGRADE_SENTINEL_PROFILE`, no `default_profile`: the
     // `[profiles.pr]` table must not affect the resolved settings at all.
     let resolved = ResolvedConfig::resolve(base_args(config_path)).unwrap();
     assert_eq!(resolved.format, OutputFormat::Text);
@@ -98,7 +98,7 @@ fn compatibility_profiles_table_present_but_unselected_is_inert() {
 #[test]
 fn precedence_selected_profile_beats_base_config() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let config_path = write_config(
         "profile_precedence_base.toml",
@@ -122,7 +122,7 @@ fn precedence_selected_profile_beats_base_config() {
 #[test]
 fn precedence_cli_beats_selected_profile() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let config_path = write_config(
         "profile_precedence_cli.toml",
@@ -144,7 +144,7 @@ fn precedence_cli_beats_selected_profile() {
 #[test]
 fn precedence_default_profile_used_when_no_cli_flag() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let config_path = write_config(
         "profile_default_profile.toml",
@@ -164,7 +164,7 @@ fn precedence_default_profile_used_when_no_cli_flag() {
 #[test]
 fn precedence_cli_profile_flag_beats_default_profile() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let config_path = write_config(
         "profile_cli_beats_default.toml",
@@ -192,7 +192,7 @@ fn precedence_cli_profile_flag_beats_default_profile() {
 #[test]
 fn precedence_strict_escalates_across_profile_and_base() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let config_path = write_config(
         "profile_strict_escalate.toml",
@@ -216,7 +216,7 @@ fn precedence_strict_escalates_across_profile_and_base() {
 #[test]
 fn precedence_gating_gate_is_valued_and_can_be_turned_off_by_a_profile() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let config_path = write_config(
         "profile_gating_valued.toml",
@@ -244,7 +244,7 @@ fn precedence_gating_gate_is_valued_and_can_be_turned_off_by_a_profile() {
 #[test]
 fn cycle_self_inheritance_is_rejected() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let config_path = write_config(
         "profile_cycle_self.toml",
@@ -265,7 +265,7 @@ fn cycle_self_inheritance_is_rejected() {
 #[test]
 fn cycle_indirect_inheritance_is_rejected() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let config_path = write_config(
         "profile_cycle_indirect.toml",
@@ -288,7 +288,7 @@ fn cycle_indirect_inheritance_is_rejected() {
 #[test]
 fn missing_selected_profile_is_rejected() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let config_path = write_config(
         "profile_missing_selected.toml",
@@ -311,7 +311,7 @@ fn missing_selected_profile_is_rejected() {
 #[test]
 fn batch_each_profile_in_a_shared_file_resolves_independently() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let config_path = write_config(
         "profile_batch_shared_file.toml",
@@ -371,7 +371,7 @@ fn batch_each_profile_in_a_shared_file_resolves_independently() {
 #[test]
 fn provenance_records_chain_and_per_field_origin() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let config_path = write_config(
         "profile_provenance.toml",
@@ -418,7 +418,7 @@ fn provenance_records_chain_and_per_field_origin() {
 #[test]
 fn provenance_serializes_to_json() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let config_path = write_config(
         "profile_provenance_json.toml",
@@ -445,10 +445,10 @@ fn provenance_serializes_to_json() {
 #[test]
 fn example_profiles_config_parses_and_resolves_every_profile() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let example =
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".safeguard.profiles.example.toml");
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".upgradesentinel.profiles.example.toml");
     assert!(
         example.exists(),
         "expected the shipped example at {}",
@@ -472,7 +472,7 @@ fn example_profiles_config_parses_and_resolves_every_profile() {
 
 // ── Checked-in local development profile ─────────────────────────────────────
 //
-// Smoke tests for the .safeguard.dev.toml profile shipped with the repo.
+// Smoke tests for the .upgradesentinel.dev.toml profile shipped with the repo.
 // This proves from a clean checkout that the profile (1) parses as a valid
 // suppression/profiles config, (2) resolves every declared named profile,
 // (3) auto-selects 'dev' via default_profile, and (4) runs against the
@@ -482,9 +482,9 @@ fn example_profiles_config_parses_and_resolves_every_profile() {
 #[test]
 fn dev_profile_parses_declared_profiles_and_defaults_to_dev() {
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
-    let dev_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".safeguard.dev.toml");
+    let dev_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".upgradesentinel.dev.toml");
     assert!(
         dev_path.exists(),
         "expected the checked-in dev profile at {}",
@@ -516,10 +516,10 @@ fn dev_profile_runs_against_documented_v1_v2_fixture_clean_checkout_smoke() {
     use upgrade_sentinel::{compare_wasm_files_with_options, CompareOptions};
 
     let _guard = ENV_LOCK.lock().unwrap();
-    clear_safeguard_env();
+    clear_upgrade_sentinel_env();
 
     let repo = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let dev_path = repo.join(".safeguard.dev.toml");
+    let dev_path = repo.join(".upgradesentinel.dev.toml");
     let old_wasm = repo.join("tests").join("wasm").join("v1.wasm");
     let new_wasm = repo.join("tests").join("wasm").join("v2.wasm");
 

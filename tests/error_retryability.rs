@@ -158,7 +158,7 @@ fn invalid_input_errors_are_not_retryable() {
 #[test]
 fn suppression_config_errors_are_not_retryable() {
     let error = Error::SuppressionConfig {
-        path: Some(PathBuf::from(".safeguard.toml")),
+        path: Some(PathBuf::from(".upgradesentinel.toml")),
         details: "Invalid TOML syntax".to_string(),
         source: None,
     };

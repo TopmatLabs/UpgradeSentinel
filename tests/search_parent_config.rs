@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //! Integration tests for `--search-parent-config`: an opt-in ancestor search
-//! for `.safeguard.toml` that stops at the workspace boundary (a directory
+//! for `.upgradesentinel.toml` that stops at the workspace boundary (a directory
 //! containing `.git`) and rejects ambiguous matches.
 //!
 //! These drive the compiled binary against the checked-in `v1 -> v2`
@@ -75,7 +75,7 @@ fn run(cwd: &PathBuf, extra_args: &[&str]) -> Run {
         .args(["--format", "json"])
         // Guard against the developer's/CI's own shell ambiently setting
         // these, which would make several of these tests flaky.
-        .env_remove("SOROBAN_SAFEGUARD_CONFIG")
+        .env_remove("UPGRADE_SENTINEL_CONFIG")
         .current_dir(cwd)
         .args(extra_args);
 
@@ -100,7 +100,7 @@ fn run_raw(cwd: &PathBuf, extra_args: &[&str]) -> (String, String, i32) {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_upgrade-sentinel"));
     cmd.arg(wasm("v1.wasm"))
         .arg(wasm("v2.wasm"))
-        .env_remove("SOROBAN_SAFEGUARD_CONFIG")
+        .env_remove("UPGRADE_SENTINEL_CONFIG")
         .current_dir(cwd)
         .args(extra_args);
     let output = cmd.output().expect("failed to run binary");
@@ -118,7 +118,7 @@ fn run_raw(cwd: &PathBuf, extra_args: &[&str]) -> (String, String, i32) {
 #[test]
 fn disabled_by_default_a_repo_root_config_is_not_found_from_a_nested_directory() {
     let (root, nested) = workspace("disabled-default");
-    write(&root.join(".safeguard.toml"), all_critical_suppressions());
+    write(&root.join(".upgradesentinel.toml"), all_critical_suppressions());
 
     let run = run(&nested, &[]);
     assert_eq!(
@@ -136,7 +136,7 @@ fn explicitly_disabled_search_behaves_the_same_as_never_asking() {
     // never passing --search-parent-config, which is the actual default path
     // most invocations take.
     let (root, nested) = workspace("disabled-explicit");
-    write(&root.join(".safeguard.toml"), all_critical_suppressions());
+    write(&root.join(".upgradesentinel.toml"), all_critical_suppressions());
 
     let run = run(&nested, &["--no-config"]);
     assert_eq!(run.code, 1);
@@ -150,7 +150,7 @@ fn explicitly_disabled_search_behaves_the_same_as_never_asking() {
 #[test]
 fn search_parent_config_finds_a_repo_root_config_from_a_nested_directory() {
     let (root, nested) = workspace("nested-found");
-    write(&root.join(".safeguard.toml"), all_critical_suppressions());
+    write(&root.join(".upgradesentinel.toml"), all_critical_suppressions());
 
     let run = run(&nested, &["--search-parent-config"]);
     assert_eq!(
@@ -165,7 +165,7 @@ fn search_parent_config_finds_a_repo_root_config_from_a_nested_directory() {
 #[test]
 fn search_parent_config_reports_which_file_was_selected() {
     let (root, nested) = workspace("reports-selection");
-    let config = root.join(".safeguard.toml");
+    let config = root.join(".upgradesentinel.toml");
     write(&config, all_critical_suppressions());
 
     let (stdout, stderr, code) = run_raw(&nested, &["--search-parent-config"]);
@@ -176,7 +176,7 @@ fn search_parent_config_reports_which_file_was_selected() {
         "diagnostics should name the source: {combined}"
     );
     assert!(
-        combined.contains(".safeguard.toml"),
+        combined.contains(".upgradesentinel.toml"),
         "diagnostics should name the resolved file: {combined}"
     );
 }
@@ -191,7 +191,7 @@ fn search_parent_config_stops_at_the_workspace_boundary() {
     // deep the search would otherwise be allowed to go. Built as its own
     // private tree (rather than reaching into the shared parent of
     // `workspace()`'s directory) so a failed assertion can never leave a
-    // stray `.safeguard.toml` behind for a later test run to trip over.
+    // stray `.upgradesentinel.toml` behind for a later test run to trip over.
     let outer = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!(
         "search-parent-config-boundary-{}",
         std::process::id()
@@ -201,7 +201,7 @@ fn search_parent_config_stops_at_the_workspace_boundary() {
     let nested = root.join("services").join("api").join("src");
     std::fs::create_dir_all(&nested).expect("failed to create nested dir");
     std::fs::create_dir_all(root.join(".git")).expect("failed to create .git marker");
-    write(&outer.join(".safeguard.toml"), all_critical_suppressions());
+    write(&outer.join(".upgradesentinel.toml"), all_critical_suppressions());
 
     let run = run(&nested, &["--search-parent-config"]);
     assert_eq!(
@@ -214,10 +214,10 @@ fn search_parent_config_stops_at_the_workspace_boundary() {
 
 #[test]
 fn search_parent_config_checks_the_boundary_directory_itself() {
-    // The boundary is inclusive: a .safeguard.toml living in the same
+    // The boundary is inclusive: a .upgradesentinel.toml living in the same
     // directory as .git must still be found.
     let (root, nested) = workspace("boundary-inclusive");
-    write(&root.join(".safeguard.toml"), all_critical_suppressions());
+    write(&root.join(".upgradesentinel.toml"), all_critical_suppressions());
 
     let run = run(&nested, &["--search-parent-config"]);
     assert_eq!(run.code, 0, "{}\n{}", run.stdout, run.stderr);
@@ -231,9 +231,9 @@ fn search_parent_config_checks_the_boundary_directory_itself() {
 #[test]
 fn search_parent_config_rejects_multiple_candidates() {
     let (root, nested) = workspace("multiple-candidates");
-    write(&root.join(".safeguard.toml"), all_critical_suppressions());
+    write(&root.join(".upgradesentinel.toml"), all_critical_suppressions());
     write(
-        &root.join("services").join(".safeguard.toml"),
+        &root.join("services").join(".upgradesentinel.toml"),
         all_critical_suppressions(),
     );
 
@@ -264,8 +264,8 @@ fn an_explicit_config_flag_outranks_ancestor_search() {
     let (root, nested) = workspace("explicit-outranks-search");
     // The ancestor config suppresses everything; the explicit one suppresses
     // nothing relevant, so a passing run proves the explicit flag won.
-    write(&root.join(".safeguard.toml"), all_critical_suppressions());
-    let explicit = root.join("explicit.safeguard.toml");
+    write(&root.join(".upgradesentinel.toml"), all_critical_suppressions());
+    let explicit = root.join("explicit.upgradesentinel.toml");
     write(
         &explicit,
         r#"
@@ -281,7 +281,7 @@ fn an_explicit_config_flag_outranks_ancestor_search() {
         .args(["--format", "json"])
         .args(["--config".as_ref(), explicit.as_os_str()])
         .arg("--search-parent-config")
-        .env_remove("SOROBAN_SAFEGUARD_CONFIG")
+        .env_remove("UPGRADE_SENTINEL_CONFIG")
         .current_dir(&nested);
     let output = cmd.output().expect("failed to run binary");
     let stdout = String::from_utf8(output.stdout).unwrap();
@@ -302,14 +302,14 @@ fn search_parent_config_is_ignored_when_a_current_directory_config_already_resol
     // find a *different*, non-suppressing config) must never even run.
     let (root, nested) = workspace("cwd-outranks-search");
     write(
-        &root.join(".safeguard.toml"),
+        &root.join(".upgradesentinel.toml"),
         r#"
         [[suppress]]
         category = "Struct Field Removed"
         target   = "ConfigData.some_other_field"
         "#,
     );
-    write(&nested.join(".safeguard.toml"), all_critical_suppressions());
+    write(&nested.join(".upgradesentinel.toml"), all_critical_suppressions());
 
     let run = run(&nested, &["--search-parent-config"]);
     assert_eq!(run.code, 0, "{}\n{}", run.stdout, run.stderr);

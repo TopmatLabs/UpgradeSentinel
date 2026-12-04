@@ -85,7 +85,7 @@ fn unsupported_contract_error_maps_to_unsupported_contract_kind() {
 #[test]
 fn suppression_config_error_maps_to_suppression_config_kind() {
     let error = Error::SuppressionConfig {
-        path: Some(PathBuf::from(".safeguard.toml")),
+        path: Some(PathBuf::from(".upgradesentinel.toml")),
         details: "invalid TOML".to_string(),
         source: None,
     };
