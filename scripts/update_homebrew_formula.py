@@ -8,10 +8,10 @@ from pathlib import Path
 
 
 ASSETS = {
-    "aarch64-apple-darwin": "soroban-upgrade-safeguard-aarch64-apple-darwin.tar.gz",
-    "x86_64-apple-darwin": "soroban-upgrade-safeguard-x86_64-apple-darwin.tar.gz",
+    "aarch64-apple-darwin": "upgrade-sentinel-aarch64-apple-darwin.tar.gz",
+    "x86_64-apple-darwin": "upgrade-sentinel-x86_64-apple-darwin.tar.gz",
 }
-FORMULA_PATH = Path("Formula/soroban-upgrade-safeguard.rb")
+FORMULA_PATH = Path("Formula/upgrade-sentinel.rb")
 VERSION_PATTERN = re.compile(r"^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 FORMULA_VERSION_PATTERN = re.compile(r'^  version "(\d+\.\d+\.\d+)"$', re.MULTILINE)
 
@@ -40,7 +40,7 @@ def render_formula(version, repository, checksums):
     intel_url = (
         f"https://github.com/{repository}/releases/download/v{version}/{ASSETS['x86_64-apple-darwin']}"
     )
-    return f'''class SorobanUpgradeSafeguard < Formula
+    return f'''class UpgradeSentinel < Formula
   desc "Check for breaking changes in Soroban contract upgrades"
   homepage "https://github.com/{repository}"
   version "{version}"
@@ -56,11 +56,11 @@ def render_formula(version, repository, checksums):
   end
 
   def install
-    bin.install "soroban-upgrade-safeguard"
+    bin.install "upgrade-sentinel"
   end
 
   test do
-    assert_match "Usage:", shell_output("#{{bin}}/soroban-upgrade-safeguard --help")
+    assert_match "Usage:", shell_output("#{{bin}}/upgrade-sentinel --help")
   end
 end
 '''

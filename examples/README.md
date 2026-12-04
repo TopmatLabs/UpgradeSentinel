@@ -21,7 +21,7 @@ Going from v1 to v2 the source changes:
 Compare the pair:
 
 ```bash
-soroban-upgrade-safeguard tests/wasm/v1.wasm tests/wasm/v2.wasm
+upgrade-sentinel tests/wasm/v1.wasm tests/wasm/v2.wasm
 ```
 
 The text report is printed to the terminal and the command exits non-zero
@@ -29,7 +29,7 @@ because the upgrade has critical breaks. For a machine-readable report, with no
 timestamp so it is stable between runs:
 
 ```bash
-soroban-upgrade-safeguard tests/wasm/v1.wasm tests/wasm/v2.wasm \
+upgrade-sentinel tests/wasm/v1.wasm tests/wasm/v2.wasm \
   --format json --no-timestamp > report.json
 ```
 
@@ -42,7 +42,7 @@ To rebuild the WASM files from the sources, run
 JSON report into a Graphviz DOT file:
 
 ```bash
-soroban-upgrade-safeguard tests/wasm/v1.wasm tests/wasm/v2.wasm \
+upgrade-sentinel tests/wasm/v1.wasm tests/wasm/v2.wasm \
   --impact-graph --format json > report.json
 python3 examples/impact_graph_to_dot.py report.json > graph.dot
 dot -Tsvg graph.dot -o graph.svg

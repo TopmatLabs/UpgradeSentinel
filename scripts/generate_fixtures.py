@@ -3,7 +3,7 @@
 Stellar/Soroban XDR Test Fixture Generator helper script.
 
 This script demonstrates how to generate, base64-encode, and format the mock
-ContractDataEntry XDR strings used in soroban-upgrade-safeguard's integration test suite.
+ContractDataEntry XDR strings used in upgrade-sentinel's integration test suite.
 
 Examples of manually assembling basic types:
 - ScVal::Void: b"\x00\x00\x00\x00"
@@ -34,7 +34,7 @@ def build_mock_contract_data_entry_b64(key_name: str, val_bytes: bytes) -> str:
       - durability: ContractDataDurability::Persistent
       
     This functions maps exactly to the on-chain representation so that the 
-    Safeguard tool can parse it offline as if it was fetched directly from 
+    UpgradeSentinel tool can parse it offline as if it was fetched directly from 
     a ledger instance storage mapping over HTTP.
     """
     # 32 bytes of contract address (Hash zero)

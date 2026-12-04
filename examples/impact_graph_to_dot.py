@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Example visualization consumer for soroban-upgrade-safeguard's impact graph.
+"""Example visualization consumer for upgrade-sentinel's impact graph.
 
 Reads the `impact_graph` object this tool exports (either the whole JSON
 report from `--format json --impact-graph`, or a bare `ImpactGraph` object
 on its own) and emits a Graphviz DOT file. Render it with Graphviz itself:
 
-    soroban-upgrade-safeguard old.wasm new.wasm --impact-graph --format json > report.json
+    upgrade-sentinel old.wasm new.wasm --impact-graph --format json > report.json
     python3 examples/impact_graph_to_dot.py report.json > graph.dot
     dot -Tsvg graph.dot -o graph.svg
 
@@ -59,7 +59,7 @@ def load_graph(path: str) -> dict:
     if graph is None:
         raise SystemExit(
             "No impact graph found. Re-run with --impact-graph, e.g.:\n"
-            "  soroban-upgrade-safeguard old.wasm new.wasm --impact-graph --format json"
+            "  upgrade-sentinel old.wasm new.wasm --impact-graph --format json"
         )
     return graph
 
