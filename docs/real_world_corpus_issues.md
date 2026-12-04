@@ -1,6 +1,6 @@
 # Real-World Corpus Findings & Issue Log
 
-This document tracks findings, edge cases, false positives, and missed breaks surfaced by running `soroban-upgrade-safeguard` against the real-world validation corpus.
+This document tracks findings, edge cases, false positives, and missed breaks surfaced by running `upgrade-sentinel` against the real-world validation corpus.
 
 ---
 
@@ -22,7 +22,7 @@ Because `'oracle'` sorts alphabetically before `'reserve_factor'` (`'o'` < `'r'`
 This caused field position 1 to change from `u32` to `String`, resulting in a positional serialization break (`Struct Field Reordered` & `Struct Field Type Changed`).
 
 #### Resolution / Mitigation
-To append a struct field in Soroban without shifting existing positional indices, developers must ensure the new field name sorts alphabetically after all existing field names (e.g. `z_oracle` or prefixing), or provide custom storage migration logic. `soroban-upgrade-safeguard` correctly flags positional field reordering as a Critical breaking change.
+To append a struct field in Soroban without shifting existing positional indices, developers must ensure the new field name sorts alphabetically after all existing field names (e.g. `z_oracle` or prefixing), or provide custom storage migration logic. `upgrade-sentinel` correctly flags positional field reordering as a Critical breaking change.
 
 ---
 
@@ -33,7 +33,7 @@ To append a struct field in Soroban without shifting existing positional indices
 - **Severity**: Critical
 
 #### Description
-Removing a parameter (`deadline`) from `swap_exact_tokens` reduced the parameter count from 5 to 4. `soroban-upgrade-safeguard` accurately identified this signature mutation and flagged a `Function Signature Changed` Critical finding, recommending a Major SemVer bump.
+Removing a parameter (`deadline`) from `swap_exact_tokens` reduced the parameter count from 5 to 4. `upgrade-sentinel` accurately identified this signature mutation and flagged a `Function Signature Changed` Critical finding, recommending a Major SemVer bump.
 
 ---
 

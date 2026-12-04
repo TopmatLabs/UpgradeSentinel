@@ -1,6 +1,6 @@
 # Empirical Storage Validation Mode
 
-The Empirical Storage Validation Mode complements the static structural analysis of `soroban-upgrade-safeguard` by checking actual smart contract storage data (either fetched from Stellar RPC or loaded from a local snapshot) against the new contract version's type definitions.
+The Empirical Storage Validation Mode complements the static structural analysis of `upgrade-sentinel` by checking actual smart contract storage data (either fetched from Stellar RPC or loaded from a local snapshot) against the new contract version's type definitions.
 
 ---
 
@@ -31,13 +31,13 @@ When `--empirical` or `--empirical-file` is enabled:
 ### 1. RPC/On-Chain Mode
 To validate using the contract's instance storage on-chain:
 ```bash
-soroban-upgrade-safeguard --contract-id <CONTRACT_ID> --rpc-url <RPC_URL> <NEW_WASM> --empirical
+upgrade-sentinel --contract-id <CONTRACT_ID> --rpc-url <RPC_URL> <NEW_WASM> --empirical
 ```
 
 ### 2. Offline/Snapshot Mode
 For deterministic, offline validation using captured ledger entries:
 ```bash
-soroban-upgrade-safeguard <OLD_WASM> <NEW_WASM> --empirical-file ./ledger_snapshot.json
+upgrade-sentinel <OLD_WASM> <NEW_WASM> --empirical-file ./ledger_snapshot.json
 ```
 
 ---
@@ -94,7 +94,7 @@ closes that gap:
     "ledger_sequence": 123456,
     "source": "rpc-sample",
     "captured_at": "2026-01-01T00:00:00Z",
-    "generator": "soroban-upgrade-safeguard/0.1.0",
+    "generator": "upgrade-sentinel/0.1.0",
     "entry_count": 2,
     "entries": [
       {

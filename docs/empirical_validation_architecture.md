@@ -1,6 +1,6 @@
 # Empirical Validation Architecture
 
-This document describes the internal architecture of the Empirical Storage Validation Mode in `soroban-upgrade-safeguard`.
+This document describes the internal architecture of the Empirical Storage Validation Mode in `upgrade-sentinel`.
 
 ---
 

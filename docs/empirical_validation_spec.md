@@ -1,6 +1,6 @@
 # Empirical Validation Type-Mapping Specification
 
-This document provides the formal type-mapping specification used by `soroban-upgrade-safeguard`'s empirical storage validation engine to decode and validate concrete on-chain `ScVal` XDR objects against expected `ScSpecTypeDef` schemas.
+This document provides the formal type-mapping specification used by `upgrade-sentinel`'s empirical storage validation engine to decode and validate concrete on-chain `ScVal` XDR objects against expected `ScSpecTypeDef` schemas.
 
 ---
 

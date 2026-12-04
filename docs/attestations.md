@@ -1,6 +1,6 @@
-# Signed safeguard attestations
+# Signed UpgradeSentinel attestations
 
-Safeguard can bind an analysis to its inputs and verdict with a versioned
+UpgradeSentinel can bind an analysis to its inputs and verdict with a versioned
 in-toto statement wrapped in a DSSE envelope. The statement is canonical JSON;
 rendered text, Markdown, and JSON reports are never signed directly.
 
@@ -35,9 +35,9 @@ Generate a deterministic report first, then sign it. Both PKCS#8 v1 and v2
 keys are accepted.
 
 ```bash
-soroban-upgrade-safeguard old.wasm new.wasm \
+upgrade-sentinel old.wasm new.wasm \
   --format json --no-timestamp > report.json
-soroban-upgrade-safeguard attest report.json \
+upgrade-sentinel attest report.json \
   --old-wasm old.wasm --new-wasm new.wasm \
   --private-key signing-key.pk8 --key-id release-2026 \
   --output report.dsse.json
@@ -61,7 +61,7 @@ A consumer needs only the envelope, the trusted public key, and the
 referenced artifacts — nothing is fetched over the network:
 
 ```bash
-soroban-upgrade-safeguard verify-attestation report.dsse.json \
+upgrade-sentinel verify-attestation report.dsse.json \
   --trusted-key release-2026=release-public-key.raw \
   --report report.json --old-wasm old.wasm --new-wasm new.wasm
 ```
@@ -125,7 +125,7 @@ that if you need to branch on *why* it failed. The complete set of
 ## Predicate and security guidance
 
 The predicate type is
-`https://github.com/ShippedLabs/soroban-upgrade-safeguard/attestation/v1`.
+`https://github.com/TopmatLabs/UpgradeSentinel/attestation/v1`.
 It contains the tool version, WASM and extracted-spec digests, storage schema
 digests, resolved policy, report digest, and both directional call-ABI verdicts.
 The in-toto subjects are the old and new WASM artifacts.

@@ -3,7 +3,7 @@
 ## Overview
 
 The differential oracle suite (`tests/oracle_differential.rs`) compares
-safeguard's internal type-model against an independent reference decoder that
+UpgradeSentinel's internal type-model against an independent reference decoder that
 traverses raw `ScSpecTypeDef` XDR values directly.  When the two agree the test
 passes silently.  A disagreement indicates a bug in either
 `mapper::type_to_string` or in the oracle's reference traversal.
@@ -17,7 +17,7 @@ the reference path and flags any mismatch between the two reads.
 ```
 ScSpecEntry (stellar-xdr)
         │
-        ├─── safeguard model path ────► mapper::type_to_string()
+        ├─── UpgradeSentinel model path ────► mapper::type_to_string()
         │                                        │
         └─── reference oracle path ──► oracle::reference_type_path()
                                                  │
@@ -27,7 +27,7 @@ ScSpecEntry (stellar-xdr)
 
 ScSpecUdtEnumV0 / ScSpecUdtErrorEnumV0
         │
-        ├─── safeguard discriminant ──► case.value (direct XDR field read)
+        ├─── UpgradeSentinel discriminant ──► case.value (direct XDR field read)
         │
         └─── reference discriminant ──► re_read.value (independent re-read)
                                                  │
@@ -38,7 +38,7 @@ ScSpecUdtEnumV0 / ScSpecUdtErrorEnumV0
 
 The oracle adapter lives in `src/oracle.rs`.  It defines:
 
-- `OracleDivergence` — type-path disagreement between safeguard and the reference.
+- `OracleDivergence` — type-path disagreement between UpgradeSentinel and the reference.
 - `DiscriminantMismatch` — enum case value disagreement.
 - `CounterexampleRecord` — captures the divergence, the seed, and toolchain metadata
   for corpus storage and deterministic reproduction.
@@ -69,7 +69,7 @@ The oracle adapter lives in `src/oracle.rs`.  It defines:
 | 8 | Full spec comparison | All of the above through `compare_spec_with_seed` |
 | 9 | Counterexample recording | `CounterexampleRecord` populated; carries seed + toolchain metadata |
 | 10 | Oracle report invariants | `is_clean`, `merge`, comparison count |
-| 11 | Network-gated | Extended tests skipped unless `SAFEGUARD_ORACLE_NETWORK=1` |
+| 11 | Network-gated | Extended tests skipped unless `UPGRADE_SENTINEL_ORACLE_NETWORK=1` |
 
 ## Running the Tests
 
@@ -84,12 +84,12 @@ values in-process.
 
 ### Extended / network mode
 
-Set `SAFEGUARD_ORACLE_NETWORK=1` before running to enable tests that would
+Set `UPGRADE_SENTINEL_ORACLE_NETWORK=1` before running to enable tests that would
 make network calls or invoke external toolchains.  These tests are skipped
 silently otherwise.
 
 ```sh
-SAFEGUARD_ORACLE_NETWORK=1 cargo test oracle_differential
+UPGRADE_SENTINEL_ORACLE_NETWORK=1 cargo test oracle_differential
 ```
 
 ## Reproducing a Failure
@@ -98,7 +98,7 @@ Each failing test prints its seed and the exact divergence:
 
 ```
 oracle report has failures:
-divergence at 'swap.opts': safeguard='...' reference='...'
+divergence at 'swap.opts': UpgradeSentinel='...' reference='...'
 [counterexample seed=corpus_token_v1] divergence at 'transfer.amount': ...
 ```
 
@@ -113,7 +113,7 @@ cargo test oracle_differential::oracle_full_corpus_fixture_clean -- --nocapture
 When a divergence is detected, `compare_spec_with_seed` automatically creates a
 `CounterexampleRecord` that bundles:
 
-- The `OracleDivergence` (label, safeguard path, reference path).
+- The `OracleDivergence` (label, UpgradeSentinel path, reference path).
 - The seed string passed to `compare_spec_with_seed` (fixture name, proptest
   seed, or any other stable identifier).
 - Toolchain metadata: `tool_version`, `stellar_xdr_version`, `rustc_version`.
@@ -159,20 +159,20 @@ The suite runs automatically as part of `cargo test` in the existing
 [CI workflow](../.github/workflows/ci.yml) on every push and pull request
 across Ubuntu, macOS, and Windows.
 
-To run the network-gated variant in CI, set `SAFEGUARD_ORACLE_NETWORK` in the
+To run the network-gated variant in CI, set `UPGRADE_SENTINEL_ORACLE_NETWORK` in the
 workflow step:
 
 ```yaml
 - name: Run oracle differential tests (extended)
   env:
-    SAFEGUARD_ORACLE_NETWORK: "1"
+    UPGRADE_SENTINEL_ORACLE_NETWORK: "1"
   run: cargo test oracle_differential
 ```
 
 This is also available via the `oracle-differential-extended` job in
 [`.github/workflows/oracle-differential.yml`](../.github/workflows/oracle-differential.yml).
 
-## Reference Decoder vs. Safeguard Model
+## Reference Decoder vs. UpgradeSentinel Model
 
 The reference decoder in `oracle::reference_type_path` is an independent
 reimplementation of `mapper::type_to_string` that works directly on the XDR
@@ -193,7 +193,7 @@ from ordinary compatibility `Finding` values:
 | Origin | `diff::compare(old, new)` | `oracle::compare_type_paths` / `compare_enum_discriminants` |
 | Meaning | A change between two contract versions | A disagreement between two decoders on the same input |
 | Severity | Critical / Warning / Info | Always a bug |
-| Suppressed? | Yes, via `.safeguard.toml` | No — fix the decoder |
+| Suppressed? | Yes, via `.upgradesentinel.toml` | No — fix the decoder |
 | In report output? | Yes | No (test-only) |
 
 Never suppress an oracle divergence via the suppression config — fix the

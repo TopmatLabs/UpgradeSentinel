@@ -1,12 +1,12 @@
 # Report Provenance Fields
 
-Every report produced by `soroban-upgrade-safeguard` includes a `provenance` block at the top level of the JSON document. Its purpose is to tie each verdict to the exact inputs and environment that produced it, so that a stored report can be audited, reproduced, or compared against a later run.
+Every report produced by `upgrade-sentinel` includes a `provenance` block at the top level of the JSON document. Its purpose is to tie each verdict to the exact inputs and environment that produced it, so that a stored report can be audited, reproduced, or compared against a later run.
 
 ## Fields
 
 | Field | Type | Always present | Description |
 |-------|------|---------------|-------------|
-| `tool_version` | string | Yes | The version of `soroban-upgrade-safeguard` that produced the report, taken from the crate's `Cargo.toml` at build time (e.g. `"0.9.1"`). |
+| `tool_version` | string | Yes | The version of `upgrade-sentinel` that produced the report, taken from the crate's `Cargo.toml` at build time (e.g. `"0.9.1"`). |
 | `timestamp` | string | Yes¹ | ISO 8601 / RFC 3339 timestamp of when the run completed (e.g. `"2024-06-11T14:03:27Z"`). |
 | `inputs` | array of strings | Yes | Identifiers for the inputs the tool compared. For local paths these are the file paths; for RPC baselines the contract ID; for HTTPS inputs the URL including its `#sha256=…` pin. The old build appears first, followed by the new build. |
 | `git_commit` | string or null | No | The full SHA of the Git commit the tool was invoked from, when the working directory is inside a Git repository and the `git` binary is available. `null` (field absent) when Git metadata could not be captured — this is always best-effort and is never required for a report to be valid. |

@@ -9,7 +9,7 @@ needs an explicit, testable path forward rather than a growing pile of
 always meant what a field means today.
 
 ```bash
-soroban-upgrade-safeguard upgrade-report old_report.json --output upgraded.json
+upgrade-sentinel upgrade-report old_report.json --output upgraded.json
 ```
 
 - [Schema versions](#schema-versions)
@@ -41,7 +41,7 @@ of another silent default.
 ## The `upgrade-report` command
 
 ```bash
-soroban-upgrade-safeguard upgrade-report <REPORT_JSON | -> [--output PATH]
+upgrade-sentinel upgrade-report <REPORT_JSON | -> [--output PATH]
 ```
 
 - Reads a file, or `-` for stdin.

@@ -1,11 +1,11 @@
 # Metrics Reference
 
-`soroban-upgrade-safeguard` can emit an [OpenMetrics](https://openmetrics.io/)
+`upgrade-sentinel` can emit an [OpenMetrics](https://openmetrics.io/)
 (Prometheus-compatible) text snapshot at the end of any run. Pass
 `--metrics-file <PATH>` to write it:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm \
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm \
   --metrics-file ./metrics.txt
 ```
 
@@ -22,20 +22,20 @@ fixed and documented below; it will never grow due to user input.
 
 ## Metric catalogue
 
-All metric names are prefixed with `soroban_safeguard_`.
+All metric names are prefixed with `upgrade_sentinel_`.
 
 ### Analysis pairs
 
 | Metric | Type | Description |
 |--------|------|-------------|
-| `soroban_safeguard_pairs_total` | counter | Total contract-pair analysis attempts in this run |
-| `soroban_safeguard_pairs_success_total` | counter | Pairs that completed without an internal error |
-| `soroban_safeguard_pairs_error_total` | counter | Pairs that failed with an internal error |
+| `upgrade_sentinel_pairs_total` | counter | Total contract-pair analysis attempts in this run |
+| `upgrade_sentinel_pairs_success_total` | counter | Pairs that completed without an internal error |
+| `upgrade_sentinel_pairs_error_total` | counter | Pairs that failed with an internal error |
 
 ### Findings
 
 ```
-soroban_safeguard_findings_total{severity="<s>",axis="<a>",outcome="<o>"} <n>
+upgrade_sentinel_findings_total{severity="<s>",axis="<a>",outcome="<o>"} <n>
 ```
 
 Labels are drawn from closed enumerations:
@@ -71,7 +71,7 @@ Maximum cardinality: 3 × 5 × 3 = **45 time series**.
 ### Pipeline stage durations
 
 ```
-soroban_safeguard_stage_duration_seconds_total{stage="<s>"} <seconds>
+upgrade_sentinel_stage_duration_seconds_total{stage="<s>"} <seconds>
 ```
 
 Only emitted for stages that were actually timed (count > 0).
@@ -87,7 +87,7 @@ Only emitted for stages that were actually timed (count > 0).
 ### Total run duration
 
 ```
-soroban_safeguard_run_duration_seconds_total <seconds>
+upgrade_sentinel_run_duration_seconds_total <seconds>
 ```
 
 Wall-clock time of the entire analysis run. Only emitted when a run duration
@@ -96,7 +96,7 @@ was recorded (i.e. the run reached the metrics-write point).
 ### Metadata cache
 
 ```
-soroban_safeguard_cache_lookups_total{result="<r>"} <n>
+upgrade_sentinel_cache_lookups_total{result="<r>"} <n>
 ```
 
 | `result` value | Meaning |
@@ -108,7 +108,7 @@ soroban_safeguard_cache_lookups_total{result="<r>"} <n>
 ### RPC attempts
 
 ```
-soroban_safeguard_rpc_attempts_total{result="<r>"} <n>
+upgrade_sentinel_rpc_attempts_total{result="<r>"} <n>
 ```
 
 | `result` value | Meaning |
@@ -122,7 +122,7 @@ soroban_safeguard_rpc_attempts_total{result="<r>"} <n>
 ### Watch mode
 
 ```
-soroban_safeguard_watch_cycles_total <n>
+upgrade_sentinel_watch_cycles_total <n>
 ```
 
 Number of watch-mode re-analysis cycles triggered by filesystem events. Only
@@ -131,7 +131,7 @@ emitted in watch mode runs.
 ### Resource limits
 
 ```
-soroban_safeguard_resource_limit_hits_total <n>
+upgrade_sentinel_resource_limit_hits_total <n>
 ```
 
 Number of times a configured resource limit (WASM size, complexity budget) was
@@ -140,8 +140,8 @@ exceeded. Only emitted when at least one limit was hit.
 ### WASM sizes (gauges)
 
 ```
-soroban_safeguard_wasm_bytes{build="old"} <bytes>
-soroban_safeguard_wasm_bytes{build="new"} <bytes>
+upgrade_sentinel_wasm_bytes{build="old"} <bytes>
+upgrade_sentinel_wasm_bytes{build="new"} <bytes>
 ```
 
 WASM input sizes in bytes. Only emitted when the gauge was set (i.e. at least
@@ -150,7 +150,7 @@ one WASM was measured).
 ### Analysis mode
 
 ```
-soroban_safeguard_mode{mode="<m>"} <0_or_1>
+upgrade_sentinel_mode{mode="<m>"} <0_or_1>
 ```
 
 One time series per mode value; exactly one will be `1` for the current run.
@@ -179,33 +179,33 @@ major version bump. New metrics may be added in minor versions.
 ## Example output
 
 ```
-# HELP soroban_safeguard_pairs Total number of contract-pair analysis attempts in this run.
-# TYPE soroban_safeguard_pairs counter
-soroban_safeguard_pairs_total 1
-# HELP soroban_safeguard_pairs_success Contract-pair analyses that completed without an error.
-# TYPE soroban_safeguard_pairs_success counter
-soroban_safeguard_pairs_success_total 1
-# HELP soroban_safeguard_pairs_error Contract-pair analyses that failed with an internal error.
-# TYPE soroban_safeguard_pairs_error counter
-soroban_safeguard_pairs_error_total 0
-# HELP soroban_safeguard_findings Finding counts by severity, axis, and outcome. Labels are drawn from closed enumerations; no user data appears as a label value.
-# TYPE soroban_safeguard_findings counter
-soroban_safeguard_findings_total{severity="critical",axis="storage_layout",outcome="active"} 2
-soroban_safeguard_findings_total{severity="warning",axis="call_abi",outcome="suppressed"} 1
-# HELP soroban_safeguard_cache_lookups Metadata-cache lookups by result.
-# TYPE soroban_safeguard_cache_lookups counter
-soroban_safeguard_cache_lookups_total{result="hit"} 0
-soroban_safeguard_cache_lookups_total{result="miss"} 0
-soroban_safeguard_cache_lookups_total{result="invalidated"} 0
-# HELP soroban_safeguard_rpc_attempts RPC baseline-fetch attempts by result.
-# TYPE soroban_safeguard_rpc_attempts counter
-soroban_safeguard_rpc_attempts_total{result="success"} 0
-soroban_safeguard_rpc_attempts_total{result="transport_error"} 0
-soroban_safeguard_rpc_attempts_total{result="protocol_error"} 0
-soroban_safeguard_rpc_attempts_total{result="timeout"} 0
-soroban_safeguard_rpc_attempts_total{result="hash_mismatch"} 0
-# HELP soroban_safeguard_run_duration_seconds Total wall-clock time of the analysis run.
-# TYPE soroban_safeguard_run_duration_seconds counter
-soroban_safeguard_run_duration_seconds_total 0.123456789
+# HELP upgrade_sentinel_pairs Total number of contract-pair analysis attempts in this run.
+# TYPE upgrade_sentinel_pairs counter
+upgrade_sentinel_pairs_total 1
+# HELP upgrade_sentinel_pairs_success Contract-pair analyses that completed without an error.
+# TYPE upgrade_sentinel_pairs_success counter
+upgrade_sentinel_pairs_success_total 1
+# HELP upgrade_sentinel_pairs_error Contract-pair analyses that failed with an internal error.
+# TYPE upgrade_sentinel_pairs_error counter
+upgrade_sentinel_pairs_error_total 0
+# HELP upgrade_sentinel_findings Finding counts by severity, axis, and outcome. Labels are drawn from closed enumerations; no user data appears as a label value.
+# TYPE upgrade_sentinel_findings counter
+upgrade_sentinel_findings_total{severity="critical",axis="storage_layout",outcome="active"} 2
+upgrade_sentinel_findings_total{severity="warning",axis="call_abi",outcome="suppressed"} 1
+# HELP upgrade_sentinel_cache_lookups Metadata-cache lookups by result.
+# TYPE upgrade_sentinel_cache_lookups counter
+upgrade_sentinel_cache_lookups_total{result="hit"} 0
+upgrade_sentinel_cache_lookups_total{result="miss"} 0
+upgrade_sentinel_cache_lookups_total{result="invalidated"} 0
+# HELP upgrade_sentinel_rpc_attempts RPC baseline-fetch attempts by result.
+# TYPE upgrade_sentinel_rpc_attempts counter
+upgrade_sentinel_rpc_attempts_total{result="success"} 0
+upgrade_sentinel_rpc_attempts_total{result="transport_error"} 0
+upgrade_sentinel_rpc_attempts_total{result="protocol_error"} 0
+upgrade_sentinel_rpc_attempts_total{result="timeout"} 0
+upgrade_sentinel_rpc_attempts_total{result="hash_mismatch"} 0
+# HELP upgrade_sentinel_run_duration_seconds Total wall-clock time of the analysis run.
+# TYPE upgrade_sentinel_run_duration_seconds counter
+upgrade_sentinel_run_duration_seconds_total 0.123456789
 # EOF
 ```
