@@ -15,9 +15,9 @@ Please do not open a public issue for a security problem.
 
 Report it privately through GitHub: open the repository's **Security** tab and
 choose **Report a vulnerability**, or go to
-<https://github.com/ShippedLabs/soroban-upgrade-safeguard/security/advisories/new>.
+<https://github.com/TopmatLabs/UpgradeSentinel/security/advisories/new>.
 
-Include the tool version (`soroban-upgrade-safeguard --version`), the command
+Include the tool version (`upgrade-sentinel --version`), the command
 you ran, the input that triggers the problem and what you expected to happen.
 
 ## What to expect

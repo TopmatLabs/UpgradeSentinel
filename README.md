@@ -1,9 +1,9 @@
-# Soroban Upgrade Safeguard 🛡️
+# UpgradeSentinel 🛡️
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Version: 0.1.0](https://img.shields.io/badge/version-0.1.0-blue.svg)](Cargo.toml)
 
-![Soroban Upgrade Safeguard Demo](assets/demo.png)
+![UpgradeSentinel Demo](assets/demo.png)
 
 A powerful CLI tool to analyze and validate Soroban smart contract upgrades on the Stellar network. It detects breaking changes in storage layout, function signatures, and event schemas before you deploy.
 
@@ -16,8 +16,8 @@ Get up and running in seconds:
 On macOS, install the latest published binary from the project tap:
 
 ```bash
-brew tap ShippedLabs/soroban-upgrade-safeguard https://github.com/ShippedLabs/soroban-upgrade-safeguard.git
-brew install soroban-upgrade-safeguard
+brew tap TopmatLabs/UpgradeSentinel https://github.com/TopmatLabs/UpgradeSentinel.git
+brew install upgrade-sentinel
 ```
 
 The Homebrew formula is published with the first binary release. To install
@@ -30,7 +30,7 @@ cargo install --path .
 ### Compare two builds
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm
 ```
 
 This compares the old build (`v1.wasm`) against the new build (`v2.wasm`) and reports any breaking changes. The command exits with a non-zero code if critical issues are found, making it perfect for CI/CD pipelines.
@@ -98,7 +98,7 @@ This compares the old build (`v1.wasm`) against the new build (`v2.wasm`) and re
 - **Cascading Break Detection**: Uses dependency graphing to track how a change in a low-level type affects all parent structures.
 - **Rich CLI Output**: Beautiful, color-coded reports with actionable severity levels (Critical, Warning, Info).
 - **CI/CD Friendly**: Exits with a non-zero code if critical breaking changes are detected.
-- **Suppression Config**: Acknowledge known, intentional breaking changes (e.g. a planned migration) in a `.safeguard.toml` so they no longer fail the run — while still listing them in the report.
+- **Suppression Config**: Acknowledge known, intentional breaking changes (e.g. a planned migration) in a `.upgradesentinel.toml` so they no longer fail the run — while still listing them in the report.
 - **Interface Hash**: A stable, order-independent SHA-256 over the normalised spec. Two builds with the same hash expose the same interface, which makes it a cheap cache key and a direct answer to "did this change the interface?".
 - **Spec Extraction**: `extract` dumps a single build's decoded interface as JSON, so you can inspect a WASM or archive its interface without separate Stellar tooling.
 - **Interface Lockfiles**: Commit a reviewable interface snapshot and make CI fail when a candidate build drifts from it.
@@ -116,8 +116,8 @@ This compares the old build (`v1.wasm`) against the new build (`v2.wasm`) and re
 On macOS, install the latest published binary from the project tap:
 
 ```bash
-brew tap ShippedLabs/soroban-upgrade-safeguard https://github.com/ShippedLabs/soroban-upgrade-safeguard.git
-brew install soroban-upgrade-safeguard
+brew tap TopmatLabs/UpgradeSentinel https://github.com/TopmatLabs/UpgradeSentinel.git
+brew install upgrade-sentinel
 ```
 
 The Homebrew formula is published with the first binary release. To install
@@ -136,8 +136,8 @@ For Bash, save the script and load it from `~/.bashrc`:
 
 ```bash
 mkdir -p ~/.local/share/bash-completion/completions
-soroban-upgrade-safeguard completions bash > ~/.local/share/bash-completion/completions/soroban-upgrade-safeguard
-echo 'source ~/.local/share/bash-completion/completions/soroban-upgrade-safeguard' >> ~/.bashrc
+upgrade-sentinel completions bash > ~/.local/share/bash-completion/completions/upgrade-sentinel
+echo 'source ~/.local/share/bash-completion/completions/upgrade-sentinel' >> ~/.bashrc
 source ~/.bashrc
 ```
 
@@ -145,7 +145,7 @@ For Zsh, save the script in a completion directory:
 
 ```zsh
 mkdir -p ~/.zsh/completions
-soroban-upgrade-safeguard completions zsh > ~/.zsh/completions/_soroban-upgrade-safeguard
+upgrade-sentinel completions zsh > ~/.zsh/completions/_upgrade-sentinel
 ```
 
 Add the following to `~/.zshrc`, putting the `fpath` line before any existing
@@ -166,13 +166,13 @@ after upgrading the CLI to include any new flags and subcommands.
 Compare two WASM contract builds to see if the upgrade is safe:
 
 ```bash
-soroban-upgrade-safeguard <OLD_WASM> <NEW_WASM>
+upgrade-sentinel <OLD_WASM> <NEW_WASM>
 ```
 
 ### Example
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm
 ```
 
 ### Checking the version
@@ -180,8 +180,8 @@ soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm
 `--version` (or `-V`) prints the tool name and version, then exits:
 
 ```bash
-soroban-upgrade-safeguard --version
-# soroban-upgrade-safeguard 0.1.0
+upgrade-sentinel --version
+# upgrade-sentinel 0.1.0
 ```
 
 Please include this output when you report a bug.
@@ -190,7 +190,7 @@ Please include this output when you report a bug.
 
 Running the tool with two WASM paths, as in the example above, compares
 them. The following subcommands do other jobs. Run
-`soroban-upgrade-safeguard <SUBCOMMAND> --help` to see a subcommand's
+`upgrade-sentinel <SUBCOMMAND> --help` to see a subcommand's
 flags.
 
 | Subcommand | What it does | Details |
@@ -199,7 +199,7 @@ flags.
 | `lockfile` | Writes a committed snapshot of one build's exported interface | [Pinning an interface with a lockfile](#pinning-an-interface-with-a-lockfile) |
 | `render` | Renders a saved JSON report as text or Markdown | [Re-rendering a saved report](#re-rendering-a-saved-report) |
 | `upgrade-report` | Migrates a saved JSON report to the latest schema version | [Report migrations](docs/report_migrations.md) |
-| `init` | Generates a `.safeguard.toml` suppression config from the current findings | [Suppressing known breaking changes](#suppressing-known-breaking-changes) |
+| `init` | Generates a `.upgradesentinel.toml` suppression config from the current findings | [Suppressing known breaking changes](#suppressing-known-breaking-changes) |
 | `attest` | Creates a signed DSSE in-toto attestation for a saved report | [Signing and verifying reports](#signing-and-verifying-reports) |
 | `verify-attestation` | Verifies an attestation and every artifact it references, offline | [Signing and verifying reports](#signing-and-verifying-reports) |
 | `stream` | Runs in JSON Lines batch mode: reads one job per line on stdin and writes one result per line to stdout | `stream --help` |
@@ -225,7 +225,7 @@ By default the command exits `0` unless it finds **Critical** breaking changes
 not affect the exit status:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm
 ```
 
 Pass `--strict` to also fail the run when **Warning** findings are present.
@@ -233,7 +233,7 @@ The exit code is then non-zero if any unsuppressed Warning or Critical findings
 are found; **Info** findings never affect it:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --strict
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --strict
 ```
 
 A manifest can enable strict mode per pair (`strict = true`), but it cannot
@@ -246,7 +246,7 @@ finding. Instead of only describing what changed, the output tells you what to
 do about it:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --explain
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --explain
 ```
 
 The guidance appears in text, Markdown, and GitHub Actions output — every
@@ -262,7 +262,7 @@ Terminals and log viewers that cannot render emoji can use `--ascii` to
 replace the marker glyphs with plain-text equivalents:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --ascii
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --ascii
 ```
 
 Severity markers render as `[CRITICAL]`, `[WARN]`, `[INFO]`, and `[WARNING]`,
@@ -283,7 +283,7 @@ the remaining decorative separators).
 - **`never`** — never emit color.
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --color always | less -R
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --color always | less -R
 ```
 
 `--no-color` takes precedence over `--color`: if both are given, output is
@@ -295,7 +295,7 @@ Fetch the baseline directly from an on-chain contract instead of a local file
 — `<CONTRACT_ID>` is fetched over RPC, `<NEW_WASM>` is read from disk:
 
 ```bash
-soroban-upgrade-safeguard \
+upgrade-sentinel \
   --contract-id <CONTRACT_ID> \
   --rpc-url <RPC_URL> \
   <NEW_WASM>
@@ -304,7 +304,7 @@ soroban-upgrade-safeguard \
 For example:
 
 ```bash
-soroban-upgrade-safeguard \
+upgrade-sentinel \
   --contract-id CABCD1234... \
   --rpc-url https://soroban-testnet.stellar.org \
   ./wasm/v2.wasm
@@ -327,7 +327,7 @@ passed on the command line**, only read from the environment at runtime:
 ```bash
 export STELLAR_RPC_TOKEN=my-secret-token
 
-soroban-upgrade-safeguard \
+upgrade-sentinel \
   --contract-id CABCD1234... \
   --rpc-url https://my-private-rpc.example.com \
   --rpc-header "Authorization=STELLAR_RPC_TOKEN" \
@@ -347,7 +347,7 @@ avoid silently processing an unrelated reply. Pass `--rpc-allow-id-mismatch`
 to accept a response whose `id` is missing or does not match the request's:
 
 ```bash
-soroban-upgrade-safeguard \
+upgrade-sentinel \
   --contract-id CABCD1234... \
   --rpc-url https://non-standard-provider.example.com \
   --rpc-allow-id-mismatch \
@@ -369,7 +369,7 @@ fetched — or locally loaded — baseline is not the bytes you expected.
 The value is a 64-character hex SHA-256 digest, upper or lower case:
 
 ```bash
-soroban-upgrade-safeguard \
+upgrade-sentinel \
   --contract-id CABCD1234... \
   --rpc-url https://soroban-testnet.stellar.org \
   --expected-wasm-hash 31fc0a23f04c6fc647ac44ba791228d8f0f12308685f0ac3798d37c79518906b \
@@ -409,7 +409,7 @@ to allow plain `http://` connections for RPC when the host is `localhost` or
 TLS certificate:
 
 ```bash
-soroban-upgrade-safeguard \
+upgrade-sentinel \
   --contract-id CABCD1234... \
   --rpc-url http://localhost:8000/soroban/rpc \
   --allow-http-local \
@@ -428,7 +428,7 @@ spec? Point `--empirical-file` at a JSON file of captured ledger/storage entries
 to run that check offline, alongside the normal structural analysis:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm \
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm \
   --empirical-file ./ledger_snapshot.json
 ```
 
@@ -447,10 +447,10 @@ sampling and the limits of the check.
 
 ```bash
 # The full decoded interface as JSON
-soroban-upgrade-safeguard extract ./wasm/v1.wasm
+upgrade-sentinel extract ./wasm/v1.wasm
 
 # Just the interface hash, for scripting and cache keys
-soroban-upgrade-safeguard extract ./wasm/v1.wasm --hash-only
+upgrade-sentinel extract ./wasm/v1.wasm --hash-only
 ```
 
 By default `extract` prints these top-level keys: `spec_schema_version`,
@@ -468,12 +468,12 @@ For example, the output keys change like this:
 
 ```bash
 # Default output keys
-soroban-upgrade-safeguard extract ./wasm/v1.wasm
+upgrade-sentinel extract ./wasm/v1.wasm
 # spec_schema_version, tool_version, source, interface_hash, source_kind,
 # env_meta, duplicates, scope, functions, structs, enums, unions, error_enums
 
 # Without the three optional fields
-soroban-upgrade-safeguard extract ./wasm/v1.wasm \
+upgrade-sentinel extract ./wasm/v1.wasm \
   --no-env-meta --no-duplicates --no-scope
 # spec_schema_version, tool_version, source, interface_hash, source_kind,
 # functions, structs, enums, unions, error_enums
@@ -484,7 +484,7 @@ soroban-upgrade-safeguard extract ./wasm/v1.wasm \
 Generate a lockfile from the build whose public interface you intend to protect:
 
 ```bash
-soroban-upgrade-safeguard lockfile ./wasm/v1.wasm \
+upgrade-sentinel lockfile ./wasm/v1.wasm \
   --output ./wasm/contract.interface.lock.json
 ```
 
@@ -494,14 +494,14 @@ paths. When an interface change is intentional, regenerate it with `--force` and
 review the lockfile diff as part of the same change:
 
 ```bash
-soroban-upgrade-safeguard lockfile ./wasm/v2.wasm \
+upgrade-sentinel lockfile ./wasm/v2.wasm \
   --output ./wasm/contract.interface.lock.json --force
 ```
 
 Use the committed lockfile as a CI gate for a candidate build:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/candidate.wasm \
+upgrade-sentinel ./wasm/candidate.wasm \
   --interface-lockfile ./wasm/contract.interface.lock.json \
   --format json
 ```
@@ -521,12 +521,12 @@ a copy.
 
 ```bash
 # From a saved file
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --format json > report.json
-soroban-upgrade-safeguard render report.json --format markdown
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --format json > report.json
+upgrade-sentinel render report.json --format markdown
 
 # From stdin, piped straight from a comparison run
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --format json \
-  | soroban-upgrade-safeguard render - --format text
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --format json \
+  | upgrade-sentinel render - --format text
 ```
 
 ### Upgrading a saved report
@@ -537,13 +537,13 @@ report already at the latest version is safe — the document is re-emitted
 unchanged with no modifications:
 
 ```bash
-soroban-upgrade-safeguard upgrade-report report.json
+upgrade-sentinel upgrade-report report.json
 
 # Write the upgraded report to a file instead of stdout
-soroban-upgrade-safeguard upgrade-report report.json --output report-upgraded.json
+upgrade-sentinel upgrade-report report.json --output report-upgraded.json
 
 # Read from stdin, write to stdout — useful in pipelines
-soroban-upgrade-safeguard upgrade-report -
+upgrade-sentinel upgrade-report -
 ```
 
 The command prints a migration summary to stderr: either how many schema steps
@@ -557,12 +557,12 @@ version is allowed to change.
 ### Signing and verifying reports
 
 ```bash
-soroban-upgrade-safeguard attest report.json \
+upgrade-sentinel attest report.json \
   --old-wasm old.wasm --new-wasm new.wasm \
   --private-key signing-key.pk8 --key-id release-key \
   --output report.dsse.json
 
-soroban-upgrade-safeguard verify-attestation report.dsse.json \
+upgrade-sentinel verify-attestation report.dsse.json \
   --trusted-key release-key=public-key.raw \
   --report report.json --old-wasm old.wasm --new-wasm new.wasm
 ```
@@ -578,7 +578,7 @@ Use `-` for one positional WASM to read it from stdin, for example when a build
 artifact is piped from another command:
 
 ```bash
-cat ./wasm/v2.wasm | soroban-upgrade-safeguard ./wasm/v1.wasm -
+cat ./wasm/v2.wasm | upgrade-sentinel ./wasm/v1.wasm -
 ```
 
 Only one positional input may be `-`; using `-` for both `OLD_WASM` and
@@ -592,7 +592,7 @@ additional checks, never loosen or disable them. Pass a local path or a
 digest-pinned `https://` URL:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm \
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm \
   --policy-bundle ./policy.bundle.json \
   --trusted-bundle-key ops-team=keys/ops-team.pub
 ```
@@ -603,7 +603,7 @@ key. The flag is **repeatable**: a bundle verifies if any one signature matches
 a key given here, so you can trust multiple signers:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm \
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm \
   --policy-bundle ./policy.bundle.json \
   --trusted-bundle-key ops-team=keys/ops-team.pub \
   --trusted-bundle-key security-team=keys/security-team.pub
@@ -627,14 +627,14 @@ it to check a single artifact in isolation, for example to catch structural
 problems before including a build in a multi-contract release:
 
 ```bash
-soroban-upgrade-safeguard lint ./wasm/v1.wasm
+upgrade-sentinel lint ./wasm/v1.wasm
 ```
 
 Pass `--storage-schema` to also validate a declared storage schema alongside the
 spec. The schema file may be JSON or TOML, inferred from the extension:
 
 ```bash
-soroban-upgrade-safeguard lint ./wasm/v1.wasm --storage-schema ./schemas/v1.json
+upgrade-sentinel lint ./wasm/v1.wasm --storage-schema ./schemas/v1.json
 ```
 
 Pass `--max-walk-depth <N>` to override the built-in maximum recursive
@@ -642,7 +642,7 @@ type-walk depth. A type that nests containers deeper than `N` cannot be safely
 analyzed, so `lint` reports an `unanalyzable-recursive-shape` warning for it:
 
 ```bash
-soroban-upgrade-safeguard lint ./wasm/v1.wasm --max-walk-depth 4
+upgrade-sentinel lint ./wasm/v1.wasm --max-walk-depth 4
 ```
 
 Exit codes differ from the comparison command:
@@ -666,7 +666,7 @@ Enumerate every finding category the analysis may emit, with its default
 severity, what triggers it, and how to remediate it:
 
 ```bash
-soroban-upgrade-safeguard categories
+upgrade-sentinel categories
 ```
 
 For scripting and CI, `--format json` prints a machine-readable array, one
@@ -674,13 +674,13 @@ object per category (`category`, `severity`, `trigger_description`,
 `remediation`):
 
 ```bash
-soroban-upgrade-safeguard categories --format json
+upgrade-sentinel categories --format json
 ```
 
 For a table to paste into a wiki or pull request, use Markdown:
 
 ```bash
-soroban-upgrade-safeguard categories --format markdown
+upgrade-sentinel categories --format markdown
 ```
 
 Use `--severity critical`, `--severity warning`, or `--severity info` to list
@@ -688,9 +688,9 @@ only categories with that exact default severity. The filter works with every
 format; omitting it lists all categories:
 
 ```bash
-soroban-upgrade-safeguard categories --severity critical
-soroban-upgrade-safeguard categories --severity warning --format json
-soroban-upgrade-safeguard categories --severity info --format markdown
+upgrade-sentinel categories --severity critical
+upgrade-sentinel categories --severity warning --format json
+upgrade-sentinel categories --severity info --format markdown
 ```
 
 To look up a single category, pass its exact name with `--category <NAME>`.
@@ -698,11 +698,11 @@ Only that category's details are printed, in any `--format`. The match is
 case-sensitive, and an unknown name prints an error and exits non-zero:
 
 ```bash
-soroban-upgrade-safeguard categories --category "Function Removed"
-soroban-upgrade-safeguard categories --category "Function Removed" --format json
+upgrade-sentinel categories --category "Function Removed"
+upgrade-sentinel categories --category "Function Removed" --format json
 
 # Unknown name: prints "Unknown category: 'function removed'" and exits non-zero
-soroban-upgrade-safeguard categories --category "function removed"
+upgrade-sentinel categories --category "function removed"
 ```
 
 All formats are generated from the same source of truth the comparison
@@ -718,7 +718,7 @@ confirm authentication headers work, or verify that a provider echoes request
 IDs correctly — none of which require a contract ID:
 
 ```bash
-soroban-upgrade-safeguard preflight --rpc-url https://soroban-testnet.stellar.org
+upgrade-sentinel preflight --rpc-url https://soroban-testnet.stellar.org
 ```
 
 Only HTTPS endpoints are accepted by default. To check a locally running RPC
@@ -726,14 +726,14 @@ endpoint, pass `--allow-http-local`; it permits plain HTTP for loopback hosts
 (`localhost`, `127.0.0.1`, `::1`) only:
 
 ```bash
-soroban-upgrade-safeguard preflight --rpc-url http://localhost:8000 --allow-http-local
+upgrade-sentinel preflight --rpc-url http://localhost:8000 --allow-http-local
 ```
 
 `--timeout-secs <SECONDS>` sets the timeout, in seconds, for the preflight
 request (default: 10):
 
 ```bash
-soroban-upgrade-safeguard preflight --rpc-url https://soroban-testnet.stellar.org --timeout-secs 30
+upgrade-sentinel preflight --rpc-url https://soroban-testnet.stellar.org --timeout-secs 30
 ```
 
 The check confirms three things in sequence:
@@ -757,19 +757,19 @@ command exits non-zero when any check fails.
 `doctor` reports the tool version, enabled Cargo features, cache directory
 paths, and the resolved suppression configuration — all in one place, without
 loading any WASM files or making any network requests. Use it to assemble a
-bug report (alongside the output of `soroban-upgrade-safeguard --version`), to
+bug report (alongside the output of `upgrade-sentinel --version`), to
 confirm which build is installed, or to check that a cache
 directory or config file is being picked up from the expected location:
 
 ```bash
-soroban-upgrade-safeguard doctor
+upgrade-sentinel doctor
 ```
 
 For scripting and CI, `--format json` emits the same information as a
 machine-readable JSON document:
 
 ```bash
-soroban-upgrade-safeguard doctor --format json
+upgrade-sentinel doctor --format json
 ```
 
 ### Printing JSON schemas and completion
@@ -782,35 +782,35 @@ shorthands for `--target config` and `--target manifest`, respectively.
 
 ```bash
 # Print report JSON Schema (default)
-soroban-upgrade-safeguard print-schema
+upgrade-sentinel print-schema
 
 # Print impact graph JSON Schema
-soroban-upgrade-safeguard print-schema --target impact-graph
+upgrade-sentinel print-schema --target impact-graph
 
-# Print configuration file JSON Schema (.safeguard.toml / JSON)
-soroban-upgrade-safeguard print-schema --config
+# Print configuration file JSON Schema (.upgradesentinel.toml / JSON)
+upgrade-sentinel print-schema --config
 
 # Print batch manifest JSON Schema
-soroban-upgrade-safeguard print-schema --manifest
+upgrade-sentinel print-schema --manifest
 
 # Generate editor autocomplete & hover catalog
-soroban-upgrade-safeguard print-schema --config --completion
+upgrade-sentinel print-schema --config --completion
 
 # Generate markdown reference documentation
-soroban-upgrade-safeguard print-schema --config --markdown
+upgrade-sentinel print-schema --config --markdown
 
 # Single-line output, e.g. to pipe into jq or another tool
-soroban-upgrade-safeguard print-schema --config --compact
+upgrade-sentinel print-schema --config --compact
 ```
 
 #### Schema Validation & Editor Integration
 
-All configuration files (`.safeguard.toml`, `--config`, and `--manifest`) are validated against their canonical schemas before execution begins. Unknown keys, invalid types, out-of-range bounds, and unrecognized enum variants are caught immediately with precise line, column, and field path diagnostics.
+All configuration files (`.upgradesentinel.toml`, `--config`, and `--manifest`) are validated against their canonical schemas before execution begins. Unknown keys, invalid types, out-of-range bounds, and unrecognized enum variants are caught immediately with precise line, column, and field path diagnostics.
 
 To enable autocompletion, real-time diagnostics, and hover documentation in VS Code or any LSP-compatible editor, add `$schema` to your configuration:
 
 ```toml
-"$schema" = "https://raw.githubusercontent.com/ShippedLabs/soroban-upgrade-safeguard/main/schemas/v1/safeguard-config.schema.json"
+"$schema" = "https://raw.githubusercontent.com/TopmatLabs/UpgradeSentinel/main/schemas/v1/upgrade-sentinel-config.schema.json"
 
 [policy]
 severity = "error"
@@ -819,8 +819,8 @@ severity = "error"
 The report schema is generated from the same `serde` types that produce every report, so a consumer that fetches it from the running binary is validating against exactly what that binary emits:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --format json \
-  | jsonschema --instanceof-jsonschema <(soroban-upgrade-safeguard print-schema)
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --format json \
+  | jsonschema --instanceof-jsonschema <(upgrade-sentinel print-schema)
 ```
 
 See [Configuration Schema & Compatibility](docs/config_schema_compatibility.md) for the configuration and manifest schema reference, editor catalogs, and forward-compatibility policy. See [Report Schema Compatibility](docs/report_schema_compatibility.md) for report schema evolution.
@@ -845,7 +845,7 @@ bytecode with nothing to tell them apart.
 where an input must be a direct file:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/current.wasm ./wasm/v2.wasm --no-symlinks
+upgrade-sentinel ./wasm/current.wasm ./wasm/v2.wasm --no-symlinks
 ```
 
 ```
@@ -875,7 +875,7 @@ layout. Pass `--redact-paths` when a report is published somewhere the local
 filesystem layout should not be exposed:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/current.wasm ./wasm/v2.wasm --redact-paths
+upgrade-sentinel ./wasm/current.wasm ./wasm/v2.wasm --redact-paths
 ```
 
 It replaces local filesystem paths in report provenance — currently, resolved
@@ -893,7 +893,7 @@ spec path. This includes the positional WASM arguments,
 made:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm \
+upgrade-sentinel ./wasm/v1.wasm \
   "https://releases.example.com/v2/contract.wasm#sha256=3b1a2c9e..."
 ```
 
@@ -912,7 +912,7 @@ unusually large artifact, and allow no redirects when the URL points
 straight at object storage:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm \
+upgrade-sentinel ./wasm/v1.wasm \
   "https://releases.example.com/v2/contract.wasm#sha256=3b1a2c9e..." \
   --remote-max-bytes 134217728 \
   --remote-timeout-secs 60 \
@@ -924,8 +924,8 @@ apply only when an artifact is actually downloaded, and a re-run reuses the
 bytes instead of re-fetching them:
 
 - `--remote-cache-dir <DIR>` sets the cache location, overriding the
-  `SOROBAN_SAFEGUARD_REMOTE_CACHE` environment variable and the default (a
-  `soroban-upgrade-safeguard/remote-cache` directory under the OS temp dir).
+  `UPGRADE_SENTINEL_REMOTE_CACHE` environment variable and the default (a
+  `upgrade-sentinel/remote-cache` directory under the OS temp dir).
 - `--no-remote-cache` bypasses reading and writing the cache for a single
   run, without deleting anything already cached.
 - `--clear-remote-cache` deletes every cached artifact under the cache
@@ -947,7 +947,7 @@ WASM or spec path, so a release pipeline that publishes contract artifacts
 to an OCI-compatible registry doesn't need a separate pull-and-verify step:
 
 ```bash
-soroban-upgrade-safeguard old.wasm \
+upgrade-sentinel old.wasm \
   "oci://ghcr.io/example/contracts@sha256:3b1a2c9e4d5f60718293847566172839405162738495061728394051627384"
 ```
 
@@ -968,8 +968,8 @@ Verified layers are cached content-addressed by digest, so a re-run skips
 the blob download:
 
 - `--oci-cache-dir <DIR>` sets the cache location, overriding the
-  `SOROBAN_SAFEGUARD_OCI_CACHE` environment variable and the default (a
-  `soroban-upgrade-safeguard/oci-cache` directory under the OS temp dir).
+  `UPGRADE_SENTINEL_OCI_CACHE` environment variable and the default (a
+  `upgrade-sentinel/oci-cache` directory under the OS temp dir).
 - `--no-oci-cache` bypasses reading and writing the cache for a single run,
   without deleting anything already cached.
 - `--clear-oci-cache` deletes every cached `oci://` artifact under the
@@ -997,8 +997,8 @@ for how it works.
 The cache directory is resolved in this order, highest precedence first:
 
 1. `--metadata-cache-dir <DIR>`
-2. The `SOROBAN_SAFEGUARD_METADATA_CACHE` environment variable
-3. `$TMPDIR/soroban-upgrade-safeguard/metadata-cache/`
+2. The `UPGRADE_SENTINEL_METADATA_CACHE` environment variable
+3. `$TMPDIR/upgrade-sentinel/metadata-cache/`
 
 So the flag always wins over the environment variable, and the environment
 variable only applies when the flag is absent. For example, to keep the
@@ -1006,10 +1006,10 @@ cache inside the project, or to bypass it for one run:
 
 ```bash
 # Use a project-local cache directory
-soroban-upgrade-safeguard old.wasm new.wasm --metadata-cache-dir .cache/safeguard
+upgrade-sentinel old.wasm new.wasm --metadata-cache-dir .cache/UpgradeSentinel
 
 # Always re-decode from scratch
-soroban-upgrade-safeguard old.wasm new.wasm --no-metadata-cache
+upgrade-sentinel old.wasm new.wasm --no-metadata-cache
 ```
 
 See [Metadata Cache](docs/metadata_cache.md#cache-directory) for the full
@@ -1027,14 +1027,14 @@ without analyzing anything, so it needs no WASM inputs. Both honor
 
 ```bash
 # Run a comparison, then print cache counts to stderr
-soroban-upgrade-safeguard old.wasm new.wasm --metadata-cache-stats
+upgrade-sentinel old.wasm new.wasm --metadata-cache-stats
 
 # List the cache entries without running a comparison
-soroban-upgrade-safeguard --inspect-metadata-cache
+upgrade-sentinel --inspect-metadata-cache
 
 # Inspect a non-default cache directory
-soroban-upgrade-safeguard --inspect-metadata-cache \
-  --metadata-cache-dir .cache/safeguard
+upgrade-sentinel --inspect-metadata-cache \
+  --metadata-cache-dir .cache/UpgradeSentinel
 ```
 
 See [Metadata Cache](docs/metadata_cache.md#cache-statistics) for an
@@ -1045,7 +1045,7 @@ example of the output.
 To delete the cache instead of running a comparison:
 
 ```bash
-soroban-upgrade-safeguard --clear-metadata-cache
+upgrade-sentinel --clear-metadata-cache
 ```
 
 This deletes the metadata cache directory and exits without analyzing
@@ -1071,7 +1071,7 @@ reported as its own `Historical Lineage Break (<version_id>)` finding,
 attributed to the version whose data it would break:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v3.wasm ./wasm/v4.wasm \
+upgrade-sentinel ./wasm/v3.wasm ./wasm/v4.wasm \
   --lineage-store ./lineage.json
 ```
 
@@ -1090,7 +1090,7 @@ for on-chain compatibility, to bound the validation cost without retiring older
 entries:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v3.wasm ./wasm/v4.wasm \
+upgrade-sentinel ./wasm/v3.wasm ./wasm/v4.wasm \
   --lineage-store ./lineage.json \
   --max-live-versions 5
 ```
@@ -1116,7 +1116,7 @@ ship, and later candidates get validated against everything you've recorded
 so far.
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm \
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm \
   --lineage-store ./lineage.json \
   --record-version v2.0.0
 ```
@@ -1142,7 +1142,7 @@ given historical version wrote — a version you've since migrated away from,
 or one you know was never deployed widely enough to matter:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm \
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm \
   --lineage-store ./lineage.json \
   --retire-version v1.0.0
 ```
@@ -1162,7 +1162,7 @@ with `--record-version` in the same invocation, usually when you record the
 next release:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm \
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm \
   --lineage-store ./lineage.json \
   --retire-version v1.0.0 \
   --record-version v2.0.0
@@ -1171,7 +1171,7 @@ soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm \
 ### Suppressing known breaking changes
 
 If a breaking change is deliberate and already accounted for, list it in a
-`.safeguard.toml` so it no longer fails the run. Matching is exact (by
+`.upgradesentinel.toml` so it no longer fails the run. Matching is exact (by
 `category` and `target`), and suppressed findings are still shown in the report,
 marked `[SUPPRESSED]`:
 
@@ -1182,19 +1182,19 @@ target   = "ConfigData.threshold"
 reason   = "Planned storage migration in v2."
 ```
 
-The tool auto-loads `.safeguard.toml` from the current directory, or use
+The tool auto-loads `.upgradesentinel.toml` from the current directory, or use
 `--config <PATH>` to point at another file. See
-[`.safeguard.example.toml`](.safeguard.example.toml) for a documented template
+[`.upgradesentinel.example.toml`](.upgradesentinel.example.toml) for a documented template
 and the [documentation](docs/documentation.md#suppressing-known-breaking-changes)
 for the full `target` convention.
 
 #### Generating a starting config with `init`
 
-Rather than writing suppression rules by hand, `init` generates a `.safeguard.toml`
+Rather than writing suppression rules by hand, `init` generates a `.upgradesentinel.toml`
 from the findings a comparison currently produces:
 
 ```bash
-soroban-upgrade-safeguard init ./wasm/v1.wasm ./wasm/v2.wasm
+upgrade-sentinel init ./wasm/v1.wasm ./wasm/v2.wasm
 ```
 
 Every finding becomes a commented-out `[[suppress]]` block. The generated rules
@@ -1203,7 +1203,7 @@ add a `reason`, and remove the leading `#`:
 
 ```toml
 # Auto-generated suppression config
-# This file was generated by `soroban-upgrade-safeguard init`.
+# This file was generated by `upgrade-sentinel init`.
 # Each suppression entry requires a reason to be filled in.
 # Remove the '#' to uncomment and activate each suppression.
 
@@ -1225,13 +1225,13 @@ target   = "ConfigData.threshold"
 reason   = "Planned storage migration in v2; old data backfilled on read."
 ```
 
-If `.safeguard.toml` already exists, `init` refuses to overwrite it. Pass
+If `.upgradesentinel.toml` already exists, `init` refuses to overwrite it. Pass
 `--force` when you intentionally want to regenerate it from a fresh set of
 findings — for example, after resolving some breaks and wanting to reset the
 baseline:
 
 ```bash
-soroban-upgrade-safeguard init ./wasm/v1.wasm ./wasm/v2.wasm --force
+upgrade-sentinel init ./wasm/v1.wasm ./wasm/v2.wasm --force
 ```
 
 The `--force` flag only controls overwrite behavior; it does not bypass the
@@ -1251,16 +1251,16 @@ The typical workflow for turning raw findings into reviewed suppressions:
 **Step 1 — Generate the file**
 
 ```bash
-soroban-upgrade-safeguard init ./wasm/v1.wasm ./wasm/v2.wasm
+upgrade-sentinel init ./wasm/v1.wasm ./wasm/v2.wasm
 ```
 
-This creates `.safeguard.toml` with one commented-out block per finding. The
+This creates `.upgradesentinel.toml` with one commented-out block per finding. The
 file is safe to commit at this point: all rules are inactive and have no effect
 on the comparison verdict.
 
 **Step 2 — Review each entry**
 
-Open `.safeguard.toml` and read every `# [[suppress]]` block carefully. For
+Open `.upgradesentinel.toml` and read every `# [[suppress]]` block carefully. For
 each one, decide whether the break is deliberate and fully understood. Only
 uncomment a rule you are prepared to justify.
 
@@ -1283,7 +1283,7 @@ does nothing and will not cause errors.
 Re-run the comparison to confirm the activated rules are accepted:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm
 ```
 
 Any uncommented block that is still missing a `reason` is rejected as a hard
@@ -1295,10 +1295,10 @@ Once you have addressed some findings and want a fresh starting file that
 reflects only the remaining breaks, use `--force`:
 
 ```bash
-soroban-upgrade-safeguard init ./wasm/v1.wasm ./wasm/v2.wasm --force
+upgrade-sentinel init ./wasm/v1.wasm ./wasm/v2.wasm --force
 ```
 
-`--force` overwrites the existing `.safeguard.toml`. It does not activate any
+`--force` overwrites the existing `.upgradesentinel.toml`. It does not activate any
 rules or bypass the reason requirement — it only controls whether the file may
 be replaced. Carry any active rules you still need over from the old file
 manually before committing.
@@ -1306,8 +1306,8 @@ manually before committing.
 #### Ignoring configuration entirely
 
 Config is discovered automatically, from several places in turn: `--config`,
-then the `SOROBAN_SAFEGUARD_CONFIG` environment variable, then a
-`.safeguard.toml` in the current directory, then — with `--search-parent-config`
+then the `UPGRADE_SENTINEL_CONFIG` environment variable, then a
+`.upgradesentinel.toml` in the current directory, then — with `--search-parent-config`
 — an ancestor directory. In batch mode a manifest may name one too.
 
 `--no-config` turns all of that off and runs with no suppressions at all. It is
@@ -1316,14 +1316,14 @@ the manifest included, so nothing in the environment or the working tree can
 quietly re-enable a suppression.
 
 ```bash
-# Judge the upgrade on the tool's own rules, ignoring any ambient .safeguard.toml
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --no-config
+# Judge the upgrade on the tool's own rules, ignoring any ambient .upgradesentinel.toml
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --no-config
 ```
 
 That makes it the flag to reach for when a run has to be reproducible or
 self-contained — verifying what a report would look like with nothing
 acknowledged, reproducing a CI result on a developer machine that has its own
-`.safeguard.toml`, or auditing whether a gate passes on its merits rather than
+`.upgradesentinel.toml`, or auditing whether a gate passes on its merits rather than
 on its suppressions.
 
 `--no-config` and `--config <PATH>` are **mutually exclusive**: passing both is
@@ -1342,13 +1342,13 @@ of every value, then **exits without analyzing any WASM inputs**. No positional
 arguments are needed, and nothing is loaded, parsed, or compared.
 
 ```bash
-soroban-upgrade-safeguard --show-config
+upgrade-sentinel --show-config
 ```
 
 Each line is a dotted path, the resolved value, and the layer that decided it:
 
 ```
-config_file = .safeguard.toml  (auto-discovered .safeguard.toml)
+config_file = .upgradesentinel.toml  (auto-discovered .upgradesentinel.toml)
 input.expected_wasm_hash = <none>  (default)
 input.no_symlinks = false  (default)
 batch.max_pairs = 500  (default)
@@ -1359,7 +1359,7 @@ suppression_policy.max_suppressions = 10  (config file)
 ```
 
 The source label is the whole point: `cli`, `env (VAR_NAME)`, `config file`, or
-`default`. A value you expected to come from your `.safeguard.toml` showing up as
+`default`. A value you expected to come from your `.upgradesentinel.toml` showing up as
 `(default)` is the fastest way to catch a config that never loaded, a mistyped
 key, or a flag quietly overriding the file.
 
@@ -1380,20 +1380,20 @@ leaves are `{"value": ..., "source": ...}` objects — useful for asserting on
 resolved config in CI, or diffing what two environments actually resolve:
 
 ```bash
-soroban-upgrade-safeguard --show-config --format json > resolved-config.json
+upgrade-sentinel --show-config --format json > resolved-config.json
 ```
 
 Any other `--format` prints the text listing above.
 
 #### Validating a config without any WASM inputs
 
-While editing or authoring a `.safeguard.toml`, you often want to know whether
+While editing or authoring a `.upgradesentinel.toml`, you often want to know whether
 the file is structurally valid without running a full comparison. `--validate-config`
 does exactly that: it parses and validates the suppression config at the given
 path, reports any errors, and then exits — no WASM inputs are needed or loaded.
 
 ```bash
-soroban-upgrade-safeguard --validate-config .safeguard.toml
+upgrade-sentinel --validate-config .upgradesentinel.toml
 ```
 
 This is the flag to reach for while iterating on suppression rules: it gives
@@ -1408,10 +1408,10 @@ colored, human-readable **text**. Select another format explicitly with
 
 ```bash
 # JSON, for scripting and CI
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --format json
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --format json
 
 # Markdown, for PR descriptions and comments
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --format markdown
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --format markdown
 ```
 
 #### Accepted format names
@@ -1430,11 +1430,11 @@ such as `md:report.md`, not as a `--format` value:
 
 ```bash
 # Equivalent: long name with --format, alias in an --output spec
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --format markdown
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --output md
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --format markdown
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --output md
 
 # Rejected: --format does not accept aliases
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --format md
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --format md
 ```
 
 An unknown name is rejected, and the error lists the supported values.
@@ -1454,7 +1454,7 @@ Finding messages in **text** output word-wrap to fit the terminal. `--width
 producing a text report for a fixed-width medium:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --width 100
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --width 100
 ```
 
 Without `--width`, wrapping is detected only when stdout is a terminal: the
@@ -1475,20 +1475,20 @@ repeated to write several destinations in a single run:
 
 ```bash
 # Write JSON to a file, Markdown to another, and print text to stdout
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm \
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm \
   --output json:report.json \
   --output markdown:report.md
 
 # A bare path resolves its format from --format: this writes Markdown to report.md
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm \
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm \
   --format markdown \
   --output report.md
 
 # Write to stdout only (default)
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm
 
 # Explicit stdout format with file output
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm \
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm \
   --format text \
   --output json:ci-report.json
 ```
@@ -1506,11 +1506,11 @@ never what gets analyzed, reported, or gated on.
 
 ```bash
 # CI: only the JSON report reaches the log, with no surrounding progress text
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm \
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm \
   --format json --quiet
 
 # Still exits non-zero on breaking changes, so this remains a working gate
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm \
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm \
   --quiet --output json:report.json || echo "upgrade rejected"
 ```
 
@@ -1528,7 +1528,7 @@ hidden. JSON, Markdown, and GitHub Actions output retain the full report.
 This also applies to text reports in batch mode and text report files.
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --min-severity critical
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --min-severity critical
 ```
 
 ### Diagnostic logging
@@ -1540,8 +1540,8 @@ the report content and exit code unchanged. `--quiet` takes precedence over
 verbosity and suppresses diagnostics as well as progress output.
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm -v
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm -vv --format json
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm -v
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm -vv --format json
 ```
 
 ### Watch mode
@@ -1549,7 +1549,7 @@ soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm -vv --format json
 Re-run the comparison automatically when input files change:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --watch
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --watch
 ```
 
 Watch mode:
@@ -1573,10 +1573,10 @@ or non-numeric values are rejected before watch mode starts:
 ```bash
 # A build pipeline that touches the output file several times in quick
 # succession: widen the window so those all collapse into one re-run.
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --watch --watch-debounce-ms 750
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --watch --watch-debounce-ms 750
 
 # A fast, single-write build: tighten it for a snappier turnaround.
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --watch --watch-debounce-ms 50
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --watch --watch-debounce-ms 50
 ```
 
 Too low and a single logical change can trigger several re-runs before the
@@ -1590,10 +1590,10 @@ re-running the whole batch on every write:
 
 ```bash
 # watch a whole directory comparison
-soroban-upgrade-safeguard --old-dir ./artifacts/v1 --new-dir ./artifacts/v2 --watch
+upgrade-sentinel --old-dir ./artifacts/v1 --new-dir ./artifacts/v2 --watch
 
 # watch a batch manifest (TOML or JSON, `include` chain included)
-soroban-upgrade-safeguard --manifest release.toml --watch
+upgrade-sentinel --manifest release.toml --watch
 ```
 
 For a batch, every pair's inputs — its two WASM builds, its storage schemas,
@@ -1629,7 +1629,7 @@ When the old and new builds of several contracts sit in two directories, compare
 them all in one run:
 
 ```bash
-soroban-upgrade-safeguard --old-dir ./artifacts/v1 --new-dir ./artifacts/v2
+upgrade-sentinel --old-dir ./artifacts/v1 --new-dir ./artifacts/v2
 ```
 
 Pairs are formed by file name: every `.wasm` file in the old directory is
@@ -1664,7 +1664,7 @@ every matching `.wasm` artifact out of the scan. It can be repeated, and an
 artifact matching any one of the patterns is excluded:
 
 ```bash
-soroban-upgrade-safeguard --old-dir ./artifacts/v1 --new-dir ./artifacts/v2 \
+upgrade-sentinel --old-dir ./artifacts/v1 --new-dir ./artifacts/v2 \
   --exclude "vendor_*.wasm" --exclude "**/test_fixture.wasm"
 ```
 
@@ -1719,7 +1719,7 @@ new  = "artifacts/v2/vault.wasm"
 ```
 
 ```bash
-soroban-upgrade-safeguard --manifest release.toml
+upgrade-sentinel --manifest release.toml
 ```
 
 Relative paths resolve against the directory of the manifest that wrote them, not
@@ -1753,7 +1753,7 @@ except `--strict`/`--explain`, which a manifest may enable but never disable.
 To see exactly where each value came from without running any comparison:
 
 ```bash
-soroban-upgrade-safeguard --manifest release.toml --explain-manifest
+upgrade-sentinel --manifest release.toml --explain-manifest
 ```
 
 #### Naming each pair
@@ -1804,7 +1804,7 @@ of each file. The default template is `{name}.{ext}`, which produces files like
 For example, to write files named `token_report.json` instead of `token.json`:
 
 ```bash
-soroban-upgrade-safeguard --manifest release.toml \
+upgrade-sentinel --manifest release.toml \
   --format json \
   --per-contract-output-dir ./reports \
   --per-contract-output-name-template "{name}_report.{ext}"
@@ -1825,7 +1825,7 @@ count — not the tool grinding through comparisons until something else gives
 out:
 
 ```bash
-soroban-upgrade-safeguard --manifest release.toml --max-pairs 50
+upgrade-sentinel --manifest release.toml --max-pairs 50
 ```
 
 ```
@@ -1850,7 +1850,7 @@ schema coverage rules, path rules, and JSON provenance.
 By default, every report includes a timestamp in the provenance metadata for full auditability. Use `--no-timestamp` to suppress only the provenance timestamp, enabling reproducible snapshot tests and deterministic artifact generation:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm \
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm \
   --format json --no-timestamp > report.json
 ```
 
@@ -1862,7 +1862,7 @@ This flag omits only the provenance timestamp field from the report metadata. Al
 the run completes:
 
 ```bash
-soroban-upgrade-safeguard ./wasm/v1.wasm ./wasm/v2.wasm --metrics-file run.prom
+upgrade-sentinel ./wasm/v1.wasm ./wasm/v2.wasm --metrics-file run.prom
 ```
 
 The file is written **atomically** (rename from a temp file in the same
@@ -1877,11 +1877,11 @@ conventions, and an example Prometheus scrape configuration.
 
 ### GitHub Action
 
-A reusable GitHub Action is provided to run the safeguard tool and post
+A reusable GitHub Action is provided to run UpgradeSentinel tool and post
 the Markdown report as a pull request comment. It updates the comment
 in-place on subsequent pushes.
 
-**Workflow example** (`.github/workflows/safeguard-report.yml`):
+**Workflow example** (`.github/workflows/UpgradeSentinel-report.yml`):
 
 ```yaml
 name: Soroban Upgrade Safety Report
@@ -1892,7 +1892,7 @@ on:
       - 'wasm/**/*.wasm'
 
 jobs:
-  safeguard-report:
+  UpgradeSentinel-report:
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
@@ -1900,12 +1900,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
-      - name: Build safeguard
+      - name: Build UpgradeSentinel
         run: cargo build --release
       - name: Add to PATH
         run: echo "${{ github.workspace }}/target/release" >> "$GITHUB_PATH"
-      - name: Run Soroban Upgrade Safeguard
-        uses: ./.github/actions/soroban-upgrade-safeguard
+      - name: Run UpgradeSentinel
+        uses: ./.github/actions/upgrade-sentinel
         with:
           old-wasm: ./wasm/v1.wasm
           new-wasm: ./wasm/v2.wasm
@@ -1915,7 +1915,7 @@ jobs:
 
 The action uses the GitHub CLI (`gh`) to manage comments. It searches for
 an existing comment containing the hidden marker
-`<!-- soroban-upgrade-safeguard-report -->` and updates it, or creates a new
+`<!-- upgrade-sentinel-report -->` and updates it, or creates a new
 one if none exists. The action requires `pull-requests: write` permission.
 
 If run on a forked PR without write permissions, the action logs a warning
@@ -1949,7 +1949,7 @@ Watch mode (`--watch`) keeps the process running regardless of comparison verdic
 
 What the tool does not cover today:
 
-- **Resource `[limits]` are not enforced.** In batch manifests the `[limits]` table is resolved and reported only, and the main comparison pipeline does not thread a `.safeguard.toml` `[limits]` table into live WASM parsing. See [Batch Manifests](docs/batch_manifests.md#schema) and [Policy Bundles](docs/policy-bundles.md#scope-of-this-pass).
+- **Resource `[limits]` are not enforced.** In batch manifests the `[limits]` table is resolved and reported only, and the main comparison pipeline does not thread a `.upgradesentinel.toml` `[limits]` table into live WASM parsing. See [Batch Manifests](docs/batch_manifests.md#schema) and [Policy Bundles](docs/policy-bundles.md#scope-of-this-pass).
 - **`[[dependencies]]` in a batch manifest is not propagated.** It parses and appears in provenance, but cross-contract propagation is not wired up. See [Batch Manifests](docs/batch_manifests.md#what-is-not-wired-up).
 - **Batch mode compares local files only.** Per-pair RPC settings and storage schemas are not supported. See [Batch Manifests](docs/batch_manifests.md#what-is-not-wired-up).
 - **A new artifact with no old counterpart is not compared.** In a directory comparison it is listed as a warning and does not affect the verdict. See [Comparing two directories of builds](#comparing-two-directories-of-builds).
@@ -1963,7 +1963,7 @@ More detailed guides live in the [docs](docs/) folder. See the [Documentation In
 - [Which subcommand do I want?](docs/subcommand-guide.md): a task-oriented guide mapping common goals to the right subcommand.
 - [Choosing an Input Source](docs/choosing-an-input-source.md): comparison of local file, stdin, RPC, HTTPS, and OCI input sources and when to use each.
 - [Documentation](docs/documentation.md): full explanation of how the analysis pipeline works, severity levels, cascading layout breaks, and CI integration.
-- [Architecture Guide](docs/safeguard_architecture.md): internal design, module dependencies, and pipeline execution flow of the analysis engine.
+- [Architecture Guide](docs/upgrade_sentinel_architecture.md): internal design, module dependencies, and pipeline execution flow of the analysis engine.
 - [Release Compatibility Table](docs/compatibility-table.md): minimum Rust toolchain, Stellar XDR version, and report schema version for each release.
 - [Finding Category Reference](docs/finding-categories.md): every category emitted by the tool, with severity, trigger, and remediation guidance — the exact strings to use in suppression rules.
 - [Compatibility Rules Reference](docs/compatibility_rules_reference.md): every compatibility check, the axis it affects, and guidance for remediating findings.
@@ -1993,7 +1993,7 @@ More detailed guides live in the [docs](docs/) folder. See the [Documentation In
 - [Compatibility Budgets](docs/compatibility_budgets.md): per-axis and per-rule compatibility budgets, how they are declared, and how budget exhaustion affects the run verdict.
 - [Named Policy Profiles](docs/named_policy_profiles.md): selecting named policy profiles from configuration and the CLI to apply pre-defined sets of compatibility rules.
 - [Configuration Resolution](docs/config-resolution.md): the precedence order for resolving a suppression config — CLI flag, environment variable, and default file discovery.
-- [Configuration Schema & Compatibility](docs/config_schema_compatibility.md): JSON Schemas for safeguard configuration and batch manifests, editor auto-completion catalog, and schema compatibility policy.
+- [Configuration Schema & Compatibility](docs/config_schema_compatibility.md): JSON Schemas for UpgradeSentinel configuration and batch manifests, editor auto-completion catalog, and schema compatibility policy.
 - [Differential Oracle Tests](docs/oracle_differential_tests.md): oracle differential tests that compare the tool's internal type-model against an independent reference decoder for validation.
 - [Native Language Bindings](docs/bindings.md): Python (PyO3) and Node.js (napi-rs) bindings for the comparison engine — scope, installation, error/report conversion model, version compatibility, and current limitations.
 - [Impact Graph Export](docs/impact-graph.md): `--impact-graph`'s versioned node/edge graph of functions, types, storage, events, findings, and policy decisions — format, node/edge kind reference, resource limits, and an example Graphviz consumer.
@@ -2007,7 +2007,7 @@ More detailed guides live in the [docs](docs/) folder. See the [Documentation In
 - [Content-Addressed Metadata Cache](docs/metadata_cache.md): cache location flags, hit and miss behavior, and the inspection flags for listing cached entries.
 - [Protocol Version Policy & Directional Severity](docs/protocol_policy.md): how protocol version changes are classified by direction and the severity each direction carries.
 - [Real-World Corpus Findings & Issue Log](docs/real_world_corpus_issues.md): findings, edge cases, and false positives surfaced by running the tool against the real-world validation corpus.
-- [Upgrade Safeguard Suppression Security Policy](docs/suppression_security_policy.md): the security model, best practices, and verification constraints for suppression rules.
+- [UpgradeSentinel Suppression Security Policy](docs/suppression_security_policy.md): the security model, best practices, and verification constraints for suppression rules.
 
 ## License
 
